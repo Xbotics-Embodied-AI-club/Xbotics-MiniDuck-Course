@@ -2,11 +2,8 @@
 
 同一个 PPO 训练器练出了走路、起身、坐站、捡东西、踢球、翻滚六个动作，各个任务换的是场景、开局、指令和奖励。这一讲先用一次走路回放把一步的奖励拆开来算，再从单项得分回到整个回合，分清超时截断和摔倒终止；接着看钟形得分、分阶段惩罚，以及六个动作怎样设开局；最后从同一个起点续训两次，只改滞空权重，比较抬脚的时长和高度。
 
-<div class="deck"><iframe src="../slides/M05-reward/index.html" loading="lazy" title="主线 05 课件：改奖励，训自己的版本" allow="fullscreen; autoplay" allowfullscreen></iframe></div>
-
-<p class="deck-actions"><a class="duck-action" href="../slides/M05-reward/index.html" target="_blank" rel="noopener">新窗口打开</a><a class="duck-action" href="../slides/M05-reward/小鸭子带你学强化学习-主线05-改奖励训自己的版本-v8.pdf" download>下载 PDF</a></p>
-
-电脑上点一下课件，用方向键或空格翻页，按 F 全屏；手机上左右滑动翻页，横过来看更清楚。
+```{include} ../_slides/M05-reward.md
+```
 
 ## 动手：从出厂走路权重续训
 
