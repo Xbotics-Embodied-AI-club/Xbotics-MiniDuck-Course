@@ -18,7 +18,7 @@ root_doc = "index"
 source_suffix = {".md": "markdown"}
 
 extensions = ["myst_parser", "sphinx_copybutton"]
-exclude_patterns = ["_build", "_main"]
+exclude_patterns = ["_build", "_main", "_slides"]
 
 myst_enable_extensions = ["attrs_inline", "colon_fence", "html_image", "substitution"]
 myst_heading_anchors = 3
@@ -45,6 +45,8 @@ copybutton_prompt_text = "$ "
 html_theme = "sphinx_book_theme"
 html_title = project
 html_static_path = ["_static"]
+# 网页课件原样发到站点的 slides/<讲次>/，由 publish_slides.py 按 slides.toml 生成。
+html_extra_path = ["_slides"]
 html_css_files = ["site.css"]
 html_context = {"default_mode": "auto"}
 html_theme_options = {

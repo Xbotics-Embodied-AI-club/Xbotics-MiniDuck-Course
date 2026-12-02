@@ -1,0 +1,5 @@
+# 手册站上线的网页课件：讲次目录 = 数据盘 results/Xbotics2/partners/miniduck/course/slides/ 下的交付版本。
+# 改了这里，在 thor 或 2080ti 上跑 Xbotics2 仓的 partners/miniduck/experiments/MINIDUCK-wri-002/publish_slides.py 重写 _slides/。
+[decks]
+M03-ppo = "v4"
+M05-reward = "v8"

@@ -98,5 +98,7 @@ versions
 course/index
 course/01-miniduck
 course/02-rl-problem
+course/03-ppo
+course/05-reward
 course/03-value-bellman
 ```

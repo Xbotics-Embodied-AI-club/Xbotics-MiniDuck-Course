@@ -33,9 +33,9 @@
 | --- | --- | --- |
 | 01 | 上手 MiniDuck | [观看](01-miniduck.md) |
 | 02 | 强化学习的数学表达：智能体、环境与回报 | [观看](02-rl-problem.md) |
-| 03 | 一集讲清 PPO：沿着回报往上爬 | 制作中 |
+| 03 | 一集讲清 PPO：沿着回报往上爬 | [课件](03-ppo.md) |
 | 04 | 跑通一次训练：从零练平地直走 | [Notebook](https://github.com/Xbotics-Embodied-AI-club/Xbotics-MiniDuck-Course/tree/main/notebooks/M04-train) |
-| 05 | 改奖励：从出厂走路权重续训 | [Notebook](https://github.com/Xbotics-Embodied-AI-club/Xbotics-MiniDuck-Course/tree/main/notebooks/M05-reward) |
+| 05 | 改奖励：从出厂走路权重续训 | [课件与 Notebook](05-reward.md) |
 | 06 | 仿真建模与真机对齐 | 制作中 |
 | 07 | 域随机化与多动作训练 | 制作中 |
 | 08 | 模型量化与真机部署 | 制作中 |
@@ -67,7 +67,7 @@ uv run jupyter lab notebooks/
 
 ## 主线 05：从出厂走路权重续训
 
-打开 `notebooks/M05-reward/m05_reward.ipynb`。两组都读仓库自带的 `checkpoints/m05_factory_walk.pt`，在 `course-walk` 各续训 300 轮。一组保留脚的滞空奖励，另一组把这项权重设为零。训练结束后对照录像，再比较左右脚的腾空时长和抬脚高度。`policies/` 里的 `.mdp` 是推理文件，不能替代训练检查点。
+两组从同一个出厂走路权重续训，只差滞空奖励这一项；步骤见[主线 05](05-reward.md)。
 
 ## 选修 S03–S05：手写三版训练方法
 
