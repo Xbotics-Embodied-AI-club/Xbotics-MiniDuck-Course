@@ -3,4 +3,5 @@
 # 它把每讲的分发 PDF 渲染成每页一张图（_static/slides/<讲次>/），并写出排图的片段（_slides/<讲次>.md）。
 [decks]
 M03-ppo = "v4"
+M04-train = "v6"
 M05-reward = "v8"

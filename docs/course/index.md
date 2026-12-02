@@ -34,7 +34,7 @@
 | 01 | 上手 MiniDuck | [观看](01-miniduck.md) |
 | 02 | 强化学习的数学表达：智能体、环境与回报 | [观看](02-rl-problem.md) |
 | 03 | 一集讲清 PPO：沿着回报往上爬 | [课件](03-ppo.md) |
-| 04 | 跑通一次训练：从零练平地直走 | [Notebook](https://github.com/Xbotics-Embodied-AI-club/Xbotics-MiniDuck-Course/tree/main/notebooks/M04-train) |
+| 04 | 跑通一次训练：从零练平地直走 | [课件与 Notebook](04-train.md) |
 | 05 | 改奖励：从出厂走路权重续训 | [课件与 Notebook](05-reward.md) |
 | 06 | 仿真建模与真机对齐 | 制作中 |
 | 07 | 域随机化与多动作训练 | 制作中 |
@@ -63,7 +63,7 @@ uv run jupyter lab notebooks/
 
 ## 主线 04：从零练平地直走
 
-打开 `notebooks/M04-train/m04_train.ipynb`，用仓库里的 PPO 从随机初始化的网络开始训练。Notebook 用 `course-walk` 演示 300 轮；要跑完整的 6000 轮，按[动手代码说明](https://github.com/Xbotics-Embodied-AI-club/Xbotics-MiniDuck-Course/tree/main/notebooks#课上的动手代码)里的命令启动。小鸭子先练平地向前走，随后训练加入质心变化和轻推。评测时看它能否持续向前、保持方向。这一讲不练后退、转圈或跌倒起身。
+从随机初始化的网络开始练平地直走；步骤见[主线 04](04-train.md)。
 
 ## 主线 05：从出厂走路权重续训
 
