@@ -46,10 +46,10 @@ MiniDuck 是一台高约 25 厘米、质量约 0.79 千克的双足机器人，�
 | --- | --- | --- |
 | 主线 01 上手 MiniDuck | [B 站](https://www.bilibili.com/video/BV1rFxe6hEdr) | — |
 | 主线 02 强化学习的数学表达 | [B 站](https://www.bilibili.com/video/BV1xExx6jEGW) | [`notebooks/M02-rl-math/`](notebooks/M02-rl-math) |
-| 主线 03 一集讲清 PPO | — | — |
-| 主线 04 跑通一次训练 | — | [`notebooks/M04-train/`](notebooks/M04-train) |
-| 主线 05 改奖励，训自己的版本 | — | [`notebooks/M05-reward/`](notebooks/M05-reward) |
-| 主线 06 仿真建模与真机对齐 | — | — |
+| 主线 03 一集讲清 PPO | [B 站](https://www.bilibili.com/video/BV1Tzk1zaEnt) | — |
+| 主线 04 跑通一次训练 | [B 站](https://www.bilibili.com/video/BV1tEkWziENk) | [`notebooks/M04-train/`](notebooks/M04-train) |
+| 主线 05 改奖励，训自己的版本 | [B 站](https://www.bilibili.com/video/BV1H2kazJE5T) | [`notebooks/M05-reward/`](notebooks/M05-reward) |
+| 主线 06 仿真建模与真机对齐 | [B 站](https://www.bilibili.com/video/BV1U1CczkE7Y) | — |
 | 选修 S01 价值函数与贝尔曼方程 | [B 站](https://www.bilibili.com/video/BV1es4G6ZExV)（与 S02 同一集） | — |
 | 选修 S02 时序差分与 DQN | [B 站](https://www.bilibili.com/video/BV1es4G6ZExV)（与 S01 同一集） | [`notebooks/S02-td-dqn/`](notebooks/S02-td-dqn) |
 | 选修 S03 策略梯度与 REINFORCE | — | [`notebooks/S03-policy-gradient/`](notebooks/S03-policy-gradient) |
