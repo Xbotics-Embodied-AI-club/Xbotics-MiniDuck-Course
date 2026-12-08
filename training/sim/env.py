@@ -47,9 +47,11 @@ from mjlab.managers import (
 )
 from mjlab.managers.scene_entity_config import SceneEntityCfg
 from mjlab.tasks.registry import load_env_cfg
+from mjlab.utils.lab_api.math import quat_from_angle_axis
 from mjlab_microduck.robot.microduck_constants import name_servo_collision_geoms
 from mjlab_microduck.tasks import mdp as microduck_mdp
 
+from training.sim import domain as field_domain
 from training.sim import getup, servos, terrain, upright
 from training.sim.hardware import Hardware
 
@@ -115,10 +117,22 @@ class Skill:
         return dataclasses.replace(self, reward_weights=tuple((name, float(w)) for name, w in weights.items()))
 
     def vin_override(self, hardware: Hardware) -> tuple[float, float] | None:
-        """带线束压降的硬件用声明的稳压范围，不叠加早期按供电模拟的弱舵机工况。"""
-        return self.vin_range_v if hardware.supply["load_sag_v_per_nm"] is None else None
+        """任务的弱力课程优先；启用统一域随机化时按硬件声明的供电范围，课程直走任务保持原口径。"""
+        if self.vin_range_v is not None:
+            return self.vin_range_v
+        if training_domain_of(self, hardware) is not None:
+            return tuple(hardware.supply["vin_range_v"])
+        return None
 
 
+COURSE_WALK_SKILLS = ("course-walk", "course-walk-elective")
+
+
+def training_domain_of(skill: Skill, hardware: Hardware) -> dict | None:
+    """返回该动作启用的统一随机化域；主线/选修直走教学任务保持轻量配方，不套全套域随机化。"""
+    if skill.name in COURSE_WALK_SKILLS:
+        return None
+    return hardware.spec.get("training_domain")
 SKILLS = {s.name: s for s in (
     # 走路：上游部署的那份取自第 3750 轮，playbook 给步态类 4000–6000 轮。
     Skill("walk", "Mjlab-Velocity-Flat-MicroDuck", "robot_walk.xml", "get_walk_spec", 6000),
@@ -161,6 +175,10 @@ SKILLS = {s.name: s for s in (
     Skill("standup-slope", "Mjlab-StandUp-Flat-MicroDuck", "robot_allcollisions.xml",
           "get_standup_spec", 1000, rename_servo_collisions=True, slope=True, vin_range_v=(3.9, 6.1),
           weak_getup=True),
+    # 公共供电坡地适应站起（热启动自 standup-full，保持统一硬件域与成熟课程档位）。
+    Skill("standup-full-slope", "Mjlab-StandUp-Flat-MicroDuck", "robot_allcollisions.xml",
+          "get_standup_spec", 1500, rename_servo_collisions=True, warm_start=True, slope=True,
+          slope_schedule="standup-ramp"),
     # 下面三个是一次性的动作（从站姿开局，做完回到站姿），上游都从零训。轮数 = 课程表最后一档的轮数
     # + 上游 playbook（AGENTS.md）给「一次性动作」的约 1000 轮，让最后一档的权重与随机化练够。
     # 低头用嘴尖贴近地面再站回去：课程表到第 2000 轮（质心随机化放到最大）。
@@ -310,6 +328,21 @@ def lock_joints(spec: mujoco.MjSpec, locked: dict[str, float]) -> mujoco.MjSpec:
     return spec
 
 
+def field_walk_soles_only(skill: Skill, hardware: Hardware) -> bool:
+    """统一域随机化的第一阶段纯走路只留鞋底碰地，与上游平地走路碰撞口径一致。"""
+    return training_domain_of(skill, hardware) is not None and skill.name == "walk"
+
+
+def resolved_robot_xml(skill: Skill, hardware: Hardware) -> str:
+    """返回该动作在该硬件版本下实际加载的 MJCF 模型文件名。"""
+    domain = training_domain_of(skill, hardware)
+    if domain is None:
+        return skill.robot_xml
+    if field_walk_soles_only(skill, hardware):
+        return skill.robot_xml.removesuffix(".xml") + "_backlash.xml"
+    return domain["robot_xml"]
+
+
 def robot_spec_fn(skill: Skill, hardware: Hardware):
     """读本仓模型的函数，代替上游任务配置里的 `spec_fn`。
 
@@ -320,15 +353,27 @@ def robot_spec_fn(skill: Skill, hardware: Hardware):
     Returns:
         无参函数，返回本仓模型的 MjSpec（本仓加的碰撞体已改名；需要时也给舵机碰撞体起好名）。
     """
-    path = hardware.model_dir / skill.robot_xml
+    domain = training_domain_of(skill, hardware)
+    soles_only = field_walk_soles_only(skill, hardware)
+    path = hardware.model_dir / resolved_robot_xml(skill, hardware)
 
     def load() -> mujoco.MjSpec:
         spec = name_our_collision_geoms(mujoco.MjSpec.from_file(str(path)))
         spec = lock_joints(spec, hardware.locked_joints)
-        return name_servo_collision_geoms(spec) if skill.rename_servo_collisions else spec
+        if domain is not None:
+            for actuator in spec.actuators:
+                actuator.ctrlrange = [0.0, 0.0]
+                actuator.inheritrange = 1.0
+        if soles_only:
+            soles = {n.split("/")[-1] for n in field_domain.SOLE_NAMES}
+            for geom in spec.geoms:
+                if geom.name not in soles and ((geom.contype & 1) or (geom.conaffinity & 1)):
+                    geom.contype &= ~1
+                    geom.conaffinity &= ~1
+            return spec
+        return name_servo_collision_geoms(spec) if domain is not None or skill.rename_servo_collisions else spec
 
     return load
-
 
 def check_collisions_kept(spec_fn, mj_model: mujoco.MjModel) -> None:
     """核对：模型里写了参与碰撞的有名字的几何体，到训练环境里一个都没被关掉。
@@ -359,6 +404,10 @@ def check_collisions_kept(spec_fn, mj_model: mujoco.MjModel) -> None:
             f"这些碰撞体在模型里参与碰撞，训练环境里却被关掉了：{dropped}。上游碰撞筛选只留 *_collision —— "
             "改名（OUR_COLLISION_GEOMS）或核对上游的实体配置")
 
+def _apply_pick_load(env, _env_ids, **params):
+    """在下一次物理步之前给喙加载；沿用上游的相位、竖直重力及力臂。"""
+    microduck_mdp.apply_mouth_payload_force(env, **params)
+
 
 def skill_env_cfg(skill: Skill, hardware: Hardware):
     """取上游这个任务的环境配置，把机器人换成这个硬件版本的模型、舵机换成它的电机与供电。
@@ -378,8 +427,20 @@ def skill_env_cfg(skill: Skill, hardware: Hardware):
         RuntimeError: 上游这个任务读模型的函数已不是声明里的那个；或 `skill.reward_weights` 里有奖励表没有的项。
     """
     cfg = load_env_cfg(skill.task_id)
+    if "sample_mouth_payload" in cfg.events:
+        # 上游把外力挂在零权重奖励上，而 mjlab 在执行函数前就跳过零权重项。
+        payload = cfg.rewards.pop("mouth_payload_force")
+        cfg.events["mouth_payload_force"] = EventTermCfg(func=_apply_pick_load, mode="step", params=payload.params)
+    domain = training_domain_of(skill, hardware)
+    if domain is not None and hardware.board_target_filter is not None:
+        cfg.actions["joint_pos"] = field_domain.BoardPositionCfg.from_upstream(
+            cfg.actions["joint_pos"], hardware.board_target_filter
+        )
     # 每个上游任务都有这一项随机化；哪天哪个任务没有了，直接 KeyError，不静默跳过
     cfg.events["encoder_bias"].params["bias_range"] = (-ENCODER_ZERO_ERROR_RAD, ENCODER_ZERO_ERROR_RAD)
+    soles_only = field_walk_soles_only(skill, hardware)
+    if domain is not None:
+        field_domain.configure(cfg, domain, shell_floor=not soles_only)
     robot = cfg.scene.entities["robot"]
     if robot.spec_fn.__name__ != skill.upstream_spec_fn:
         raise RuntimeError(
@@ -387,8 +448,14 @@ def skill_env_cfg(skill: Skill, hardware: Hardware):
             f"{skill.upstream_spec_fn} —— 上游改了，先核对它读哪份模型、有没有后处理，再改 SKILLS")
     # 上游的执行器配置是模块级共享对象，换成新对象而不原地改。
     articulation = dataclasses.replace(
-        robot.articulation, actuators=servos.build_actuators(robot.articulation.actuators, hardware,
-                                                             skill.vin_override(hardware)))
+        robot.articulation,
+        actuators=servos.build_actuators(
+            robot.articulation.actuators,
+            hardware,
+            skill.vin_override(hardware),
+            use_domain=domain is not None,
+        ),
+    )
     spec_fn = robot_spec_fn(skill, hardware)
     init_state = robot.init_state
     if hardware.locked_joints:
@@ -403,12 +470,21 @@ def skill_env_cfg(skill: Skill, hardware: Hardware):
         if skill.name in TRUNK_FLOOR_SKILLS:
             cfg.terminations["trunk_too_low"] = TerminationTermCfg(
                 func=mjlab_mdp.root_height_below_minimum, params={"minimum_height": LOCKED_MIN_TRUNK_HEIGHT})
-    cfg.scene.entities["robot"] = dataclasses.replace(robot, spec_fn=spec_fn, articulation=articulation,
-                                                      init_state=init_state)
+    collisions = (
+        tuple(dataclasses.replace(c, geom_names_expr=["^(left|right)_foot_collision$"]) for c in robot.collisions)
+        if soles_only
+        else robot.collisions
+    )
+    cfg.scene.entities["robot"] = dataclasses.replace(
+        robot, spec_fn=spec_fn, articulation=articulation, init_state=init_state, collisions=collisions
+    )
     if upstream_v8():
         _apply_upstream_v8_spawns(cfg, skill)
     if skill.slope:
         schedule = terrain.SCHEDULES[skill.slope_schedule]
+        ramp_override = os.environ.get("MINIDUCK_SLOPE_RAMP_STEPS", "").strip()
+        if ramp_override and isinstance(schedule, terrain.SlopeSchedule):
+            schedule = dataclasses.replace(schedule, ramp_steps=int(ramp_override))
         slope_event = EventTermCfg(func=terrain.reset_slopes, mode="reset", params={"schedule": schedule})
         if isinstance(schedule, terrain.AdaptiveSlope | terrain.DirectionalSlope):
             _walk_only_on_slopes(cfg, slope_event, schedule)
@@ -422,16 +498,27 @@ def skill_env_cfg(skill: Skill, hardware: Hardware):
         cfg.sim.mujoco.iterations = 30
         cfg.sim.mujoco.ls_iterations = 50
     if skill.slope:
-        # 斜重力下世界 z 轴是坡面法线：直立类奖励与倒地判定改按真实重力方向算（upright.py）
-        upright.use_gravity_up(cfg)
+        # 斜重力下世界 z 轴是坡面法线：StandUp 全项按真实重力算；VelStand 仅判倒门控按真实重力算。
+        upright.use_gravity_up(cfg, include_pose_terms=not skill.task_id.startswith("Mjlab-VelStand-"))
+    if domain is not None:
+        _attach_episode_encoder_bias(cfg)
+        if skill.name in ("walk", "velstand-flat", "velstand-slope-dirg"):
+            _configure_locomotion_yaw_guard(cfg)
+        elif skill.name == "ground-pick":
+            _configure_field_ground_pick(cfg)
+    if skill.name == "standup-full-slope":
+        _pin_standup_mature_curricula(cfg)
     if skill.weak_getup:
         if skill.vin_range_v is None:
             raise RuntimeError(f"{skill.name}：weak_getup 要在舵机电压随机（vin_range_v）的训练里用")
-        getup.configure(cfg, nominal_v=sum(hardware.supply["vin_range_v"]) / 2)
-    if skill.name in ("course-walk", "course-walk-elective"):
+        nominal_v = domain["nominal_v"] if domain is not None else sum(hardware.supply["vin_range_v"]) / 2
+        getup.configure(cfg, nominal_v=nominal_v)
+    if skill.name in COURSE_WALK_SKILLS:
         _configure_course_walk(cfg)
     if skill.name == "course-walk-elective":
         cfg.events["reset_robot_joints"].func = _course_elective_reset_joints
+    if domain is not None:
+        cfg.events["clear_floor_at_reset"] = EventTermCfg(func=field_domain.ClearFloorAtReset, mode="reset")
     for name, weight in skill.reward_weights:
         if name not in cfg.rewards:
             raise RuntimeError(f"{skill.task_id} 的奖励表里没有 {name!r}，有：{', '.join(cfg.rewards)}")
@@ -439,9 +526,307 @@ def skill_env_cfg(skill: Skill, hardware: Hardware):
     return cfg
 
 
+_ROBOT = SceneEntityCfg("robot")
+_MOUTH_TIP = SceneEntityCfg("robot", site_names=("mouth_tip",))
 _COURSE_TRUNK_FLOOR = 0.075
 _COURSE_STANDING_HEIGHT = 0.116
 
+
+def _episode_encoder_bias_at_reset(
+    env: ManagerBasedRlEnv,
+    env_ids: torch.Tensor | None,
+    bias_range: tuple[float, float],
+    asset_cfg: SceneEntityCfg,
+    imu_max_angle_deg: float = 0.0,
+) -> None:
+    """每局重置时重抽 ±5° 编码器零位偏差与 IMU 安装偏角。"""
+    dr.encoder_bias(env, env_ids, bias_range=bias_range, asset_cfg=asset_cfg)
+    if imu_max_angle_deg <= 0.0:
+        return
+    max_angle_rad = math.radians(imu_max_angle_deg)
+    q = getattr(env, "_imu_misalign_quat", None)
+    if q is None:
+        q = microduck_mdp._imu_misalignment_quat(env, max_angle_rad)
+    ids = (
+        torch.arange(env.num_envs, device=env.device, dtype=torch.long)
+        if env_ids is None
+        else torch.as_tensor(env_ids, device=env.device, dtype=torch.long)
+    )
+    if len(ids) > 0:
+        axis = torch.randn(len(ids), 3, device=env.device)
+        axis = axis / (torch.norm(axis, dim=-1, keepdim=True) + 1e-8)
+        angle = torch.rand(len(ids), device=env.device) * max_angle_rad
+        q[ids] = quat_from_angle_axis(angle, axis)
+
+
+def _attach_episode_encoder_bias(cfg) -> None:
+    """挂载每局重置的编码器零位与 IMU 安装偏角重抽事件。"""
+    imu_max_angle_deg = float(cfg.observations["actor"].terms["base_ang_vel"].params.get("max_angle_deg", 0.0))
+    cfg.events["episode_encoder_bias"] = EventTermCfg(
+        func=_episode_encoder_bias_at_reset,
+        mode="reset",
+        params={
+            **cfg.events["encoder_bias"].params,
+            "imu_max_angle_deg": imu_max_angle_deg,
+        },
+    )
+
+
+def _pin_standup_mature_curricula(cfg) -> None:
+    """将起身任务的全部课程项固定在最终成熟档，供坡地适应续训保持完整正则化。"""
+    for name, term in list(cfg.curriculum.items()):
+        params = dict(term.params)
+        if "weight_stages" in params:
+            last = {**params["weight_stages"][-1], "step": 0}
+            params["weight_stages"] = [last]
+            reward_name = params["reward_name"]
+            cfg.rewards[reward_name] = dataclasses.replace(cfg.rewards[reward_name], weight=last["weight"])
+        elif "param_stages" in params:
+            last = {**params["param_stages"][-1], "step": 0}
+            params["param_stages"] = [last]
+            event_name = params["event_name"]
+            ev = cfg.events[event_name]
+            cfg.events[event_name] = dataclasses.replace(ev, params={**ev.params, **last["params"]})
+        elif "push_stages" in params:
+            last = {**params["push_stages"][-1], "step": 0}
+            params["push_stages"] = [last]
+            event_name = params["event_name"]
+            ev = cfg.events[event_name]
+            cfg.events[event_name] = dataclasses.replace(ev, params={**ev.params, "velocity_range": last["velocity_range"]})
+        elif "range_stages" in params:
+            last = {**params["range_stages"][-1], "step": 0}
+            params["range_stages"] = [last]
+            if "command_name" in params:
+                cfg.commands[params["command_name"]].ranges = last["ranges"]
+            elif "event_name" in params and "range" in last:
+                radius = last["range"]
+                event_name = params["event_name"]
+                ev = cfg.events[event_name]
+                cfg.events[event_name] = dataclasses.replace(ev, params={**ev.params, "ranges": (-radius, radius)})
+        cfg.curriculum[name] = dataclasses.replace(term, params=params)
+
+
+def _track_yaw_velocity(
+    env: ManagerBasedRlEnv,
+    std: float = 0.25,
+    command_name: str = "twist",
+    max_tilt_deg: float = 35.0,
+    min_height: float = 0.09,
+    asset_cfg: SceneEntityCfg = _ROBOT,
+) -> torch.Tensor:
+    """竖直门控的纯世界系 Z 轴偏航速度跟踪奖励（不惩罚双足左右摆动）。"""
+    asset = env.scene[asset_cfg.name]
+    cmd = env.command_manager.get_command(command_name)
+    assert cmd is not None
+    cos_t = torch.nan_to_num(upright.cos_tilt(asset), nan=0.0, posinf=0.0, neginf=0.0)
+    trunk_z = torch.nan_to_num(
+        asset.data.root_link_pos_w[:, 2] - env.scene.terrain.env_origins[:, 2],
+        nan=0.0, posinf=0.0, neginf=0.0,
+    )
+    upright_mask = (cos_t >= math.cos(math.radians(max_tilt_deg))) & (trunk_z >= min_height)
+    wz_w = torch.nan_to_num(asset.data.root_link_ang_vel_w[:, 2], nan=0.0, posinf=0.0, neginf=0.0)
+    cmd_wz = torch.nan_to_num(cmd[:, 2], nan=0.0, posinf=0.0, neginf=0.0)
+    return torch.exp(-torch.square(wz_w - cmd_wz) / (std ** 2)) * upright_mask.float()
+
+
+class _VelStandYawRateBias:
+    """竖直门控的世界系偏航持续漂移 EMA 惩罚，指令跳变时清零。"""
+
+    def __init__(self, cfg: RewardTermCfg, env: ManagerBasedRlEnv):
+        params = cfg.params or {}
+        self._tau_s = float(params.get("tau_s", 1.0))
+        self._max_tilt_cos = math.cos(math.radians(float(params.get("max_tilt_deg", 35.0))))
+        self._min_height = float(params.get("min_height", 0.09))
+        self._cmd_jump_tol = float(params.get("cmd_jump_tol", 1e-4))
+        self._alpha = min(1.0, float(env.step_dt) / max(self._tau_s, 1e-6))
+        self._ema = torch.zeros(env.num_envs, device=env.device)
+        self._prev_cmd_wz = torch.zeros(env.num_envs, device=env.device)
+        self._has_prev = torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)
+
+    def reset(self, env_ids: torch.Tensor | slice | None = None) -> None:
+        idx = slice(None) if env_ids is None else env_ids
+        self._ema[idx] = 0.0
+        self._prev_cmd_wz[idx] = 0.0
+        self._has_prev[idx] = False
+
+    def __call__(
+        self,
+        env: ManagerBasedRlEnv,
+        command_name: str = "twist",
+        tau_s: float = 1.0,
+        max_tilt_deg: float = 35.0,
+        min_height: float = 0.09,
+        cmd_jump_tol: float = 1e-4,
+    ) -> torch.Tensor:
+        del tau_s, max_tilt_deg, min_height, cmd_jump_tol
+        asset = env.scene["robot"]
+        cmd = env.command_manager.get_command(command_name)
+        assert cmd is not None
+        cmd_wz = torch.nan_to_num(cmd[:, 2], nan=0.0, posinf=0.0, neginf=0.0)
+        cos_t = torch.nan_to_num(upright.cos_tilt(asset), nan=0.0, posinf=0.0, neginf=0.0)
+        trunk_z = torch.nan_to_num(
+            asset.data.root_link_pos_w[:, 2] - env.scene.terrain.env_origins[:, 2],
+            nan=0.0, posinf=0.0, neginf=0.0,
+        )
+        upright_mask = (cos_t >= self._max_tilt_cos) & (trunk_z >= self._min_height)
+        cmd_jumped = self._has_prev & ((cmd_wz - self._prev_cmd_wz).abs() > self._cmd_jump_tol)
+        self._prev_cmd_wz.copy_(cmd_wz)
+        self._has_prev.fill_(True)
+        err = torch.nan_to_num(asset.data.root_link_ang_vel_w[:, 2] - cmd_wz, nan=0.0, posinf=0.0, neginf=0.0)
+        self._ema.lerp_(err, self._alpha)
+        self._ema.mul_((upright_mask & ~cmd_jumped).float())
+        return self._ema.abs().clamp_max(1.0)
+
+
+_HEAD_SHELL_BODY = "jaw_soft"
+_HEAD_SHELL_MESHES = ("top_head_shell", "bottom_head_shell")
+_HEAD_SHELL_SUPPORT_DIRS = 1024
+
+
+def _head_shell_support_verts(
+    mj_model: mujoco.MjModel,
+    body_name: str = _HEAD_SHELL_BODY,
+    mesh_names: tuple[str, ...] = _HEAD_SHELL_MESHES,
+    n_dirs: int = _HEAD_SHELL_SUPPORT_DIRS,
+) -> np.ndarray:
+    """提取头壳上下碰撞网格的支撑顶点（刚体局部坐标系，形状 3×K）。"""
+    prefixed = f"robot/{body_name}"
+    body_names = {mj_model.body(i).name for i in range(mj_model.nbody)}
+    body = mj_model.body(prefixed if prefixed in body_names else body_name)
+    body_id = body.id
+    want = set(mesh_names)
+    found: set[str] = set()
+    chunks: list[np.ndarray] = []
+    for geom_id in range(mj_model.ngeom):
+        if int(mj_model.geom_bodyid[geom_id]) != body_id:
+            continue
+        if mj_model.geom_contype[geom_id] == 0 and mj_model.geom_conaffinity[geom_id] == 0:
+            continue
+        data_id = int(mj_model.geom_dataid[geom_id])
+        if data_id < 0:
+            continue
+        mesh_short = mj_model.mesh(data_id).name.split("/")[-1]
+        if mesh_short not in want:
+            continue
+        found.add(mesh_short)
+        vadr = int(mj_model.mesh_vertadr[data_id])
+        vnum = int(mj_model.mesh_vertnum[data_id])
+        verts = mj_model.mesh_vert[vadr : vadr + vnum]
+        rot = np.empty(9, dtype=np.float64)
+        mujoco.mju_quat2Mat(rot, mj_model.geom_quat[geom_id])
+        chunks.append(verts @ rot.reshape(3, 3).T + mj_model.geom_pos[geom_id])
+    missing = sorted(want - found)
+    if missing or not chunks:
+        raise RuntimeError(
+            f"Head-shell clearance barrier missing collision meshes on body {body.name!r}: {missing}"
+        )
+    all_verts = np.concatenate(chunks, axis=0)
+    idx_arr = np.arange(n_dirs, dtype=np.float64)
+    golden = math.pi * (3.0 - math.sqrt(5.0))
+    y = 1.0 - (idx_arr + 0.5) * 2.0 / n_dirs
+    radius = np.sqrt(np.maximum(0.0, 1.0 - y * y))
+    theta = golden * idx_arr
+    dirs = np.stack((np.cos(theta) * radius, y, np.sin(theta) * radius), axis=1)
+    support_idx = np.unique(np.argmin(all_verts @ dirs.T, axis=0))
+    return np.ascontiguousarray(all_verts[support_idx].T, dtype=np.float32)
+
+
+class _MouthFloorClearance:
+    """嘴尖与上下头壳离地二次软护栏，防地面捡取时磕地。"""
+
+    def __init__(self, cfg: RewardTermCfg, env: ManagerBasedRlEnv):
+        params = cfg.params or {}
+        asset_cfg = params.get("asset_cfg", _MOUTH_TIP)
+        self._asset_name = asset_cfg.name
+        site_ids = asset_cfg.site_ids
+        if isinstance(site_ids, slice):
+            resolved = SceneEntityCfg(asset_cfg.name, site_names=asset_cfg.site_names)
+            resolved.resolve(env.scene)
+            site_ids = resolved.site_ids
+        self._site_id = int(site_ids[0])
+        body_name = str(params.get("head_body_name", _HEAD_SHELL_BODY))
+        mesh_names = tuple(params.get("head_shell_meshes", _HEAD_SHELL_MESHES))
+        self._head_body_idx = env.scene[self._asset_name].body_names.index(body_name)
+        verts_t = _head_shell_support_verts(env.sim.mj_model, body_name=body_name, mesh_names=mesh_names)
+        self._shell_verts_t = torch.as_tensor(verts_t, device=env.device, dtype=torch.float32)
+
+    def reset(self, env_ids: torch.Tensor | slice | None = None) -> None:
+        del env_ids
+
+    def __call__(
+        self,
+        env: ManagerBasedRlEnv,
+        min_height: float = 0.012,
+        head_shell_min_height: float = 0.010,
+        head_body_name: str = _HEAD_SHELL_BODY,
+        head_shell_meshes: tuple[str, ...] = _HEAD_SHELL_MESHES,
+        asset_cfg: SceneEntityCfg = _MOUTH_TIP,
+    ) -> torch.Tensor:
+        del head_body_name, head_shell_meshes, asset_cfg
+        asset = env.scene[self._asset_name]
+        origin_z = env.scene.terrain.env_origins[:, 2]
+        mouth_z = torch.nan_to_num(
+            asset.data.site_pos_w[:, self._site_id, 2] - origin_z,
+            nan=min_height,
+            posinf=min_height,
+            neginf=0.0,
+        )
+        mouth_violation = torch.clamp(min_height - mouth_z, min=0.0) / max(min_height, 1e-6)
+        body_pos_w = asset.data.body_link_pos_w[:, self._head_body_idx]
+        body_quat_w = asset.data.body_link_quat_w[:, self._head_body_idx]
+        w, x, y, z = body_quat_w.unbind(dim=-1)
+        r2 = torch.stack(
+            (2.0 * (x * z - w * y), 2.0 * (y * z + w * x), 1.0 - 2.0 * (x * x + y * y)),
+            dim=-1,
+        )
+        shell_min_z = torch.nan_to_num(
+            (body_pos_w[:, 2] - origin_z) + (r2 @ self._shell_verts_t.to(dtype=r2.dtype)).amin(dim=-1),
+            nan=head_shell_min_height,
+            posinf=head_shell_min_height,
+            neginf=0.0,
+        )
+        shell_violation = torch.clamp(head_shell_min_height - shell_min_z, min=0.0) / max(
+            head_shell_min_height, 1e-6
+        )
+        return torch.square(mouth_violation) + torch.square(shell_violation)
+
+
+def _configure_field_ground_pick(cfg) -> None:
+    """地面捡取将嘴尖目标悬停在 2.0 cm，加入嘴尖与头壳离地护栏并收紧头部冲击惩罚。"""
+    prox = cfg.rewards["mouth_ground_proximity"]
+    cfg.rewards["mouth_ground_proximity"] = dataclasses.replace(
+        prox, params={**prox.params, "target_height": 0.020, "std": 0.06}
+    )
+    impact = cfg.rewards["head_impact_penalty"]
+    cfg.rewards["head_impact_penalty"] = dataclasses.replace(
+        impact, weight=-8.0, params={**impact.params, "threshold": 0.5}
+    )
+    cfg.rewards["mouth_floor_clearance"] = RewardTermCfg(
+        func=_MouthFloorClearance,
+        weight=-8.0,
+        params={
+            "min_height": 0.012,
+            "head_shell_min_height": 0.010,
+            "asset_cfg": SceneEntityCfg("robot", site_names=("mouth_tip",)),
+        },
+    )
+
+
+def _configure_locomotion_yaw_guard(cfg) -> None:
+    """行走任务增加纯 Z 轴偏航跟踪、持续偏航 EMA 惩罚与中立头身姿态采样。"""
+    for pose_cmd in ("head_pose", "body_pose"):
+        if pose_cmd in cfg.commands:
+            cfg.commands[pose_cmd].zero_command_prob = 0.25
+    cfg.rewards["track_yaw_velocity"] = RewardTermCfg(
+        func=_track_yaw_velocity,
+        weight=1.0,
+        params={"command_name": "twist", "std": 0.25, "max_tilt_deg": 35.0, "min_height": 0.09},
+    )
+    cfg.rewards["yaw_rate_bias"] = RewardTermCfg(
+        func=_VelStandYawRateBias,
+        weight=-1.5,
+        params={"command_name": "twist", "tau_s": 1.0, "max_tilt_deg": 35.0, "min_height": 0.09},
+    )
 
 def _course_trunk_height(env: ManagerBasedRlEnv) -> torch.Tensor:
     """Give a dense upright-height signal without rewarding jumps above HOME."""
@@ -1054,7 +1439,8 @@ class DuckEnv:
         servos.check_actuators(self._env, hardware, vin_override)
         check_locked_joints(self._env, hardware, skill)
         log.info("环境就位：%s，%d 个并行环境，硬件 %s，机器人模型 %s（躯干与质量表一致），舵机 %s%s%s",
-                 skill.name, num_envs, hardware.id, skill.robot_xml, servos.describe(hardware, vin_override),
+                 skill.name, num_envs, hardware.id, resolved_robot_xml(skill, hardware),
+                 servos.describe(hardware, vin_override),
                  f"，锁死 {', '.join(hardware.locked_joints)}" if hardware.locked_joints else "",
                  f"，奖励权重改了 {dict(skill.reward_weights)}" if skill.reward_weights else "")
         self.device = torch.device(self._env.device)

@@ -54,8 +54,10 @@ import dataclasses
 import importlib.metadata
 import json
 import logging
+import math
 import os
 import time
+from collections.abc import Mapping
 from pathlib import Path
 
 import lightning as L
@@ -79,6 +81,7 @@ from training.ppo.ppo import PPO, PPOData
 from training.resume.from_onnx import load_actor_from_onnx
 from training.resume.transplant import layout_of, transplant
 from training.sim import getup, hardware
+from training.sim.domain import sampled_domain
 from training.sim.env import (
     ENCODER_ZERO_ERROR_RAD,
     NUM_ENVS,
@@ -88,7 +91,9 @@ from training.sim.env import (
     DuckEnv,
     Skill,
     max_iterations,
+    resolved_robot_xml,
     skill_from_env,
+    training_domain_of,
     upstream_v8,
 )
 
@@ -189,6 +194,46 @@ def required_path(var: str) -> Path:
     if not value or not Path(value).is_file():
         raise RuntimeError(f"{var}={value!r} 不是一个存在的 checkpoint 文件")
     return Path(value)
+
+
+_FIELD_MIRROR_SKILLS = ("walk", "velstand-flat", "velstand-slope-dirg")
+_FIELD_MIRROR_COEFF = 1.0
+_FIELD_MIRROR_MAX_TILT_DEG = 35.0
+
+
+def field_mirror_loss_cfg(
+    skill: Skill,
+    hw: hardware.Hardware,
+    upstream_cfg: Mapping,
+) -> tuple[float | None, float | None]:
+    """返回 PPO 的 (mirror_loss_coeff, upright_min_cos)；在统一域随机化的行走任务上启用竖直门控左右对称。"""
+    if training_domain_of(skill, hw) is not None and skill.name in _FIELD_MIRROR_SKILLS and not hw.locked_joints:
+        return _FIELD_MIRROR_COEFF, math.cos(math.radians(_FIELD_MIRROR_MAX_TILT_DEG))
+    return (upstream_cfg["symmetry_cfg"] or {}).get("mirror_loss_coeff"), None
+
+
+def warm_start_curriculum_step(skill: Skill, source: dict) -> int:
+    """同任务续训保留源课程步数；跨任务热启动从 0 起步。"""
+    if source.get("training_settings", {}).get("task") == skill.task_id:
+        return int(source["common_step_counter"])
+    return 0
+
+
+def continue_source_from_env(skill: Skill, warm_from: Path | None, init, transplant_from) -> tuple[Path, dict] | None:
+    """读取可选的同任务成熟续训 checkpoint（`MINIDUCK_CONTINUE_FROM`）。"""
+    raw = os.environ.get("MINIDUCK_CONTINUE_FROM", "").strip()
+    if not raw:
+        return None
+    if warm_from is not None or init is not None or transplant_from is not None:
+        raise RuntimeError(
+            "MINIDUCK_CONTINUE_FROM 不能与 MINIDUCK_WARM_START / MINIDUCK_INIT_POLICY / MINIDUCK_TRANSPLANT_FROM 同时给"
+        )
+    path = required_path("MINIDUCK_CONTINUE_FROM")
+    source = torch.load(path, map_location="cpu", weights_only=False)
+    source_task = source.get("training_settings", {}).get("task")
+    if source_task != skill.task_id:
+        raise ValueError(f"MINIDUCK_CONTINUE_FROM 仅支持同任务成熟续训：{source_task!r} != {skill.task_id!r} ({path})")
+    return path, source
 
 
 def build_expert_bc(skill: Skill, model: ActorCritic, device):
@@ -535,6 +580,7 @@ def main():
         raise RuntimeError(f"{skill.name} 在上游是从零训的，不接受 MINIDUCK_WARM_START")
     init = init_policy_from_env(warm_from)
     transplant_from = transplant_source_from_env(skill, warm_from, init)
+    continue_from = continue_source_from_env(skill, warm_from, init, transplant_from)
     ckpt_dir.mkdir(parents=True, exist_ok=True)
 
     enable_tf32()
@@ -549,12 +595,25 @@ def main():
         source_layout = layout_of(source_env)
         source_env.close()
     env = DuckEnv(skill, hw, num_envs=NUM_ENVS, seed=seed)
+    curriculum_start_step = 0
     if init is not None:
         # 同任务续训：课程表接着源训练走（同上游 resume 恢复 common_step_counter）。
-        env.set_curriculum_step(init[1] * STEPS_PER_ITERATION)
+        curriculum_start_step = init[1] * STEPS_PER_ITERATION
+        env.set_curriculum_step(curriculum_start_step)
     if transplant_from is not None:
         # 移植：源策略已经训到课程表末档，环境也放在那一档。
-        env.set_curriculum_step(int(transplant_from[1]["common_step_counter"]))
+        curriculum_start_step = int(transplant_from[1]["common_step_counter"])
+        env.set_curriculum_step(curriculum_start_step)
+    warm_source = None
+    if warm_from is not None:
+        warm_source = torch.load(warm_from, map_location="cpu", weights_only=False)
+        curriculum_start_step = warm_start_curriculum_step(skill, warm_source)
+        if curriculum_start_step > 0:
+            env.set_curriculum_step(curriculum_start_step)
+    if continue_from is not None:
+        curriculum_start_step = int(continue_from[1]["common_step_counter"])
+        if curriculum_start_step > 0:
+            env.set_curriculum_step(curriculum_start_step)
     env.reset()
     env.randomize_episode_starts()
     model = ActorCritic(env.obs_dim, env.critic_obs_dim, env.action_dim).to(env.device)
@@ -573,13 +632,17 @@ def main():
                  "动作标准差从 %.2f 起，前 %d 轮只训 critic",
                  init_policy.name, init_iteration, FINETUNE_INIT_STD, CRITIC_WARMUP_ITERS)
     if warm_from is not None:
-        # 热启动 ≠ 续训：权重、观测归一化、优化器状态都继承，迭代号与课程表计数从 0 起
-        # （上游配置里继承来的课程表已经直接从最终档起，见它的 WARM_START）。
-        source = torch.load(warm_from, map_location="cpu", weights_only=False)
+        assert warm_source is not None
+        model.load_state_dict(warm_source["actor_critic"])
+        optimizer_state = warm_source["optimizer"]
+        log.info("热启动：从 %s/%s（第 %d 轮）继承权重、归一化与优化器状态，课程步数 %d",
+                 warm_from.parent.name, warm_from.name, warm_source["iteration"], curriculum_start_step)
+    if continue_from is not None:
+        path, source = continue_from
         model.load_state_dict(source["actor_critic"])
         optimizer_state = source["optimizer"]
-        log.info("热启动：从 %s/%s（第 %d 轮）继承权重、归一化与优化器状态，计数从 0 起",
-                 warm_from.parent.name, warm_from.name, source["iteration"])
+        log.info("成熟续训：从 %s/%s（第 %d 轮）继承权重、归一化与优化器状态，课程步数 %d",
+                 path.parent.name, path.name, source["iteration"], curriculum_start_step)
     transplant_settings = None
     if transplant_from is not None:
         path, source = transplant_from
@@ -596,6 +659,10 @@ def main():
                  transplant_settings["source_hardware"], transplant_settings["dropped_joints"],
                  transplant_settings["common_step_counter"])
     bc, bc_settings = build_expert_bc(skill, model, env.device)
+    domain = training_domain_of(skill, hw)
+    sampled = sampled_domain(env.unwrapped) if domain is not None else None
+    if sampled is not None:
+        log.info("统一随机化域实采：%s", sampled)
 
     training_settings = {
         "run_name": name, "skill": skill.name, "task": skill.task_id, "num_envs": NUM_ENVS,
@@ -604,14 +671,31 @@ def main():
         "max_iterations": iterations, "num_steps_per_env": STEPS_PER_ITERATION, "seed": seed,
         "obs_dim": env.obs_dim, "critic_obs_dim": env.critic_obs_dim, "action_dim": env.action_dim,
         "upstream_cfg": upstream_cfg, "upstream_source": upstream_source(),
-        **hw.training_record(skill.robot_xml),
+        **hw.training_record(
+            resolved_robot_xml(skill, hw),
+            resolved=True,
+            include_board_target_filter=domain is not None,
+        ),
         # 读模型时改名的碰撞体（改名不动模型文件、哈希不变，见 env.OUR_COLLISION_GEOMS）
         "collision_geom_renames": dict(OUR_COLLISION_GEOMS),
         # 上游 v8 的起身改进（遮关节的站立老师 + 更宽的倒地开局；env.upstream_v8、distill.masked_teacher）
         "upstream_v8": upstream_v8(),
-        "warm_start_from": str(warm_from) if warm_from else None, "expert_bc": bc_settings,
+        "curriculum_start_step": int(curriculum_start_step),
+        "warm_start_from": str(warm_from) if warm_from else None,
+        "warm_start_from_sha256": file_sha256(warm_from) if warm_from else None,
+        "continue_from": str(continue_from[0]) if continue_from else None,
+        "continue_from_sha256": file_sha256(continue_from[0]) if continue_from else None,
+        "expert_bc": bc_settings,
         "init_from_policy": init_settings, "transplant_from": transplant_settings,
     }
+    if sampled is not None:
+        training_settings["initial_sample"] = sampled
+        if skill.vin_range_v is not None:
+            training_settings["task_vin_range_v"] = skill.vin_range_v
+    mirror_coeff, mirror_upright_min_cos = field_mirror_loss_cfg(skill, hw, upstream_cfg)
+    if mirror_coeff is not None:
+        training_settings["mirror_loss_coeff"] = mirror_coeff
+        training_settings["mirror_upright_min_cos"] = mirror_upright_min_cos
     (ckpt_dir / "training_settings.json").write_text(
         json.dumps(training_settings, indent=2, ensure_ascii=False, sort_keys=True) + "\n")
     if transplant_from is not None:
@@ -633,8 +717,10 @@ def main():
     trainer = L.Trainer(accelerator="gpu", devices=1, max_epochs=iterations, reload_dataloaders_every_n_epochs=1,
                         enable_checkpointing=False, logger=False, enable_model_summary=False,
                         enable_progress_bar=False, callbacks=callbacks)
-    trainer.fit(PPO(model, mirror_loss_coeff=(upstream_cfg["symmetry_cfg"] or {}).get("mirror_loss_coeff")),
-                TrainingData(env, model))
+    trainer.fit(
+        PPO(model, mirror_loss_coeff=mirror_coeff, mirror_upright_min_cos=mirror_upright_min_cos),
+        TrainingData(env, model),
+    )
     env.close()
     log.info("训练结束：%d 轮，用时 %.1f 小时，最后一份权重 model_%d.pt",
              iterations, (time.monotonic() - started) / 3600.0, iterations)

@@ -206,11 +206,16 @@ class DirectionalSlope:
     slope_track_std: float | None = None
     hard_fraction: float = 0.0
     hard_floor: float = 0.8
+    hard_cross_fraction: float = 0.0
+    hard_cross_range: tuple[float, float] = (0.53, 0.95)
     forward_fraction: float = 0.0
     forward_ranges: tuple[tuple[float, float], tuple[float, float], tuple[float, float]] = (
         (0.1, 0.3), (-0.05, 0.05), (-0.15, 0.15))
+    straight_fraction: float = 0.0
+    straight_vx_range: tuple[float, float] = (0.20, 0.35)
     progress_weight: float = 0.0
-
+    start_step: int = 0
+    min_level: float = 0.15
 
 class Slopes:
     """一个环境里每个并行环境的坡：重力数组换成逐环境的一份，并记着各自的坡度、坡向。"""
@@ -238,7 +243,13 @@ class Slopes:
         self.class_level: torch.Tensor | None = None
         # 这个回合的指令是不是「一路往前走」（`SlopeForwardCommand` 读它；`DirectionalSlope.forward_fraction`）
         self.forward = torch.zeros(env.num_envs, dtype=torch.bool, device=self.gravity.device)
-
+        # 往前走回合中的严格零侧速、零偏航直行子集（`DirectionalSlope.straight_fraction`）
+        self.straight = torch.zeros(env.num_envs, dtype=torch.bool, device=self.gravity.device)
+        # 目标航向：重置时记出生朝向，每控制拍按指令偏航角速度积分一次（防同拍重复积分）
+        self.target_heading = torch.zeros(env.num_envs, device=self.gravity.device)
+        self._heading_step = -1
+        # SlopeSchedule 局部起点：成熟续训从高 common_step_counter 起步时，坡度爬坡仍从 0 步按 ramp_steps 线性展开。
+        self.base_step: int | None = None
     def set(self, env_ids: torch.Tensor, angle_deg: torch.Tensor, downhill_rad: torch.Tensor) -> None:
         """给这些环境设坡：坡度（度）与下坡方向（世界系方位角，弧度；东西滑落的方向）。"""
         theta = torch.deg2rad(angle_deg)
@@ -302,28 +313,49 @@ def directional_angles(env: ManagerBasedRlEnv, slopes: Slopes, env_ids: torch.Te
     if slopes.class_level is None:
         slopes.class_level = torch.tensor(schedule.start_levels, device=device)
     step = int(env.common_step_counter)
-    fresh = slopes.assigned_at[env_ids] < 0
+    if hasattr(slopes, "base_step") and slopes.base_step is None:
+        slopes.base_step = step
+    base_step = getattr(slopes, "base_step", None) or 0
+    local_step = step - base_step
+    if local_step < schedule.start_step:
+        slopes.klass[env_ids] = FLAT
+        slopes.forward[env_ids] = False
+        slopes.straight[env_ids] = False
+        slopes.assigned_at[env_ids] = -1
+        zeros = torch.zeros(n, device=device)
+        return zeros, zeros
     age = step - slopes.assigned_at[env_ids]
     klass = slopes.klass[env_ids]
-    counted = (klass != FLAT) & ~fresh
-    survived = counted & env.termination_manager.time_outs[env_ids] & (age >= schedule.min_survive_steps)
-    fell = (counted & env.termination_manager.terminated[env_ids]
-            & (age >= schedule.min_fail_steps) & (age < schedule.max_fail_steps))
-    up = torch.bincount(klass[survived], minlength=4)[:3]
-    down = torch.bincount(klass[fell], minlength=4)[:3]
-    slopes.class_level = (slopes.class_level + schedule.step * (up - down)).clamp(0.0, 1.0)
+    counted = (klass != FLAT) & (slopes.assigned_at[env_ids] >= base_step + schedule.start_step)
+    if local_step >= schedule.start_step + schedule.min_survive_steps:
+        survived = counted & env.termination_manager.time_outs[env_ids] & (age >= schedule.min_survive_steps)
+        fell = (counted & env.termination_manager.terminated[env_ids]
+                & (age >= schedule.min_fail_steps) & (age < schedule.max_fail_steps))
+        up = torch.bincount(klass[survived], minlength=4)[:3]
+        down = torch.bincount(klass[fell], minlength=4)[:3]
+        eff_step = schedule.step * (1024.0 / max(env.num_envs, 1))
+        slopes.class_level = (slopes.class_level + eff_step * (up - down)).clamp(schedule.min_level, 1.0)
     slopes.assigned_at[env_ids] = step
     edges = torch.cumsum(torch.tensor(schedule.mix, device=device), dim=0)[:-1]
     new_klass = torch.bucketize(torch.rand(n, device=device), edges)
     slopes.klass[env_ids] = new_klass
-    slopes.forward[env_ids] = (new_klass != FLAT) & (torch.rand(n, device=device) < schedule.forward_fraction)
+    fwd = (new_klass != FLAT) & (torch.rand(n, device=device) < schedule.forward_fraction)
+    slopes.forward[env_ids] = fwd
+    slopes.straight[env_ids] = fwd & (torch.rand(n, device=device) < schedule.straight_fraction)
     angle = (slopes.class_level[new_klass.clamp(max=CROSS)] * schedule.max_deg
              * (schedule.slope_floor + (1.0 - schedule.slope_floor) * torch.rand(n, device=device)))
     angle[new_klass == FLAT] = 0.0
-    hard = (new_klass <= DOWNHILL) & (torch.rand(n, device=device) < schedule.hard_fraction)   # 上坡、下坡（UPHILL, DOWNHILL = 0, 1）
-    angle[hard] = schedule.max_deg * (schedule.hard_floor + (1.0 - schedule.hard_floor) * torch.rand(int(hard.sum()),
-                                                                                                         device=device))
-    slopes.klass[env_ids[hard]] = FLAT   # 陡坡回合不计入级别的升降（`counted` 只认三个坡向）
+    hard_ud = (new_klass <= DOWNHILL) & (torch.rand(n, device=device) < schedule.hard_fraction)
+    angle[hard_ud] = schedule.max_deg * (schedule.hard_floor + (1.0 - schedule.hard_floor) * torch.rand(int(hard_ud.sum()),
+                                                                                                        device=device))
+    hard_cross = (new_klass == CROSS) & (torch.rand(n, device=device) < schedule.hard_cross_fraction)
+    if hard_cross.any():
+        cross_lo, cross_hi = schedule.hard_cross_range
+        angle[hard_cross] = schedule.max_deg * (
+            cross_lo + (cross_hi - cross_lo) * torch.rand(int(hard_cross.sum()), device=device)
+        )
+    hard = hard_ud | hard_cross
+    slopes.klass[env_ids[hard]] = FLAT   # 陡坡探索回合不计入级别的升降（`counted` 只认三个坡向）
     base = torch.tensor(RELATIVE_AZIMUTH, device=device)[new_klass.clamp(max=CROSS)]
     side = torch.where(torch.rand(n, device=device) < 0.5, -1.0, 1.0)
     base = torch.where(new_klass == CROSS, side * base, base)
@@ -341,14 +373,19 @@ def reset_slopes(env: ManagerBasedRlEnv, env_ids: torch.Tensor | None,
     n = len(env_ids)
     if n == 0:
         return
+    heading = heading_of(env, env_ids)
+    slopes.target_heading[env_ids] = heading
     if isinstance(schedule, DirectionalSlope):
         angle, relative = directional_angles(env, slopes, env_ids, schedule)
-        downhill = heading_of(env, env_ids) + relative   # 本事件要排在「重置机器人位姿」那个事件之后
+        downhill = heading + relative   # 本事件要排在「重置机器人位姿」那个事件之后
     else:
         if isinstance(schedule, AdaptiveSlope):
             angle = adaptive_angles(env, slopes, env_ids, schedule)
         else:
-            limit = schedule.limit_deg(int(env.common_step_counter))
+            if slopes.base_step is None:
+                slopes.base_step = int(env.common_step_counter)
+            local_step = max(0, int(env.common_step_counter) - slopes.base_step)
+            limit = schedule.limit_deg(local_step)
             angle = torch.rand(n, device=env_ids.device) * limit
             angle[torch.rand(n, device=env_ids.device) < schedule.flat_fraction] = 0.0
         downhill = torch.rand(n, device=env_ids.device) * (2 * math.pi)
@@ -369,9 +406,19 @@ def class_level_deg(env: ManagerBasedRlEnv, env_ids: torch.Tensor, klass: int,
                     schedule: DirectionalSlope) -> torch.Tensor:
     """课程项：这个坡向现在的级别换算成度，训练日志里记成 `Curriculum/slope_level_<坡向>_deg`。"""
     del env_ids
+    if int(env.common_step_counter) < schedule.start_step:
+        return torch.tensor(0.0)
     levels = slopes_of(env).class_level
     level = torch.tensor(schedule.start_levels[klass]) if levels is None else levels[klass].cpu()
     return level * schedule.max_deg
+
+
+def on_slope_course(env: ManagerBasedRlEnv) -> torch.Tensor:
+    """哪些环境当前处于坡地回合（按回合身份与真实坡角并集判，不因级别降低而误放平地大顶推）。"""
+    slopes = getattr(env, "_miniduck_slopes", None)
+    if slopes is None:
+        return torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)
+    return (slopes.klass != FLAT) | slopes.leveled | (slopes.angle_deg >= FLAT_BELOW_DEG)
 
 
 def track_linear_velocity_slope(env: ManagerBasedRlEnv, std: float, slope_std: float, command_name: str,
@@ -381,14 +428,14 @@ def track_linear_velocity_slope(env: ManagerBasedRlEnv, std: float, slope_std: f
     exp(−e/s²) 换分母等于取幂：奖励 r = exp(−e/std²) 时，exp(−e/slope_std²) = r^(std²/slope_std²)。
     """
     base = mdp_rewards.track_linear_velocity(env, std=std, command_name=command_name, asset_cfg=asset_cfg)
-    return torch.where(anchor_allowed(env), base, base ** (std**2 / slope_std**2))
+    return torch.where(on_slope_course(env), base ** (std**2 / slope_std**2), base)
 
 
 def fell_on_slope(env: ManagerBasedRlEnv, limit_angle: float) -> torch.Tensor:
     """终止项：坡上的环境躯干相对重力倾斜超过 `limit_angle`（弧度）就结束回合；平地环境不管。"""
     gravity = env.scene["robot"].data.projected_gravity_b
     tilt = torch.acos((-gravity[:, 2]).clamp(-1.0, 1.0))
-    return (tilt > limit_angle) & ~anchor_allowed(env)
+    return (tilt > limit_angle) & on_slope_course(env)
 
 
 def flat_only(func):
@@ -400,7 +447,7 @@ def flat_only(func):
     @functools.wraps(func)
     def wrapped(env, env_ids, *args, **kwargs):
         env_ids = torch.as_tensor(env_ids, device=env.device, dtype=torch.long)
-        keep = env_ids[anchor_allowed(env)[env_ids]]
+        keep = env_ids[~on_slope_course(env)[env_ids]]
         if len(keep) > 0:
             func(env, keep, *args, **kwargs)
 
@@ -413,6 +460,7 @@ class SlopeForwardCommandCfg(VelocityCommandCommandOnlyCfg):
 
     forward_ranges: tuple[tuple[float, float], tuple[float, float], tuple[float, float]] = (
         (0.1, 0.3), (-0.05, 0.05), (-0.15, 0.15))
+    straight_vx_range: tuple[float, float] = (0.20, 0.35)
 
     def build(self, env: ManagerBasedRlEnv) -> SlopeForwardCommand:
         return SlopeForwardCommand(self, env)
@@ -422,7 +470,7 @@ class SlopeForwardCommand(VelocityCommandCommandOnly):
     """每次重抽指令后，把标了「往前走」的坡上环境的指令改成 `forward_ranges` 里的均匀抽样。
 
     重置时指令项在坡事件之后才重抽（mjlab `_reset_idx`：事件先于指令管理器的重置），所以读得到这一轮新抽的标记；
-    回合中途每 3–8 秒的重抽同样读这个标记，整个回合都往前走。
+    回合中途每 3–8 秒的重抽同样读这个标记，整个回合都往前走。标了 `Slopes.straight` 的子集锁定 `vy=0, wz=0`。
     """
 
     def _resample_command(self, env_ids: torch.Tensor) -> None:
@@ -436,28 +484,43 @@ class SlopeForwardCommand(VelocityCommandCommandOnly):
         r = torch.empty(len(ids), device=self.device)
         for column, (low, high) in enumerate(self.cfg.forward_ranges):
             self.vel_command_b[ids, column] = r.uniform_(low, high)
+        straight_ids = ids[slopes.straight[ids]]
+        if len(straight_ids) > 0:
+            lo, hi = self.cfg.straight_vx_range
+            self.vel_command_b[straight_ids, 0] = torch.empty(len(straight_ids), device=self.device).uniform_(lo, hi)
+            self.vel_command_b[straight_ids, 1] = 0.0
+            self.vel_command_b[straight_ids, 2] = 0.0
         self.is_standing_env[ids] = False
         self.vel_command_w[ids] = self.vel_command_b[ids]
 
 
 def slope_progress(env: ManagerBasedRlEnv, command_name: str) -> torch.Tensor:
-    """往前走的坡上回合的前进进度奖励：机体前进速度 / 指令的前进速度，夹在 [−0.5, 1]；其余环境为 0。"""
+    """往前走的坡上回合的前进进度奖励：沿目标航向的世界速度 / 指令的前进速度，夹在 [−0.5, 1]；其余环境为 0。"""
     slopes = slopes_of(env)
-    command = env.command_manager.get_command(command_name)[:, 0].clamp(min=0.05)
-    speed = env.scene["robot"].data.root_link_lin_vel_b[:, 0]
+    cmd = env.command_manager.get_command(command_name)
+    assert cmd is not None
+    step = int(env.common_step_counter)
+    if step != slopes._heading_step:
+        slopes.target_heading = slopes.target_heading + cmd[:, 2] * env.step_dt
+        slopes._heading_step = step
+    command = cmd[:, 0].clamp(min=0.05)
+    vel_w = env.scene["robot"].data.root_link_lin_vel_w
+    speed = vel_w[:, 0] * torch.cos(slopes.target_heading) + vel_w[:, 1] * torch.sin(slopes.target_heading)
     return torch.where(slopes.forward, (speed / command).clamp(-0.5, 1.0), torch.zeros_like(speed))
 
 
 def forward_command_cfg(cfg: VelocityCommandCommandOnlyCfg, schedule: DirectionalSlope) -> SlopeForwardCommandCfg:
-    """把上游的走路指令项配置换成 `SlopeForwardCommandCfg`：字段照搬，另带这个课程的往前走范围。"""
+    """把上游的走路指令项配置换成 `SlopeForwardCommandCfg`：字段照搬，另带这个课程的往前走与直行范围。"""
     return SlopeForwardCommandCfg(**{f.name: getattr(cfg, f.name) for f in fields(cfg) if f.init},
-                                  forward_ranges=schedule.forward_ranges)
-
+                                  forward_ranges=schedule.forward_ranges,
+                                  straight_vx_range=schedule.straight_vx_range)
 
 # `Skill.slope_schedule` 的取值 → 坡度怎么取。
 # 动作表里在用的只有 ramp（velstand-slope、standup-slope）与 directional-go（velstand-slope-dirg，坡地最终版）；
 # 其余是一路试过的配方，留在这里方便复跑。
-SCHEDULES = {"ramp": SlopeSchedule(), "adaptive": AdaptiveSlope(),
+SCHEDULES = {"ramp": SlopeSchedule(),
+             "standup-ramp": SlopeSchedule(flat_fraction=0.5, start_deg=4.0, max_deg=15.0, ramp_steps=300 * 24),
+             "adaptive": AdaptiveSlope(),
              "adaptive-quiet": AdaptiveSlope(slope_pushes=False),
              # 前一个的升降太慢（第 140 轮级别才 2.5°，一个回合 20 秒、每个环境每 42 轮才升降一次）：从 6° 起步、
              # 升降各 0.15（2.25°）、前 8 秒内摔倒才降（撑过 8 秒再摔中立），撑住与早摔相等的地方就是平衡点
@@ -476,9 +539,12 @@ SCHEDULES = {"ramp": SlopeSchedule(), "adaptive": AdaptiveSlope(),
                                                  forward_fraction=0.5),
              # 上一个在 10° 上坡仍走不动（速度 −0.02…+0.03）：线速度跟踪奖励在速度 0 附近平，原地踏步也拿抬脚奖励，
              # 往前走的坡上回合再加一项对前进速度线性的进度奖励（权重 2.0）
-             "directional-go": DirectionalSlope(slope_track_std=0.17, hard_fraction=0.2, hard_floor=0.6,
-                                                forward_fraction=0.5, progress_weight=2.0)}
-
+             "directional-go": DirectionalSlope(slope_track_std=0.17, hard_fraction=0.25, hard_floor=0.6,
+                                                hard_cross_fraction=0.20, hard_cross_range=(0.53, 0.95),
+                                                forward_fraction=0.65,
+                                                forward_ranges=((0.15, 0.35), (-0.03, 0.03), (-0.05, 0.05)),
+                                                straight_fraction=0.5, straight_vx_range=(0.20, 0.35),
+                                                progress_weight=2.0)}
 
 def anchor_allowed(env: ManagerBasedRlEnv) -> torch.Tensor:
     """哪些环境在平地上（逐环境布尔）：没装坡的环境全算平地。"""
@@ -503,4 +569,5 @@ def pin_relative(env: ManagerBasedRlEnv, angle_deg: float, downhill_from_heading
     q = env.scene["robot"].data.root_link_quat_w
     yaw = torch.atan2(2 * (q[:, 0] * q[:, 3] + q[:, 1] * q[:, 2]), 1 - 2 * (q[:, 2] ** 2 + q[:, 3] ** 2))
     ids = torch.arange(env.num_envs, device=slopes.gravity.device)
+    slopes.target_heading[:] = yaw
     slopes.set(ids, torch.full_like(yaw, angle_deg), yaw + downhill_from_heading_rad)

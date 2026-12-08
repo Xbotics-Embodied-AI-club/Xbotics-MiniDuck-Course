@@ -34,14 +34,19 @@ class PPOData(RolloutData):
     num_mini_batches = 4
 
     def prepare(self, rollout: Batch) -> Batch:
+        clean_rewards = torch.nan_to_num(rollout["rewards"], nan=0.0, posinf=0.0, neginf=0.0)
+        clean_values = torch.nan_to_num(rollout["values"], nan=0.0, posinf=0.0, neginf=0.0)
+        clean_next_value = torch.nan_to_num(rollout["next_value"], nan=0.0, posinf=0.0, neginf=0.0)
         # 超时只是截断，不是终点：把 critic 对那个状态的估值折扣后补进奖励
-        rewards = rollout["rewards"] + self.gamma * rollout["values"].squeeze(-1) * rollout["time_outs"]
-        advantages, returns = compute_gae(rewards, rollout["dones"], rollout["values"], rollout["next_value"],
+        rewards = clean_rewards + self.gamma * clean_values.squeeze(-1) * rollout["time_outs"]
+        advantages, returns = compute_gae(rewards, rollout["dones"], clean_values, clean_next_value,
                                           self.gamma, self.lam)
-        return {**flat(rollout, "obs", "critic_obs", "actions", "log_probs", "values", "action_means",
+        torch.nan_to_num_(advantages, nan=0.0, posinf=0.0, neginf=0.0)
+        torch.nan_to_num_(returns, nan=0.0, posinf=0.0, neginf=0.0)
+        return {**flat(rollout, "obs", "critic_obs", "actions", "log_probs", "action_means",
                        "action_stds"),
+                "values": clean_values.flatten(0, 1),
                 "advantages": normalize(advantages).flatten(), "returns": returns.flatten(0, 1)}
-
     def batches(self, samples: Batch) -> list[Batch]:
         # 上游的小批生成器在循环外只打乱一次：5 遍用的是同一份划分
         size = len(samples["actions"]) // self.num_mini_batches
@@ -51,7 +56,7 @@ class PPOData(RolloutData):
                 for _ in range(self.num_learning_epochs) for picked in picks]
 
 
-def mirror_loss(net: ActorCritic, obs, critic_obs, means):
+def mirror_loss(net: ActorCritic, obs, critic_obs, means, *, upright_min_cos: float | None = None):
     """镜像损失：左右镜像后的观测下的动作均值，与原观测下动作均值的镜像之间的均方差。
 
     与 rsl_rl 5.0.1 `PPO.update` 的 symmetry 分支（不做数据增广、只加镜像损失）一致：目标一侧不回传梯度。
@@ -61,16 +66,24 @@ def mirror_loss(net: ActorCritic, obs, critic_obs, means):
         obs: 一批 actor 观测（原始，未归一化）。
         critic_obs: 同一批的 critic 观测（上游镜像函数要它，不镜像）。
         means: 原观测下的动作均值。
+        upright_min_cos: 若给出，只对 `-obs[:, 5] >= upright_min_cos`（竖直姿态）的样本计算镜像损失，
+            避免与倒地起身老师的行为克隆冲突。
 
     Returns:
         标量损失。
     """
+    if upright_min_cos is not None:
+        mask = (-obs[:, 5]) >= upright_min_cos
+        if not bool(mask.any()):
+            return means.new_zeros(())
+        obs = obs[mask]
+        critic_obs = critic_obs[mask]
+        means = means[mask]
     n = obs.shape[0]
     mirrored, _ = microduck_vel_symmetry(None, TensorDict({"actor": obs, "critic": critic_obs}, batch_size=[n]), None)
     mirrored_means = net.action_distribution(mirrored["actor"][n:].detach()).mean
     _, target = microduck_vel_symmetry(None, None, means)
     return torch.nn.functional.mse_loss(mirrored_means, target[n:].detach())
-
 
 class PPO(PolicyModule):
     """PPO 的模型：裁剪的替代目标、裁剪的价值损失、熵；每个小批之后按 KL 调学习率。"""
@@ -81,20 +94,26 @@ class PPO(PolicyModule):
     entropy_coef = 0.01
     desired_kl = 0.01
 
-    def __init__(self, net: ActorCritic, mirror_loss_coeff: float | None = None):
+    def __init__(
+        self,
+        net: ActorCritic,
+        mirror_loss_coeff: float | None = None,
+        mirror_upright_min_cos: float | None = None,
+    ):
         """建模型。
 
         Args:
             net: 策略与价值网络（与数据一半共用同一个）。
             mirror_loss_coeff: 镜像损失的系数；上游这个任务没开对称性时为 None。
+            mirror_upright_min_cos: 可选竖直门控余弦阈值；仅对竖直样本施加镜像损失。
         """
         super().__init__(net)
         self.mirror_loss_coeff = mirror_loss_coeff
+        self.mirror_upright_min_cos = mirror_upright_min_cos
         # 关掉时损失里只留价值项、学习率不按 KL 调：续训时 critic 是新建的，先只训它（train_ppo.CriticWarmup）
         self.train_actor = True
         self.kl = torch.zeros(())
         self.lr = self.learning_rate
-
     def loss(self, batch: Batch) -> torch.Tensor:
         dist = self.net.action_distribution(batch["obs"])
         log_probs = dist.log_prob(batch["actions"]).sum(dim=-1)
@@ -113,11 +132,16 @@ class PPO(PolicyModule):
                 else self.value_loss_coef * value_loss)   # 只训 critic 时 actor 与标准差拿不到梯度，Adam 不动它们
         terms = {"surrogate": surrogate, "value_loss": value_loss, "entropy": entropy, "kl": self.kl}
         if self.mirror_loss_coeff is not None:
-            mirror = mirror_loss(self.net, batch["obs"], batch["critic_obs"], dist.mean)
+            mirror = mirror_loss(
+                self.net,
+                batch["obs"],
+                batch["critic_obs"],
+                dist.mean,
+                upright_min_cos=self.mirror_upright_min_cos,
+            )
             if self.train_actor:
                 loss = loss + self.mirror_loss_coeff * mirror
             terms["symmetry"] = mirror
-        # 每轮的平均进 trainer.callback_metrics，正式训练逐轮记下来（train_ppo.IterationEnd）
         self.log_dict({key: value.detach() for key, value in terms.items()}, on_step=False, on_epoch=True,
                       batch_size=1)
         return loss

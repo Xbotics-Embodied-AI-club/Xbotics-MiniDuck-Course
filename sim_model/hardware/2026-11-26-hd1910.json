@@ -1,16 +1,39 @@
 {
   "id": "2026-11-26-hd1910",
-  "description": "实称机体、飞特 HD-1910；体板 6 V 稳压，线束带载时舵机端会降至 5.7 V",
+  "description": "实称机体、飞特 HD-1910；体板 6 V 稳压，含齿隙与统一硬件随机干扰",
   "structure": "2026-11-07",
   "servo": "feetech/hd1910",
   "supply": {
-    "vin_range_v": [5.9, 6.1],
+    "vin_range_v": [5.8, 6.1],
     "load_sag_v_per_nm": [0.08, 0.12],
-    "sag_floor_v": 5.7
+    "sag_floor_v": 5.4
+  },
+  "training_domain": {
+    "board_target_filter": {
+      "legs_alpha": 1.0,
+      "head_alpha": 1.0
+    },
+    "encoder_error_deg": 5.0,
+    "foot_friction": [0.7, 1.3],
+    "body_floor_friction": [0.05, 1.3],
+    "command_lag_physics_steps": [0, 8],
+    "velocity_lag_ticks": [0, 2],
+    "imu_lag_ticks": [0, 1],
+    "hold_probability": [0.0, 0.08],
+    "stall_torque_factor": [0.9, 1.35],
+    "free_speed_factor": [0.75, 1.3],
+    "extra_stop_deg": [0.0, 15.0],
+    "backlash_half_deg": [0.0, 1.0],
+    "contact_time_s": [0.018, 0.022],
+    "contact_damping_ratio": [0.9, 1.1],
+    "full_width_step": 48000,
+    "robot_xml": "robot_allcollisions_backlash.xml",
+    "nominal_v": 6.0
   },
   "provenance": {
-    "structure": "沿用实称机体的质量、碰撞模型与舵机参数。",
-    "supply": "大电流时舵机端电压约 5.7–5.8 V。仿真以舵机力矩总量估算负载压降，压降参数覆盖这个量级，不是实测拟合值。",
-    "valid_from": "2026-11-26"
+    "structure": "沿用实称机体的质量、全碰撞模型、齿隙关节与舵机参数。",
+    "supply": "空载电压覆盖 5.8–6.1 V，带载最低 5.4 V；仿真以舵机力矩总量估算线束压降。",
+    "training_domain": "覆盖真机零位误差、IMU 安装偏角、舵机力矩/转速个体差异、齿隙、命令延迟与丢包、鞋底与机身地面摩擦等统一随机干扰。",
+    "valid_from": "2026-12-08"
   }
 }

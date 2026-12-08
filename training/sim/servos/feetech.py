@@ -18,6 +18,7 @@ from pathlib import Path
 import torch
 from mjlab.actuator.actuator import ActuatorCmd
 from mjlab_microduck.actuator.friction_dr_bam import (
+    BacklashEncoderBamActuator,
     FrictionDRBamActuator,
     FrictionDRBamActuatorCfg,
 )
@@ -47,25 +48,35 @@ class FeetechBamActuator(FrictionDRBamActuator):
         return super().compute(cmd)
 
 
+class FieldFeetech(FeetechBamActuator, BacklashEncoderBamActuator):
+    """带输出轴编码器反馈与独立堵转力矩/空载转速缩放的飞特执行器。"""
+
+    def initialize(self, mj_model, model, data, device) -> None:
+        super().initialize(mj_model, model, data, device)
+        bam = self._bam_model
+        self.nominal_kt, self.nominal_r = bam.kt.value, bam.R.value
+        bam.kt.value = torch.full_like(self._prev_motor_torque, self.nominal_kt)
+        bam.R.value = torch.full_like(self._prev_motor_torque, self.nominal_r)
+
+    def set_motor_scales(self, ids, torque, speed) -> None:
+        # tau_stall = Kt * V / R; omega_free = V / Kt
+        self._bam_model.kt.value[ids] = self.nominal_kt / speed
+        self._bam_model.R.value[ids] = self.nominal_r / (torque * speed)
+
+
 @dataclass(kw_only=True)
 class FeetechBamActuatorCfg(FrictionDRBamActuatorCfg):
     """`FeetechBamActuator` 的配置（字段与上游的摩擦随机化 BAM 配置相同）。"""
 
+    field_mechanics: bool = False
+
     def build(self, entity, target_ids, target_names) -> FeetechBamActuator:
-        return FeetechBamActuator(self, entity, target_ids, target_names)
+        cls = FieldFeetech if self.field_mechanics else FeetechBamActuator
+        return cls(self, entity, target_ids, target_names)
 
 
 def configure(act, servo, fields: dict) -> type:
-    """把电机模型换成声明里的飞特参数文件。
-
-    Args:
-        act: 上游的执行器配置（飞特这边不看它自带的电机模型）。
-        servo: 电机（`hardware.Servo`）。
-        fields: 要构造的配置字段，这里换掉电机模型来源。
-
-    Returns:
-        配置类。
-    """
+    """把电机模型换成声明里的飞特参数文件。"""
     del act
     fields.update(motor_name=None, model=None, json_path=str(servo.dir / servo.actuator["params_json"]))
     return FeetechBamActuatorCfg

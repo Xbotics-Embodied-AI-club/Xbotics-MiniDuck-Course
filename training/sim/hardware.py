@@ -80,15 +80,16 @@ class Hardware:
         id: 版本号 `<日期>-<舵机>`。
         spec: `sim_model/hardware/<版本号>.json` 的内容。
         servo: 这一版用的电机。
+        board_target_filter: 训练与回放使用的固件低通参数；非空时滤后目标受模型行程约束。
     """
 
     id: str
     spec: dict
     servo: Servo
+    board_target_filter: dict[str, float] | None = None
 
     @property
     def file(self) -> Path:
-        """声明文件。"""
         return HARDWARE_DIR / f"{self.id}.json"
 
     @property
@@ -126,17 +127,27 @@ class Hardware:
         """这一版的策略目录 `policies/<版本号>/`。"""
         return POLICY_DIR / self.id
 
-    def training_record(self, robot_xml: str) -> dict:
+    def training_record(
+        self,
+        robot_xml: str,
+        *,
+        resolved: bool = False,
+        include_board_target_filter: bool = True,
+    ) -> dict:
         """训练设置里记下的这一版硬件：版本号、声明原文与各文件哈希。
 
         导出与评测靠 `hardware` 找回同一版；哈希把权重钉到训练时那份文件上，事后改了文件对得出来。
 
         Args:
             robot_xml: 这次训练用的 MJCF 文件名（在 `model_dir` 里）。
+            resolved: 为真时直接使用调用方已解析好的 `robot_xml`，不再覆盖成 `training_domain["robot_xml"]`。
+            include_board_target_filter: 为真且硬件声明了低通参数时写入 `board_target_filter`。
 
         Returns:
             要并进训练设置的字段。
         """
+        if not resolved and (domain := self.spec.get("training_domain")):
+            robot_xml = domain["robot_xml"]
         record = {
             "hardware": self.id, "hardware_spec": self.spec,
             "hardware_spec_sha256": file_sha256(self.file),
@@ -145,6 +156,8 @@ class Hardware:
             "robot_xml": robot_xml, "robot_xml_sha256": file_sha256(self.model_dir / robot_xml),
             "mass_table_sha256": file_sha256(self.mass_table),
         }
+        if include_board_target_filter and self.board_target_filter is not None:
+            record["board_target_filter"] = self.board_target_filter
         bodies = self.structure_dir / "mass" / "bodies.json"
         if bodies.is_file():
             # 逐刚体质量属性表（2026-11-05 起）：躯干表只钉住了躯干，这张把 15 个刚体都钉住
@@ -183,7 +196,13 @@ def load(hardware_id: str) -> Hardware:
     servo_file = SERVO_DIR / spec["servo"] / "servo.json"
     if not servo_file.is_file():
         raise RuntimeError(f"硬件版本 {hardware_id} 引用的电机 {spec['servo']!r} 没有声明（{servo_file}）")
-    hardware = Hardware(hardware_id, spec, Servo(spec["servo"], json.loads(servo_file.read_text(encoding="utf-8"))))
+    domain = spec.get("training_domain", {})
+    hardware = Hardware(
+        hardware_id,
+        spec,
+        Servo(spec["servo"], json.loads(servo_file.read_text(encoding="utf-8"))),
+        board_target_filter=domain.get("board_target_filter"),
+    )
     if not hardware.mass_table.is_file():
         raise RuntimeError(f"硬件版本 {hardware_id} 引用的结构 {spec['structure']!r} 不完整（缺 {hardware.mass_table}）")
     return hardware
@@ -217,5 +236,8 @@ def of_training_settings(settings: dict) -> Hardware:
         RuntimeError: 设置里没有硬件信息，说不清是在哪一版上训的。
     """
     if "hardware" in settings:
-        return load(settings["hardware"])
+        hw = load(settings["hardware"])
+        if "board_target_filter" in settings:
+            return dataclasses.replace(hw, board_target_filter=settings["board_target_filter"])
+        return dataclasses.replace(hw, board_target_filter=None)
     raise RuntimeError("这份权重的训练设置里没有硬件信息，说不清它是在哪个硬件版本上训的")

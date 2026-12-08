@@ -2,6 +2,15 @@
 
 版本号是发布日期加当天序号。每个版本在 [Releases](https://github.com/Xbotics-Embodied-AI-club/Xbotics-MiniDuck-Course/releases) 有同名发布，发布后不再改动。
 
+## v20261208.02
+
+- `sim_model/hardware/2026-11-26-hd1910.json` 与 `training/sim/`（新增 `domain.py`、`FieldFeetech` 齿隙执行器与 `standup-full-slope`）完整同步固件 `0.11.0` 的 12 项统一硬件/场地随机干扰、全机身地面接触对、板端目标限幅与防穿地重置；`training/ppo/` 同步数值防护与竖直门控左右对称损失，`training/train_ppo.py` 补充同任务成熟续训（`MINIDUCK_CONTINUE_FROM`）与随机化域实采记录。
+- 课程直走教学任务（`course-walk`、`course-walk-elective`）及 M02 / M04 / M05 / S03–S05 notebook 保持原配方不变，继续与主线 03–06 视频及课件一致。
+- 修正 `training/export/export_policy.py`：仅在训练设置带 `board_target_filter` 时才写入 `command_path`（打包为 `.mdp` v2），课程直走或未开启板端限幅的自训策略按 v1 导出，避免与训练条件不符。
+- `README.md` 补齐主线 03–06 B 站视频链接。
+
+硬件、固件（`0.11.0`）与六个出厂策略字节不变；已在用固件 `0.11.0` 的同学只需运行 `git pull`、`uv sync`，无需重新烧写。
+
 ## v20261208.01
 
 - 配套固件更新到 `0.11.0`，飞特 HD-1910 硬件版本保持 `2026-11-26-hd1910` 不变。六个内置出厂策略（起身 `standup`、走路 `velstand-flat`、坐站 `sitstand`、捡东西 `ground-pick`、踢球 `ball-kick`、翻滚 `roulade`）全部在统一硬件随机化与全机身碰撞模型下从零重训并切换为 `.mdp` v2（策略头自带目标低通 `α = 1.0` 与关节行程限幅）。

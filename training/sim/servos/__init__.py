@@ -58,7 +58,13 @@ def current_limited(cfg_class: type) -> type:
     return _CURRENT_LIMITED[cfg_class]
 
 
-def build_actuators(actuators, hardware: Hardware, vin_range: tuple[float, float] | None = None) -> tuple:
+def build_actuators(
+    actuators,
+    hardware: Hardware,
+    vin_range: tuple[float, float] | None = None,
+    *,
+    use_domain: bool = True,
+) -> tuple:
     """把上游的舵机执行器配置换成这个硬件版本的电机与供电。
 
     上游各任务都是同一类「摩擦随机化 BAM」配置；延迟、摩擦随机化这些字段照上游，
@@ -70,6 +76,7 @@ def build_actuators(actuators, hardware: Hardware, vin_range: tuple[float, float
         hardware: 硬件版本。
         vin_range: 训练时舵机电压的随机范围（V），覆盖硬件版本声明的供电；None 照声明。
             BAM 里堵转力矩与最高转速都正比于电压，压低电压就是在训练里放进比标称更弱、更慢的舵机。
+        use_domain: 为真且硬件声明含 `training_domain` 时，启用指令延迟与齿隙/个体缩放执行器。
 
     Returns:
         新的执行器配置元组。
@@ -79,17 +86,24 @@ def build_actuators(actuators, hardware: Hardware, vin_range: tuple[float, float
     """
     act_spec, supply = hardware.servo.actuator, hardware.supply
     sag = supply["load_sag_v_per_nm"]
+    voltage = tuple(vin_range or supply["vin_range_v"])
     vendor = _vendor(hardware)
     out = []
     for act in actuators:
         if not isinstance(act, FrictionDRBamActuatorCfg):
             raise RuntimeError(f"执行器 {type(act).__name__} 不是上游的摩擦随机化 BAM 舵机，舵机换不上")
         fields = {f.name: getattr(act, f.name) for f in dataclasses.fields(act) if f.init}
+        if use_domain and (domain := hardware.spec.get("training_domain")):
+            fields["delay_min_lag"], fields["delay_max_lag"] = domain["command_lag_physics_steps"]
+            if "stall_torque_factor" in domain:
+                fields["field_mechanics"] = True
         fields.update(
-            kp_fw=float(act_spec["kp_fw"]), vin_range=tuple(vin_range or supply["vin_range_v"]),
+            kp_fw=float(act_spec["kp_fw"]),
+            vin_range=voltage,
             vin_drop_gain_range=tuple(sag) if sag is not None else None,
             # 下限只在有负载压降时才起作用：没有压降时为空，免得留一个比电压范围还高的下限。
-            vin_min=supply["sag_floor_v"])
+            vin_min=min(supply["sag_floor_v"], voltage[0]) if sag is not None else None,
+        )
         cfg_class = vendor.configure(act, hardware.servo, fields)
         if act_spec["max_current_a"] is not None:
             cfg_class = current_limited(cfg_class)

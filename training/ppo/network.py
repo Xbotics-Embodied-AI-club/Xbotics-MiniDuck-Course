@@ -36,6 +36,10 @@ class RunningNormalizer(nn.Module):
         Args:
             x: 形状 (N, dim) 的一批观测。
         """
+        finite = torch.isfinite(x).all(dim=-1)
+        x = x[finite]
+        if x.shape[0] == 0:
+            return
         batch_count = x.shape[0]
         self.count += batch_count
         rate = batch_count / self.count
@@ -114,8 +118,9 @@ class ActorCritic(nn.Module):
         Returns:
             `torch.distributions.Normal`。
         """
-        mean = self.actor(self.actor_normalizer(obs))
-        return torch.distributions.Normal(mean, self.std.expand_as(mean))
+        clean_obs = torch.nan_to_num(obs, nan=0.0, posinf=0.0, neginf=0.0)
+        mean = torch.nan_to_num(self.actor(self.actor_normalizer(clean_obs)), nan=0.0, posinf=0.0, neginf=0.0)
+        return torch.distributions.Normal(mean, self.std.clamp(min=1.0e-4).expand_as(mean))
 
     def value(self, critic_obs):
         """critic 给状态打分。
@@ -126,8 +131,8 @@ class ActorCritic(nn.Module):
         Returns:
             形状 (N, 1) 的状态价值。
         """
-        return self.critic(self.critic_normalizer(critic_obs))
-
+        clean_obs = torch.nan_to_num(critic_obs, nan=0.0, posinf=0.0, neginf=0.0)
+        return self.critic(self.critic_normalizer(clean_obs))
     def act(self, obs, critic_obs):
         """采样阶段用：采一个动作，并带回 PPO 训练要用的「旧策略」各量。
 

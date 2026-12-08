@@ -297,6 +297,11 @@ REIMPLEMENTED: dict[Callable, Callable] = {
     microduck_mdp.fallen_state_penalty: fallen_state_penalty,
     microduck_mdp.recovery_success: recovery_success,
 }
+# 仅涉及判倒/恢复门控的重实现项（不含会与 VelStand `pose` 冲突的姿态跟踪与直立势函数）。
+FALL_GATE_REIMPLEMENTED: dict[Callable, Callable] = {
+    microduck_mdp.fallen_state_penalty: fallen_state_penalty,
+    microduck_mdp.recovery_success: recovery_success,
+}
 # 经上游 `_fallen_mask` 判倒地的 → 包一层 `fallen_by_gravity`。
 GATED_BY_FALLEN_MASK: tuple[Callable, ...] = (
     microduck_mdp.feet_air_time_upright,
@@ -307,20 +312,23 @@ GATED_BY_FALLEN_MASK: tuple[Callable, ...] = (
 )
 
 
-def use_gravity_up(cfg) -> dict[str, Callable]:
+def use_gravity_up(cfg, *, include_pose_terms: bool = True) -> dict[Callable, Callable] | dict[str, Callable]:
     """把配置里按世界 z 轴算直立、倒地的奖励与终止项换成按重力算的（文件头），换新的项对象、不原地改。
 
     Args:
         cfg: mjlab 的环境配置（原地改它的 rewards、terminations 两张表）。
+        include_pose_terms: True 时替换全部直立与姿态跟踪项（StandUp 坡地技能用）；
+            False 时仅替换判倒门控，保留姿态跟踪项以免与 VelStand 冲突。
 
     Returns:
         换掉的项名 → 上游原来的函数（测试拿它和替换后的比）。
     """
+    reimpl = REIMPLEMENTED if include_pose_terms else FALL_GATE_REIMPLEMENTED
     replaced = {}
     for section in (cfg.rewards, cfg.terminations):
         for name, term in list(section.items()):
-            if term.func in REIMPLEMENTED:
-                func = REIMPLEMENTED[term.func]
+            if term.func in reimpl:
+                func = reimpl[term.func]
             elif term.func in GATED_BY_FALLEN_MASK:
                 func = fallen_by_gravity(term.func)
             else:

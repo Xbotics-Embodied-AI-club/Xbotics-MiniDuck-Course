@@ -221,11 +221,9 @@ def main():
         "robot_xml": settings["robot_xml"],
         "export_hardware_spec": hw.spec,
         "export_mass_table_sha256": sha256(hw.mass_table),
-        "command_path": {
-            **settings.get("board_target_filter", {"legs_alpha": 1.0, "head_alpha": 1.0}),
-            "limit_joint_targets": True,
-        },
     }
+    if "board_target_filter" in settings:
+        provenance["command_path"] = {**settings["board_target_filter"], "limit_joint_targets": True}
 
     log.info("导出 %s / %s（第 %d 轮）到 %s", name, ckpt_path.name, ckpt["iteration"], out_dir)
 
