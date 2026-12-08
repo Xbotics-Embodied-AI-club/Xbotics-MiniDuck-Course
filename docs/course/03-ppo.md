@@ -2,6 +2,8 @@
 
 同一个网络从第 0 轮站不稳练到第 6000 轮整齐地走，网络结构没变，变的是参数。这一讲讲每一轮训练怎样改参数：把多局的平均回报写成参数的函数，用梯度决定往哪个方向调；用采到的动作估计梯度，用价值网络给优势找参照；用概率比值和裁剪限制每次更新走多远；最后落到小鸭子的一轮训练。
 
+<div class="bili"><iframe src="https://player.bilibili.com/player.html?bvid=BV1Tzk1zaEnt&amp;page=1&amp;autoplay=0" loading="lazy" title="课程 03：一集讲清 PPO" allowfullscreen></iframe></div>
+
 ```{include} ../_slides/M03-ppo.md
 ```
 

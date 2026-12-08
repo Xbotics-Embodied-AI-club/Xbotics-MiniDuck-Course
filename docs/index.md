@@ -101,5 +101,6 @@ course/02-rl-problem
 course/03-ppo
 course/04-train
 course/05-reward
+course/06-sim-align
 course/03-value-bellman
 ```

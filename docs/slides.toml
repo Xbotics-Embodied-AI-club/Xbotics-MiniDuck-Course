@@ -5,3 +5,4 @@
 M03-ppo = "v4"
 M04-train = "v6"
 M05-reward = "v8"
+M06-sim-align = "v5"
