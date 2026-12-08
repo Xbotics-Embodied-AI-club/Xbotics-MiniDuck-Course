@@ -1,13 +1,17 @@
 {
-  "checkpoint": "model_1000.pt",
+  "board_target_filter": {
+    "head_alpha": 1.0,
+    "legs_alpha": 1.0
+  },
+  "checkpoint": "model_3500.pt",
   "closed_loop_eval": {
     "fp32_torch": {
-      "curriculum_step": 144000,
+      "curriculum_step": 84000,
       "episodes": 512,
-      "fall_env_fraction": 0.0,
-      "falls": 0,
-      "hardware": "2026-11-07-hd1910",
-      "mean_step_reward": 0.2108510577455163,
+      "fall_env_fraction": 0.015625,
+      "falls": 8,
+      "hardware": "2026-11-26-hd1910",
+      "mean_step_reward": 0.2038001851439476,
       "num_envs": 512,
       "skill": "ground-pick",
       "steps": 1000,
@@ -15,39 +19,39 @@
         "Curriculum/action_rate_weight": -2.0,
         "Curriculum/com_range": 0.019999999552965164,
         "Curriculum/head_com_range": 0.009999999776482582,
-        "Episode_Metrics/mean_action_acc": 0.01007786300033331,
-        "Episode_Reward/action_rate_l2": -0.023592455312609673,
-        "Episode_Reward/angular_momentum": -3.061925042402436e-07,
-        "Episode_Reward/body_ang_vel": -0.005133823957294226,
-        "Episode_Reward/dof_pos_limits": -0.1183919683098793,
-        "Episode_Reward/feet_flat": -0.02649269811809063,
-        "Episode_Reward/feet_grounded": 2.9949910640716553,
-        "Episode_Reward/ground_pick_return_pose_legs": 2.2068893909454346,
-        "Episode_Reward/ground_pick_return_pose_neck": 2.2154488563537598,
-        "Episode_Reward/head_impact_penalty": -0.0009214207530021667,
-        "Episode_Reward/joint_torques_l2": -0.0013814466074109077,
-        "Episode_Reward/mouth_ground_proximity": 0.9122757315635681,
-        "Episode_Reward/mouth_payload_force": 0.0,
-        "Episode_Reward/mouth_perpendicular_to_ground": 0.7306259274482727,
-        "Episode_Reward/neck_action_rate_l2": -0.0016567480051890016,
-        "Episode_Reward/neck_vel_descent": -0.04045611247420311,
-        "Episode_Reward/return_upright": 1.523004412651062,
-        "Episode_Reward/self_collisions": 0.0,
-        "Episode_Reward/soft_landing": -7.653886200387205e-07,
-        "Episode_Reward/upright": 0.17737257480621338,
-        "Episode_Termination/fell_over": 0.0,
+        "Episode_Metrics/mean_action_acc": 0.020064418204128742,
+        "Episode_Reward/action_rate_l2": -0.04277824779273942,
+        "Episode_Reward/angular_momentum": -2.8944463140168075e-07,
+        "Episode_Reward/body_ang_vel": -0.007410488062305376,
+        "Episode_Reward/dof_pos_limits": -0.045910517945312534,
+        "Episode_Reward/feet_flat": -0.031848772952798754,
+        "Episode_Reward/feet_grounded": 2.9689957874215906,
+        "Episode_Reward/ground_pick_return_pose_legs": 2.090357550099725,
+        "Episode_Reward/ground_pick_return_pose_neck": 1.9480467063040123,
+        "Episode_Reward/head_impact_penalty": -0.004836850243009394,
+        "Episode_Reward/joint_torques_l2": -0.0006924023542751456,
+        "Episode_Reward/mouth_floor_clearance": -0.003982825521319455,
+        "Episode_Reward/mouth_ground_proximity": 0.8220082126936177,
+        "Episode_Reward/mouth_perpendicular_to_ground": 0.7589800029454636,
+        "Episode_Reward/neck_action_rate_l2": -0.0021219665395619813,
+        "Episode_Reward/neck_vel_descent": -0.0368614175795301,
+        "Episode_Reward/return_upright": 1.502961123624118,
+        "Episode_Reward/self_collisions": -0.003869140301958396,
+        "Episode_Reward/soft_landing": -1.2539878723183406e-06,
+        "Episode_Reward/upright": 0.1905993650752862,
+        "Episode_Termination/fell_over": 0.015625,
         "Episode_Termination/nan_state": 0.0,
         "Episode_Termination/out_of_terrain_bounds": 0.0,
-        "Episode_Termination/time_out": 512.0
+        "Episode_Termination/time_out": 496.125
       }
     },
     "int8": {
-      "curriculum_step": 144000,
+      "curriculum_step": 84000,
       "episodes": 512,
-      "fall_env_fraction": 0.0,
-      "falls": 0,
-      "hardware": "2026-11-07-hd1910",
-      "mean_step_reward": 0.21078914126753806,
+      "fall_env_fraction": 0.013671875,
+      "falls": 7,
+      "hardware": "2026-11-26-hd1910",
+      "mean_step_reward": 0.20387525038421153,
       "num_envs": 512,
       "skill": "ground-pick",
       "steps": 1000,
@@ -55,39 +59,39 @@
         "Curriculum/action_rate_weight": -2.0,
         "Curriculum/com_range": 0.019999999552965164,
         "Curriculum/head_com_range": 0.009999999776482582,
-        "Episode_Metrics/mean_action_acc": 0.014967706985771656,
-        "Episode_Reward/action_rate_l2": -0.02704373002052307,
-        "Episode_Reward/angular_momentum": -3.0812881846031814e-07,
-        "Episode_Reward/body_ang_vel": -0.005282697267830372,
-        "Episode_Reward/dof_pos_limits": -0.11909671127796173,
-        "Episode_Reward/feet_flat": -0.026870569214224815,
-        "Episode_Reward/feet_grounded": 2.9949090480804443,
-        "Episode_Reward/ground_pick_return_pose_legs": 2.2068049907684326,
-        "Episode_Reward/ground_pick_return_pose_neck": 2.2147891521453857,
-        "Episode_Reward/head_impact_penalty": -0.0007794286939315498,
-        "Episode_Reward/joint_torques_l2": -0.0013754705432802439,
-        "Episode_Reward/mouth_ground_proximity": 0.9124279022216797,
-        "Episode_Reward/mouth_payload_force": 0.0,
-        "Episode_Reward/mouth_perpendicular_to_ground": 0.7320119738578796,
-        "Episode_Reward/neck_action_rate_l2": -0.0019852935802191496,
-        "Episode_Reward/neck_vel_descent": -0.04070745036005974,
-        "Episode_Reward/return_upright": 1.5239938497543335,
-        "Episode_Reward/self_collisions": -3.906250185536919e-06,
-        "Episode_Reward/soft_landing": -7.732564881735016e-07,
-        "Episode_Reward/upright": 0.17769372463226318,
-        "Episode_Termination/fell_over": 0.0,
+        "Episode_Metrics/mean_action_acc": 0.022281202880549245,
+        "Episode_Reward/action_rate_l2": -0.044033786638465244,
+        "Episode_Reward/angular_momentum": -2.9181151797730287e-07,
+        "Episode_Reward/body_ang_vel": -0.0074785511887967004,
+        "Episode_Reward/dof_pos_limits": -0.043129092092680565,
+        "Episode_Reward/feet_flat": -0.03248621000238927,
+        "Episode_Reward/feet_grounded": 2.9734223472478334,
+        "Episode_Reward/ground_pick_return_pose_legs": 2.0957734676667314,
+        "Episode_Reward/ground_pick_return_pose_neck": 1.9535580225128797,
+        "Episode_Reward/head_impact_penalty": -0.002558176348429697,
+        "Episode_Reward/joint_torques_l2": -0.000695678995626281,
+        "Episode_Reward/mouth_floor_clearance": -0.0036875723358207324,
+        "Episode_Reward/mouth_ground_proximity": 0.8188457008836849,
+        "Episode_Reward/mouth_perpendicular_to_ground": 0.7586620034853695,
+        "Episode_Reward/neck_action_rate_l2": -0.002280781945273702,
+        "Episode_Reward/neck_vel_descent": -0.03700951348491799,
+        "Episode_Reward/return_upright": 1.5059357331992942,
+        "Episode_Reward/self_collisions": -0.003121093442587153,
+        "Episode_Reward/soft_landing": -1.2644163124297947e-06,
+        "Episode_Reward/upright": 0.190834839983836,
+        "Episode_Termination/fell_over": 0.013671875,
         "Episode_Termination/nan_state": 0.0,
         "Episode_Termination/out_of_terrain_bounds": 0.0,
-        "Episode_Termination/time_out": 512.0
+        "Episode_Termination/time_out": 498.095703125
       }
     },
     "onnx": {
-      "curriculum_step": 144000,
-      "episodes": 512,
-      "fall_env_fraction": 0.0,
-      "falls": 0,
-      "hardware": "2026-11-07-hd1910",
-      "mean_step_reward": 0.21085375895351172,
+      "curriculum_step": 84000,
+      "episodes": 513,
+      "fall_env_fraction": 0.0078125,
+      "falls": 5,
+      "hardware": "2026-11-26-hd1910",
+      "mean_step_reward": 0.2037351501584053,
       "num_envs": 512,
       "skill": "ground-pick",
       "steps": 1000,
@@ -95,30 +99,30 @@
         "Curriculum/action_rate_weight": -2.0,
         "Curriculum/com_range": 0.019999999552965164,
         "Curriculum/head_com_range": 0.009999999776482582,
-        "Episode_Metrics/mean_action_acc": 0.010073203593492508,
-        "Episode_Reward/action_rate_l2": -0.023533182218670845,
-        "Episode_Reward/angular_momentum": -3.061288680328289e-07,
-        "Episode_Reward/body_ang_vel": -0.0051352777518332005,
-        "Episode_Reward/dof_pos_limits": -0.11841578781604767,
-        "Episode_Reward/feet_flat": -0.026511220261454582,
-        "Episode_Reward/feet_grounded": 2.99497652053833,
-        "Episode_Reward/ground_pick_return_pose_legs": 2.206926107406616,
-        "Episode_Reward/ground_pick_return_pose_neck": 2.215442657470703,
-        "Episode_Reward/head_impact_penalty": -0.000818766129668802,
-        "Episode_Reward/joint_torques_l2": -0.0013814260018989444,
-        "Episode_Reward/mouth_ground_proximity": 0.9122457504272461,
-        "Episode_Reward/mouth_payload_force": 0.0,
-        "Episode_Reward/mouth_perpendicular_to_ground": 0.7306324243545532,
-        "Episode_Reward/neck_action_rate_l2": -0.0016546699916943908,
-        "Episode_Reward/neck_vel_descent": -0.04045388102531433,
-        "Episode_Reward/return_upright": 1.52302086353302,
-        "Episode_Reward/self_collisions": 0.0,
-        "Episode_Reward/soft_landing": -7.57041107135592e-07,
-        "Episode_Reward/upright": 0.17737674713134766,
-        "Episode_Termination/fell_over": 0.0,
+        "Episode_Metrics/mean_action_acc": 0.020147276051037492,
+        "Episode_Reward/action_rate_l2": -0.0440219317582848,
+        "Episode_Reward/angular_momentum": -2.9248628971865513e-07,
+        "Episode_Reward/body_ang_vel": -0.007512026025276435,
+        "Episode_Reward/dof_pos_limits": -0.04581343344662353,
+        "Episode_Reward/feet_flat": -0.03217229874510514,
+        "Episode_Reward/feet_grounded": 2.978699250266566,
+        "Episode_Reward/ground_pick_return_pose_legs": 2.09559399263523,
+        "Episode_Reward/ground_pick_return_pose_neck": 1.9544581311952767,
+        "Episode_Reward/head_impact_penalty": -0.0025265900577921383,
+        "Episode_Reward/joint_torques_l2": -0.0006964176152703456,
+        "Episode_Reward/mouth_floor_clearance": -0.004414136773864893,
+        "Episode_Reward/mouth_ground_proximity": 0.8247556709403038,
+        "Episode_Reward/mouth_perpendicular_to_ground": 0.7614071912932814,
+        "Episode_Reward/neck_action_rate_l2": -0.0021602930507911315,
+        "Episode_Reward/neck_vel_descent": -0.037009689296081984,
+        "Episode_Reward/return_upright": 1.5078275713989726,
+        "Episode_Reward/self_collisions": -0.0036452239575354675,
+        "Episode_Reward/soft_landing": -1.2830833797076929e-06,
+        "Episode_Reward/upright": 0.19124523391692988,
+        "Episode_Termination/fell_over": 0.009746588693957114,
         "Episode_Termination/nan_state": 0.0,
         "Episode_Termination/out_of_terrain_bounds": 0.0,
-        "Episode_Termination/time_out": 512.0
+        "Episode_Termination/time_out": 503.04873294346976
       }
     }
   },
@@ -126,8 +130,13 @@
     "battery_box_col": "battery_box_collision",
     "battery_bracket_col": "battery_bracket_collision"
   },
+  "command_path": {
+    "head_alpha": 1.0,
+    "legs_alpha": 1.0,
+    "limit_joint_targets": true
+  },
   "files": {
-    "ground-pick.mdp": "4df1d035f408e11f4ccf5d2c4ed104d39a9532b7657aa6526fca5fb43d6dbfad"
+    "ground-pick.mdp": "822cd8d07e8548e80ff2152d1b20118efea3f8b50bbd61f6232cb29e73e14267"
   },
   "hardware": "2026-11-26-hd1910",
   "hardware_spec": {
@@ -156,18 +165,18 @@
     "hostcheck": "ground_pick: policy_int8_selftest 0 mismatches over 34 test vectors; copy (210848 bytes): 0 mismatches, 0 pointers outside",
     "kernel": "esp-nn esp_nn_fully_connected_per_ch_s8 @ d116020",
     "open_loop_abs_err_vs_fp32": {
-      "max": 0.061015330255031586,
-      "mean": 0.00755082443356514,
-      "p99": 0.029239410534501076
+      "max": 0.07259643077850342,
+      "mean": 0.005890612956136465,
+      "p99": 0.01976226642727852
     },
     "test_vectors": 34,
     "weight_bytes": 198400
   },
-  "iteration": 1000,
+  "iteration": 3500,
   "mass_table_sha256": "e72abb8afb7a8fd9b199376ec07464b4ce2d23de6a635c0fedf3cc54e42950a8",
   "onnx": {
     "input": "obs [1,61]",
-    "max_abs_diff_vs_torch": 9.5367431640625e-07,
+    "max_abs_diff_vs_torch": 5.960464477539062e-07,
     "metadata": {
       "action_scale": 1.0,
       "command_names": [
@@ -219,18 +228,8 @@
     "opset": 18,
     "output": "actions [1,14]"
   },
-  "retained_factory_int8": {
-    "payload_bytes": 219472,
-    "payload_identical": true,
-    "release_int8_header_sha256": "7e5d19f3ce43ecc9a581f6683aac1802b978824d5f212e48c49f9a8ca6ce2cd1",
-    "release_payload_sha256": "f965a2c4ddee33105b9669cd71560b10413a7d78e1c63507733c57b5056308ca",
-    "sha256": "4df1d035f408e11f4ccf5d2c4ed104d39a9532b7657aa6526fca5fb43d6dbfad",
-    "source_hardware": "2026-11-07-hd1910",
-    "source_mdp_header_reference": "42fa3bb98e00feddc2dbfc2364cfbe937e73a575",
-    "source_mdp_sha256": "d4293080decb9a2f8759983a4063efac769881d041ba73a96ddf6fd551145761",
-    "source_payload_sha256": "f965a2c4ddee33105b9669cd71560b10413a7d78e1c63507733c57b5056308ca"
-  },
-  "robot_xml_sha256": "ed9bfe0218ef1d817c5f52179d57ea58ba4316a4b00faf74070da5636635fe6a",
+  "robot_xml": "robot_allcollisions_backlash.xml",
+  "robot_xml_sha256": "6d6030d84238a46933483d9efe4d9926accfceb1dcbb61ef7726c18268d7a552",
   "servo": "feetech/hd1910",
   "servo_spec": {
     "actuator": {
@@ -247,8 +246,77 @@
     "vendor": "feetech"
   },
   "skill": "ground-pick",
-  "status": "retained_factory_int8",
   "task": "Mjlab-GroundPick-Flat-MicroDuck",
-  "training_hardware": "2026-11-07-hd1910",
+  "training_randomization": {
+    "backlash_half_deg": [
+      0.0,
+      1.0
+    ],
+    "board_target_filter": {
+      "head_alpha": 1.0,
+      "legs_alpha": 1.0
+    },
+    "body_floor_friction": [
+      0.05,
+      1.3
+    ],
+    "command_lag_physics_steps": [
+      0,
+      8
+    ],
+    "contact_damping_ratio": [
+      0.9,
+      1.1
+    ],
+    "contact_time_s": [
+      0.018,
+      0.022
+    ],
+    "encoder_error_deg": 5.0,
+    "encoder_zero_error_rad": 0.08726646259971647,
+    "extra_stop_deg": [
+      0.0,
+      15.0
+    ],
+    "foot_friction": [
+      0.7,
+      1.3
+    ],
+    "free_speed_factor": [
+      0.75,
+      1.3
+    ],
+    "full_width_step": 48000,
+    "hold_probability": [
+      0.0,
+      0.08
+    ],
+    "imu_lag_ticks": [
+      0,
+      1
+    ],
+    "nominal_v": 6.0,
+    "num_envs": 4096,
+    "robot_xml": "robot_allcollisions_backlash.xml",
+    "stall_torque_factor": [
+      0.9,
+      1.35
+    ],
+    "supply": {
+      "load_sag_v_per_nm": [
+        0.08,
+        0.12
+      ],
+      "sag_floor_v": 5.4,
+      "vin_range_v": [
+        5.8,
+        6.1
+      ]
+    },
+    "velocity_lag_ticks": [
+      0,
+      2
+    ]
+  },
   "upstream_commit": "ceca01706143d729305baa94cbd8ab990979e325"
 }

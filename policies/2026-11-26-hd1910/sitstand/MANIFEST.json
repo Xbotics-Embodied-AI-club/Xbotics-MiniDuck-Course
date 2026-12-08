@@ -1,19 +1,23 @@
 {
-  "checkpoint": "model_500.pt",
+  "board_target_filter": {
+    "head_alpha": 1.0,
+    "legs_alpha": 1.0
+  },
+  "checkpoint": "model_2500.pt",
   "closed_loop_eval": {
     "fp32_torch": {
-      "curriculum_step": 198000,
+      "curriculum_step": 60000,
       "episodes": 512,
       "fall_env_fraction": 0.0,
       "falls": 0,
       "hardware": "2026-11-26-hd1910",
-      "mean_step_reward": 0.24478007845580577,
+      "mean_step_reward": 0.23927229064206282,
       "num_envs": 512,
       "skill": "sitstand",
       "steps": 600,
       "terms": {
         "Curriculum/action_rate_weight": -1.0,
-        "Curriculum/com_range": 0.014999999664723873,
+        "Curriculum/com_range": 0.019999999552965164,
         "Curriculum/descent_speed_weight": 20.0,
         "Curriculum/head_com_range": 0.009999999776482582,
         "Curriculum/head_pose_range": 1.399999976158142,
@@ -22,28 +26,28 @@
         "Curriculum/seated_head_jerk_prob": 0.4000000059604645,
         "Curriculum/seated_tip_range": 0.0,
         "Curriculum/torque_rate_weight": -0.0010000000474974513,
-        "Episode_Metrics/mean_action_acc": 0.03739781677722931,
-        "Episode_Reward/action_rate_l2": -0.08808259665966034,
-        "Episode_Reward/angular_momentum": -1.5385390383926278e-07,
-        "Episode_Reward/body_ang_vel": -0.015457584522664547,
-        "Episode_Reward/descent_speed": -0.05370623990893364,
-        "Episode_Reward/dof_pos_limits": -0.0373203307390213,
-        "Episode_Reward/gentle_motion": -0.014649338088929653,
-        "Episode_Reward/head_pose_tracking": 0.6652681827545166,
-        "Episode_Reward/joint_torque_rate_l2": -3.98498959839344e-05,
-        "Episode_Reward/neck_strain_leaned": -0.0006906813941895962,
-        "Episode_Reward/posture_composite": 1.883893370628357,
-        "Episode_Reward/posture_height": 0.942589521408081,
-        "Episode_Reward/posture_height_l1": -0.03979965299367905,
-        "Episode_Reward/posture_height_sharp": 0.8251808881759644,
-        "Episode_Reward/posture_pose_l1": -0.11534639447927475,
-        "Episode_Reward/posture_pose_legs": 3.6854982376098633,
-        "Episode_Reward/posture_stillness": 1.4010515213012695,
-        "Episode_Reward/rise_bootstrap": 0.002085855696350336,
-        "Episode_Reward/rise_speed": -0.019114159047603607,
-        "Episode_Reward/self_collisions": -0.04995443671941757,
-        "Episode_Reward/upright_linear": 2.46976375579834,
-        "Episode_Reward/upright_while_tall": 0.797834038734436,
+        "Episode_Metrics/mean_action_acc": 0.03684038296341896,
+        "Episode_Reward/action_rate_l2": -0.08025963604450226,
+        "Episode_Reward/angular_momentum": -3.05692054780593e-07,
+        "Episode_Reward/body_ang_vel": -0.02215471863746643,
+        "Episode_Reward/descent_speed": -0.02654784917831421,
+        "Episode_Reward/dof_pos_limits": -0.02127930335700512,
+        "Episode_Reward/gentle_motion": -0.013696873560547829,
+        "Episode_Reward/head_pose_tracking": 0.6411545276641846,
+        "Episode_Reward/joint_torque_rate_l2": -5.075519948150031e-05,
+        "Episode_Reward/neck_strain_leaned": -0.0028113755397498608,
+        "Episode_Reward/posture_composite": 1.7243661880493164,
+        "Episode_Reward/posture_height": 0.9231144785881042,
+        "Episode_Reward/posture_height_l1": -0.04916276037693024,
+        "Episode_Reward/posture_height_sharp": 0.7915605306625366,
+        "Episode_Reward/posture_pose_l1": -0.11812250316143036,
+        "Episode_Reward/posture_pose_legs": 3.676121234893799,
+        "Episode_Reward/posture_stillness": 1.3086000680923462,
+        "Episode_Reward/rise_bootstrap": 0.0021138961892575026,
+        "Episode_Reward/rise_speed": -0.007349187042564154,
+        "Episode_Reward/self_collisions": -0.07077475637197495,
+        "Episode_Reward/upright_linear": 2.4575839042663574,
+        "Episode_Reward/upright_while_tall": 0.8512101173400879,
         "Episode_Termination/nan_state": 0.0,
         "Episode_Termination/out_of_terrain_bounds": 0.0,
         "Episode_Termination/time_out": 512.0,
@@ -52,18 +56,18 @@
       }
     },
     "int8": {
-      "curriculum_step": 198000,
+      "curriculum_step": 60000,
       "episodes": 512,
       "fall_env_fraction": 0.0,
       "falls": 0,
       "hardware": "2026-11-26-hd1910",
-      "mean_step_reward": 0.24410580387959877,
+      "mean_step_reward": 0.23910864209756255,
       "num_envs": 512,
       "skill": "sitstand",
       "steps": 600,
       "terms": {
         "Curriculum/action_rate_weight": -1.0,
-        "Curriculum/com_range": 0.014999999664723873,
+        "Curriculum/com_range": 0.019999999552965164,
         "Curriculum/descent_speed_weight": 20.0,
         "Curriculum/head_com_range": 0.009999999776482582,
         "Curriculum/head_pose_range": 1.399999976158142,
@@ -72,28 +76,28 @@
         "Curriculum/seated_head_jerk_prob": 0.4000000059604645,
         "Curriculum/seated_tip_range": 0.0,
         "Curriculum/torque_rate_weight": -0.0010000000474974513,
-        "Episode_Metrics/mean_action_acc": 0.047961484640836716,
-        "Episode_Reward/action_rate_l2": -0.09837522357702255,
-        "Episode_Reward/angular_momentum": -1.5118209262254823e-07,
-        "Episode_Reward/body_ang_vel": -0.014013565145432949,
-        "Episode_Reward/descent_speed": -0.05373695492744446,
-        "Episode_Reward/dof_pos_limits": -0.03808704391121864,
-        "Episode_Reward/gentle_motion": -0.015217933803796768,
-        "Episode_Reward/head_pose_tracking": 0.6661540269851685,
-        "Episode_Reward/joint_torque_rate_l2": -4.597320730681531e-05,
-        "Episode_Reward/neck_strain_leaned": -0.0006507667130790651,
-        "Episode_Reward/posture_composite": 1.8846356868743896,
-        "Episode_Reward/posture_height": 0.9425661563873291,
-        "Episode_Reward/posture_height_l1": -0.03962237387895584,
-        "Episode_Reward/posture_height_sharp": 0.8241580724716187,
-        "Episode_Reward/posture_pose_l1": -0.11599286645650864,
-        "Episode_Reward/posture_pose_legs": 3.6828877925872803,
-        "Episode_Reward/posture_stillness": 1.3914971351623535,
-        "Episode_Reward/rise_bootstrap": 0.002128520281985402,
-        "Episode_Reward/rise_speed": -0.018813494592905045,
-        "Episode_Reward/self_collisions": -0.06154296547174454,
-        "Episode_Reward/upright_linear": 2.4706687927246094,
-        "Episode_Reward/upright_while_tall": 0.7966936826705933,
+        "Episode_Metrics/mean_action_acc": 0.046592190861701965,
+        "Episode_Reward/action_rate_l2": -0.08617180585861206,
+        "Episode_Reward/angular_momentum": -3.21458031748989e-07,
+        "Episode_Reward/body_ang_vel": -0.023188944905996323,
+        "Episode_Reward/descent_speed": -0.02759670279920101,
+        "Episode_Reward/dof_pos_limits": -0.021967332810163498,
+        "Episode_Reward/gentle_motion": -0.014271669089794159,
+        "Episode_Reward/head_pose_tracking": 0.6368486881256104,
+        "Episode_Reward/joint_torque_rate_l2": -5.5099539167713374e-05,
+        "Episode_Reward/neck_strain_leaned": -0.0041466373950243,
+        "Episode_Reward/posture_composite": 1.728795051574707,
+        "Episode_Reward/posture_height": 0.9374016523361206,
+        "Episode_Reward/posture_height_l1": -0.043693166226148605,
+        "Episode_Reward/posture_height_sharp": 0.8100361227989197,
+        "Episode_Reward/posture_pose_l1": -0.11588677018880844,
+        "Episode_Reward/posture_pose_legs": 3.685781478881836,
+        "Episode_Reward/posture_stillness": 1.317798137664795,
+        "Episode_Reward/rise_bootstrap": 0.00217258557677269,
+        "Episode_Reward/rise_speed": -0.007267184555530548,
+        "Episode_Reward/self_collisions": -0.0794564038515091,
+        "Episode_Reward/upright_linear": 2.4421582221984863,
+        "Episode_Reward/upright_while_tall": 0.8181425333023071,
         "Episode_Termination/nan_state": 0.0,
         "Episode_Termination/out_of_terrain_bounds": 0.0,
         "Episode_Termination/time_out": 512.0,
@@ -102,18 +106,18 @@
       }
     },
     "onnx": {
-      "curriculum_step": 198000,
+      "curriculum_step": 60000,
       "episodes": 512,
       "fall_env_fraction": 0.0,
       "falls": 0,
       "hardware": "2026-11-26-hd1910",
-      "mean_step_reward": 0.24495580608646075,
+      "mean_step_reward": 0.23975641787673035,
       "num_envs": 512,
       "skill": "sitstand",
       "steps": 600,
       "terms": {
         "Curriculum/action_rate_weight": -1.0,
-        "Curriculum/com_range": 0.014999999664723873,
+        "Curriculum/com_range": 0.019999999552965164,
         "Curriculum/descent_speed_weight": 20.0,
         "Curriculum/head_com_range": 0.009999999776482582,
         "Curriculum/head_pose_range": 1.399999976158142,
@@ -122,28 +126,28 @@
         "Curriculum/seated_head_jerk_prob": 0.4000000059604645,
         "Curriculum/seated_tip_range": 0.0,
         "Curriculum/torque_rate_weight": -0.0010000000474974513,
-        "Episode_Metrics/mean_action_acc": 0.037487950176000595,
-        "Episode_Reward/action_rate_l2": -0.08813419193029404,
-        "Episode_Reward/angular_momentum": -1.517063026312826e-07,
-        "Episode_Reward/body_ang_vel": -0.01422000303864479,
-        "Episode_Reward/descent_speed": -0.05271938070654869,
-        "Episode_Reward/dof_pos_limits": -0.037019066512584686,
-        "Episode_Reward/gentle_motion": -0.014547633938491344,
-        "Episode_Reward/head_pose_tracking": 0.6656169891357422,
-        "Episode_Reward/joint_torque_rate_l2": -4.032597644254565e-05,
-        "Episode_Reward/neck_strain_leaned": -0.0007192181656137109,
-        "Episode_Reward/posture_composite": 1.886584997177124,
-        "Episode_Reward/posture_height": 0.942915678024292,
-        "Episode_Reward/posture_height_l1": -0.039634913206100464,
-        "Episode_Reward/posture_height_sharp": 0.8256144523620605,
-        "Episode_Reward/posture_pose_l1": -0.11532532423734665,
-        "Episode_Reward/posture_pose_legs": 3.6857900619506836,
-        "Episode_Reward/posture_stillness": 1.3996951580047607,
-        "Episode_Reward/rise_bootstrap": 0.0020835413597524166,
-        "Episode_Reward/rise_speed": -0.018788767978549004,
-        "Episode_Reward/self_collisions": -0.05092448741197586,
-        "Episode_Reward/upright_linear": 2.4722392559051514,
-        "Episode_Reward/upright_while_tall": 0.7993240356445312,
+        "Episode_Metrics/mean_action_acc": 0.03663914278149605,
+        "Episode_Reward/action_rate_l2": -0.07984380424022675,
+        "Episode_Reward/angular_momentum": -3.0594267741435033e-07,
+        "Episode_Reward/body_ang_vel": -0.021597115322947502,
+        "Episode_Reward/descent_speed": -0.02603432536125183,
+        "Episode_Reward/dof_pos_limits": -0.021466832607984543,
+        "Episode_Reward/gentle_motion": -0.013509877026081085,
+        "Episode_Reward/head_pose_tracking": 0.6415944695472717,
+        "Episode_Reward/joint_torque_rate_l2": -5.030128522776067e-05,
+        "Episode_Reward/neck_strain_leaned": -0.002353222109377384,
+        "Episode_Reward/posture_composite": 1.7273411750793457,
+        "Episode_Reward/posture_height": 0.9247317314147949,
+        "Episode_Reward/posture_height_l1": -0.04858164116740227,
+        "Episode_Reward/posture_height_sharp": 0.7933497428894043,
+        "Episode_Reward/posture_pose_l1": -0.11771649122238159,
+        "Episode_Reward/posture_pose_legs": 3.6774821281433105,
+        "Episode_Reward/posture_stillness": 1.315903663635254,
+        "Episode_Reward/rise_bootstrap": 0.002100540790706873,
+        "Episode_Reward/rise_speed": -0.007403833791613579,
+        "Episode_Reward/self_collisions": -0.06774740666151047,
+        "Episode_Reward/upright_linear": 2.460598945617676,
+        "Episode_Reward/upright_while_tall": 0.8510238528251648,
         "Episode_Termination/nan_state": 0.0,
         "Episode_Termination/out_of_terrain_bounds": 0.0,
         "Episode_Termination/time_out": 512.0,
@@ -156,8 +160,13 @@
     "battery_box_col": "battery_box_collision",
     "battery_bracket_col": "battery_bracket_collision"
   },
+  "command_path": {
+    "head_alpha": 1.0,
+    "legs_alpha": 1.0,
+    "limit_joint_targets": true
+  },
   "files": {
-    "sitstand.mdp": "36d3d0a37e0a2e20ec9ba6598bac5fa041d3ff8748ea18551d6529b46f75ebe4"
+    "sitstand.mdp": "182694e8973aff252b9cd2b2fe8ae6eb451aefc6bdc59cbfbebad322a4749fca"
   },
   "hardware": "2026-11-26-hd1910",
   "hardware_spec": {
@@ -186,18 +195,18 @@
     "hostcheck": "sitstand: policy_int8_selftest 0 mismatches over 34 test vectors; copy (210848 bytes): 0 mismatches, 0 pointers outside",
     "kernel": "esp-nn esp_nn_fully_connected_per_ch_s8 @ d116020",
     "open_loop_abs_err_vs_fp32": {
-      "max": 0.4476124048233032,
-      "mean": 0.017752939835190773,
-      "p99": 0.057956382632255554
+      "max": 0.4665408134460449,
+      "mean": 0.014081249944865704,
+      "p99": 0.0521136075258255
     },
     "test_vectors": 34,
     "weight_bytes": 198400
   },
-  "iteration": 500,
+  "iteration": 2500,
   "mass_table_sha256": "e72abb8afb7a8fd9b199376ec07464b4ce2d23de6a635c0fedf3cc54e42950a8",
   "onnx": {
     "input": "obs [1,61]",
-    "max_abs_diff_vs_torch": 4.76837158203125e-07,
+    "max_abs_diff_vs_torch": 1.1920928955078125e-06,
     "metadata": {
       "action_scale": 1.0,
       "command_names": [
@@ -250,7 +259,8 @@
     "opset": 18,
     "output": "actions [1,14]"
   },
-  "robot_xml_sha256": "ed9bfe0218ef1d817c5f52179d57ea58ba4316a4b00faf74070da5636635fe6a",
+  "robot_xml": "robot_allcollisions_backlash.xml",
+  "robot_xml_sha256": "6d6030d84238a46933483d9efe4d9926accfceb1dcbb61ef7726c18268d7a552",
   "servo": "feetech/hd1910",
   "servo_spec": {
     "actuator": {
@@ -267,22 +277,77 @@
     "vendor": "feetech"
   },
   "skill": "sitstand",
-  "status": "retrained",
   "task": "Mjlab-SitStand-Flat-MicroDuck",
   "training_randomization": {
+    "backlash_half_deg": [
+      0.0,
+      1.0
+    ],
+    "board_target_filter": {
+      "head_alpha": 1.0,
+      "legs_alpha": 1.0
+    },
+    "body_floor_friction": [
+      0.05,
+      1.3
+    ],
+    "command_lag_physics_steps": [
+      0,
+      8
+    ],
+    "contact_damping_ratio": [
+      0.9,
+      1.1
+    ],
+    "contact_time_s": [
+      0.018,
+      0.022
+    ],
+    "encoder_error_deg": 5.0,
     "encoder_zero_error_rad": 0.08726646259971647,
+    "extra_stop_deg": [
+      0.0,
+      15.0
+    ],
+    "foot_friction": [
+      0.7,
+      1.3
+    ],
+    "free_speed_factor": [
+      0.75,
+      1.3
+    ],
+    "full_width_step": 48000,
+    "hold_probability": [
+      0.0,
+      0.08
+    ],
+    "imu_lag_ticks": [
+      0,
+      1
+    ],
+    "nominal_v": 6.0,
     "num_envs": 4096,
+    "robot_xml": "robot_allcollisions_backlash.xml",
+    "stall_torque_factor": [
+      0.9,
+      1.35
+    ],
     "supply": {
       "load_sag_v_per_nm": [
         0.08,
         0.12
       ],
-      "sag_floor_v": 4.2,
+      "sag_floor_v": 5.4,
       "vin_range_v": [
-        4.2,
+        5.8,
         6.1
       ]
-    }
+    },
+    "velocity_lag_ticks": [
+      0,
+      2
+    ]
   },
   "upstream_commit": "ceca01706143d729305baa94cbd8ab990979e325"
 }

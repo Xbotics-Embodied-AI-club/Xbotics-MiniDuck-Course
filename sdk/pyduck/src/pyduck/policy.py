@@ -23,7 +23,7 @@ if TYPE_CHECKING:
     from .state import Status
 
 POLICY_MAGIC = b"MDPL"                 # lib/policy/src/policy_int8_blob.h
-POLICY_BLOB_VERSION = 1
+POLICY_BLOB_VERSION = 2
 POLICY_HEADER_BYTES = 128
 POLICY_OBS_DIM = 61                    # 训练侧观测 61 维
 POLICY_ACT_DIM = 14                    # 训练侧动作 14 维
@@ -118,7 +118,7 @@ class Policy:
          obs_dim, act_dim) = struct.unpack_from(P.POLICY_HEADER_FMT, blob)[:10]
         if magic != POLICY_MAGIC:
             raise DuckCommandError(f"{filename}：不是策略文件（没有 MDPL 标记）")
-        if version != POLICY_BLOB_VERSION or header_bytes != POLICY_HEADER_BYTES:
+        if version not in (1, POLICY_BLOB_VERSION) or header_bytes != POLICY_HEADER_BYTES:
             raise DuckCommandError(f"{filename}：格式版本 {version}/头长 {header_bytes} 不认识")
         hardware_id = hardware.rstrip(b"\0").decode("ascii", "replace")
         if not hardware_id:

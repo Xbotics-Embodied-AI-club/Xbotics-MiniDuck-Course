@@ -1,142 +1,146 @@
 {
-  "checkpoint": "model_500.pt",
+  "board_target_filter": {
+    "head_alpha": 1.0,
+    "legs_alpha": 1.0
+  },
+  "checkpoint": "model_3500.pt",
   "closed_loop_eval": {
     "fp32_torch": {
-      "curriculum_step": 372000,
+      "curriculum_step": 84000,
       "episodes": 512,
       "fall_env_fraction": 0.0,
       "falls": 0,
       "hardware": "2026-11-26-hd1910",
-      "mean_step_reward": 0.13188337003067135,
+      "mean_step_reward": 0.1403618323095143,
       "num_envs": 512,
       "skill": "roulade",
       "steps": 250,
       "terms": {
         "Curriculum/action_rate_weight": -0.4000000059604645,
         "Curriculum/arrival_damping_weight": -0.05000000074505806,
-        "Curriculum/com_range": 0.014999999664723873,
+        "Curriculum/com_range": 0.019999999552965164,
         "Curriculum/gentle_landing_weight": 0.004999999888241291,
         "Curriculum/head_com_range": 0.009999999776482582,
-        "Curriculum/roulade_spawn_mix": 0.800000011920929,
+        "Curriculum/roulade_spawn_mix": 0.6499999761581421,
         "Curriculum/torque_rate_weight": -0.0010000000474974513,
-        "Episode_Metrics/mean_action_acc": 0.0667666494846344,
-        "Episode_Reward/action_rate_l2": -0.10769808292388916,
-        "Episode_Reward/angular_momentum": -1.3333509230051277e-07,
-        "Episode_Reward/arrival_damping": -0.03776733949780464,
-        "Episode_Reward/body_ang_vel": -0.014210662804543972,
-        "Episode_Reward/dof_pos_limits": -0.0769248753786087,
-        "Episode_Reward/gentle_landing": -0.0063522993586957455,
-        "Episode_Reward/joint_torque_rate_l2": -0.00011173268285347149,
-        "Episode_Reward/roulade_flatness": -0.0014045642456039786,
-        "Episode_Reward/roulade_head_pivot": 0.024230560287833214,
-        "Episode_Reward/roulade_height_after_roll": 0.7082163095474243,
-        "Episode_Reward/roulade_landing_composite": 2.683582305908203,
-        "Episode_Reward/roulade_landing_sharp": 1.3624604940414429,
-        "Episode_Reward/roulade_lateral_vel": -0.0016067250398918986,
-        "Episode_Reward/roulade_overspeed": -0.003085844684392214,
-        "Episode_Reward/roulade_progress": 1.0492266416549683,
-        "Episode_Reward/roulade_rise_velocity": 0.010933751240372658,
-        "Episode_Reward/roulade_sagittal": -0.06276895850896835,
-        "Episode_Reward/roulade_stand_tax": -0.005388385616242886,
-        "Episode_Reward/roulade_upright_after_roll": 1.077210783958435,
-        "Episode_Reward/self_collisions": -0.004372656345367432,
+        "Episode_Metrics/mean_action_acc": 0.06906546652317047,
+        "Episode_Reward/action_rate_l2": -0.10002267360687256,
+        "Episode_Reward/angular_momentum": -1.4669123515886895e-07,
+        "Episode_Reward/arrival_damping": -0.018936343491077423,
+        "Episode_Reward/body_ang_vel": -0.012510222382843494,
+        "Episode_Reward/dof_pos_limits": -0.01797344721853733,
+        "Episode_Reward/gentle_landing": -0.005939093884080648,
+        "Episode_Reward/joint_torque_rate_l2": -6.785032746847719e-05,
+        "Episode_Reward/roulade_flatness": -0.0009708460420370102,
+        "Episode_Reward/roulade_head_pivot": 0.03156837075948715,
+        "Episode_Reward/roulade_height_after_roll": 0.7569257616996765,
+        "Episode_Reward/roulade_landing_composite": 2.795727252960205,
+        "Episode_Reward/roulade_landing_sharp": 1.4469330310821533,
+        "Episode_Reward/roulade_lateral_vel": -0.0011445919517427683,
+        "Episode_Reward/roulade_overspeed": -0.005354331340640783,
+        "Episode_Reward/roulade_progress": 1.0532288551330566,
+        "Episode_Reward/roulade_rise_velocity": 0.012350494973361492,
+        "Episode_Reward/roulade_sagittal": -0.03973015770316124,
+        "Episode_Reward/roulade_stand_tax": -0.007728167809545994,
+        "Episode_Reward/roulade_upright_after_roll": 1.1491204500198364,
+        "Episode_Reward/self_collisions": -0.017384374514222145,
         "Episode_Termination/nan_state": 0.0,
         "Episode_Termination/out_of_terrain_bounds": 0.0,
         "Episode_Termination/time_out": 512.0,
-        "Metrics/twist/error_vel_xy": 0.0750850960612297,
-        "Metrics/twist/error_vel_yaw": 0.12563137710094452
+        "Metrics/twist/error_vel_xy": 0.07356232404708862,
+        "Metrics/twist/error_vel_yaw": 0.12920111417770386
       }
     },
     "int8": {
-      "curriculum_step": 372000,
+      "curriculum_step": 84000,
       "episodes": 512,
       "fall_env_fraction": 0.0,
       "falls": 0,
       "hardware": "2026-11-26-hd1910",
-      "mean_step_reward": 0.1303847554475069,
+      "mean_step_reward": 0.13972665920853614,
       "num_envs": 512,
       "skill": "roulade",
       "steps": 250,
       "terms": {
         "Curriculum/action_rate_weight": -0.4000000059604645,
         "Curriculum/arrival_damping_weight": -0.05000000074505806,
-        "Curriculum/com_range": 0.014999999664723873,
+        "Curriculum/com_range": 0.019999999552965164,
         "Curriculum/gentle_landing_weight": 0.004999999888241291,
         "Curriculum/head_com_range": 0.009999999776482582,
-        "Curriculum/roulade_spawn_mix": 0.800000011920929,
+        "Curriculum/roulade_spawn_mix": 0.6499999761581421,
         "Curriculum/torque_rate_weight": -0.0010000000474974513,
-        "Episode_Metrics/mean_action_acc": 0.08246039599180222,
-        "Episode_Reward/action_rate_l2": -0.11205712705850601,
-        "Episode_Reward/angular_momentum": -1.3482184613167192e-07,
-        "Episode_Reward/arrival_damping": -0.03723109886050224,
-        "Episode_Reward/body_ang_vel": -0.014207486994564533,
-        "Episode_Reward/dof_pos_limits": -0.0762840211391449,
-        "Episode_Reward/gentle_landing": -0.006419448647648096,
-        "Episode_Reward/joint_torque_rate_l2": -0.00011747198004741222,
-        "Episode_Reward/roulade_flatness": -0.001424485701136291,
-        "Episode_Reward/roulade_head_pivot": 0.023763634264469147,
-        "Episode_Reward/roulade_height_after_roll": 0.699878990650177,
-        "Episode_Reward/roulade_landing_composite": 2.652653455734253,
-        "Episode_Reward/roulade_landing_sharp": 1.3474476337432861,
-        "Episode_Reward/roulade_lateral_vel": -0.0016403967747464776,
-        "Episode_Reward/roulade_overspeed": -0.003182134125381708,
-        "Episode_Reward/roulade_progress": 1.0455621480941772,
-        "Episode_Reward/roulade_rise_velocity": 0.010940703563392162,
-        "Episode_Reward/roulade_sagittal": -0.063026063144207,
-        "Episode_Reward/roulade_stand_tax": -0.005436659790575504,
-        "Episode_Reward/roulade_upright_after_roll": 1.0646253824234009,
-        "Episode_Reward/self_collisions": -0.004607812967151403,
+        "Episode_Metrics/mean_action_acc": 0.07884688675403595,
+        "Episode_Reward/action_rate_l2": -0.10065559297800064,
+        "Episode_Reward/angular_momentum": -1.462746439528928e-07,
+        "Episode_Reward/arrival_damping": -0.01877007819712162,
+        "Episode_Reward/body_ang_vel": -0.012461298145353794,
+        "Episode_Reward/dof_pos_limits": -0.01682988740503788,
+        "Episode_Reward/gentle_landing": -0.005968767683953047,
+        "Episode_Reward/joint_torque_rate_l2": -7.147925498429686e-05,
+        "Episode_Reward/roulade_flatness": -0.0007868327083997428,
+        "Episode_Reward/roulade_head_pivot": 0.03146129101514816,
+        "Episode_Reward/roulade_height_after_roll": 0.753300666809082,
+        "Episode_Reward/roulade_landing_composite": 2.778531074523926,
+        "Episode_Reward/roulade_landing_sharp": 1.4405068159103394,
+        "Episode_Reward/roulade_lateral_vel": -0.001095542567782104,
+        "Episode_Reward/roulade_overspeed": -0.005487747024744749,
+        "Episode_Reward/roulade_progress": 1.050801157951355,
+        "Episode_Reward/roulade_rise_velocity": 0.0124372448772192,
+        "Episode_Reward/roulade_sagittal": -0.03788189962506294,
+        "Episode_Reward/roulade_stand_tax": -0.007823750376701355,
+        "Episode_Reward/roulade_upright_after_roll": 1.1433671712875366,
+        "Episode_Reward/self_collisions": -0.016239063814282417,
         "Episode_Termination/nan_state": 0.0,
         "Episode_Termination/out_of_terrain_bounds": 0.0,
         "Episode_Termination/time_out": 512.0,
-        "Metrics/twist/error_vel_xy": 0.07535577565431595,
-        "Metrics/twist/error_vel_yaw": 0.12810246646404266
+        "Metrics/twist/error_vel_xy": 0.07353980839252472,
+        "Metrics/twist/error_vel_yaw": 0.13024219870567322
       }
     },
     "onnx": {
-      "curriculum_step": 372000,
+      "curriculum_step": 84000,
       "episodes": 512,
       "fall_env_fraction": 0.0,
       "falls": 0,
       "hardware": "2026-11-26-hd1910",
-      "mean_step_reward": 0.13126556254178284,
+      "mean_step_reward": 0.14075240334123373,
       "num_envs": 512,
       "skill": "roulade",
       "steps": 250,
       "terms": {
         "Curriculum/action_rate_weight": -0.4000000059604645,
         "Curriculum/arrival_damping_weight": -0.05000000074505806,
-        "Curriculum/com_range": 0.014999999664723873,
+        "Curriculum/com_range": 0.019999999552965164,
         "Curriculum/gentle_landing_weight": 0.004999999888241291,
         "Curriculum/head_com_range": 0.009999999776482582,
-        "Curriculum/roulade_spawn_mix": 0.800000011920929,
+        "Curriculum/roulade_spawn_mix": 0.6499999761581421,
         "Curriculum/torque_rate_weight": -0.0010000000474974513,
-        "Episode_Metrics/mean_action_acc": 0.06675824522972107,
-        "Episode_Reward/action_rate_l2": -0.10759031027555466,
-        "Episode_Reward/angular_momentum": -1.3324479652965238e-07,
-        "Episode_Reward/arrival_damping": -0.03765846788883209,
-        "Episode_Reward/body_ang_vel": -0.014210368506610394,
-        "Episode_Reward/dof_pos_limits": -0.07687786221504211,
-        "Episode_Reward/gentle_landing": -0.006356193218380213,
-        "Episode_Reward/joint_torque_rate_l2": -0.00011158678535139188,
-        "Episode_Reward/roulade_flatness": -0.001409767777658999,
-        "Episode_Reward/roulade_head_pivot": 0.024028582498431206,
-        "Episode_Reward/roulade_height_after_roll": 0.7049190402030945,
-        "Episode_Reward/roulade_landing_composite": 2.6708950996398926,
-        "Episode_Reward/roulade_landing_sharp": 1.3568427562713623,
-        "Episode_Reward/roulade_lateral_vel": -0.0016254570800811052,
-        "Episode_Reward/roulade_overspeed": -0.0032071720343083143,
-        "Episode_Reward/roulade_progress": 1.0455213785171509,
-        "Episode_Reward/roulade_rise_velocity": 0.01087338849902153,
-        "Episode_Reward/roulade_sagittal": -0.06313791126012802,
-        "Episode_Reward/roulade_stand_tax": -0.005342955235391855,
-        "Episode_Reward/roulade_upright_after_roll": 1.0721333026885986,
-        "Episode_Reward/self_collisions": -0.004407031461596489,
+        "Episode_Metrics/mean_action_acc": 0.06913740187883377,
+        "Episode_Reward/action_rate_l2": -0.09989708662033081,
+        "Episode_Reward/angular_momentum": -1.4652370339263143e-07,
+        "Episode_Reward/arrival_damping": -0.018986627459526062,
+        "Episode_Reward/body_ang_vel": -0.012492256239056587,
+        "Episode_Reward/dof_pos_limits": -0.017792388796806335,
+        "Episode_Reward/gentle_landing": -0.00594213604927063,
+        "Episode_Reward/joint_torque_rate_l2": -6.805187877034768e-05,
+        "Episode_Reward/roulade_flatness": -0.0009062108583748341,
+        "Episode_Reward/roulade_head_pivot": 0.03143097087740898,
+        "Episode_Reward/roulade_height_after_roll": 0.7589424848556519,
+        "Episode_Reward/roulade_landing_composite": 2.8041634559631348,
+        "Episode_Reward/roulade_landing_sharp": 1.4518697261810303,
+        "Episode_Reward/roulade_lateral_vel": -0.0011421520030125976,
+        "Episode_Reward/roulade_overspeed": -0.005309752654284239,
+        "Episode_Reward/roulade_progress": 1.0529049634933472,
+        "Episode_Reward/roulade_rise_velocity": 0.01240181177854538,
+        "Episode_Reward/roulade_sagittal": -0.03925177454948425,
+        "Episode_Reward/roulade_stand_tax": -0.007393465377390385,
+        "Episode_Reward/roulade_upright_after_roll": 1.1518291234970093,
+        "Episode_Reward/self_collisions": -0.016739845275878906,
         "Episode_Termination/nan_state": 0.0,
         "Episode_Termination/out_of_terrain_bounds": 0.0,
         "Episode_Termination/time_out": 512.0,
-        "Metrics/twist/error_vel_xy": 0.07488781213760376,
-        "Metrics/twist/error_vel_yaw": 0.1256297379732132
+        "Metrics/twist/error_vel_xy": 0.07359853386878967,
+        "Metrics/twist/error_vel_yaw": 0.12758344411849976
       }
     }
   },
@@ -144,8 +148,13 @@
     "battery_box_col": "battery_box_collision",
     "battery_bracket_col": "battery_bracket_collision"
   },
+  "command_path": {
+    "head_alpha": 1.0,
+    "legs_alpha": 1.0,
+    "limit_joint_targets": true
+  },
   "files": {
-    "roulade.mdp": "aa558844c210e35d7aa53c9e98606160bfdbba4a8ff0ecd92ab7e58108ca4971"
+    "roulade.mdp": "421fd69fd0b550147f3a133eda8e1c129f74696af09a67933dd9c6f45f56c7a0"
   },
   "hardware": "2026-11-26-hd1910",
   "hardware_spec": {
@@ -174,14 +183,14 @@
     "hostcheck": "roulade: policy_int8_selftest 0 mismatches over 34 test vectors; copy (210848 bytes): 0 mismatches, 0 pointers outside",
     "kernel": "esp-nn esp_nn_fully_connected_per_ch_s8 @ d116020",
     "open_loop_abs_err_vs_fp32": {
-      "max": 2.251267671585083,
-      "mean": 0.03014240600168705,
-      "p99": 0.12709175050258636
+      "max": 1.4474477767944336,
+      "mean": 0.021823640912771225,
+      "p99": 0.1098380982875824
     },
     "test_vectors": 34,
     "weight_bytes": 198400
   },
-  "iteration": 500,
+  "iteration": 3500,
   "mass_table_sha256": "e72abb8afb7a8fd9b199376ec07464b4ce2d23de6a635c0fedf3cc54e42950a8",
   "onnx": {
     "input": "obs [1,61]",
@@ -237,7 +246,8 @@
     "opset": 18,
     "output": "actions [1,14]"
   },
-  "robot_xml_sha256": "ed9bfe0218ef1d817c5f52179d57ea58ba4316a4b00faf74070da5636635fe6a",
+  "robot_xml": "robot_allcollisions_backlash.xml",
+  "robot_xml_sha256": "6d6030d84238a46933483d9efe4d9926accfceb1dcbb61ef7726c18268d7a552",
   "servo": "feetech/hd1910",
   "servo_spec": {
     "actuator": {
@@ -254,22 +264,77 @@
     "vendor": "feetech"
   },
   "skill": "roulade",
-  "status": "retrained",
   "task": "Mjlab-Roulade-Flat-MicroDuck",
   "training_randomization": {
+    "backlash_half_deg": [
+      0.0,
+      1.0
+    ],
+    "board_target_filter": {
+      "head_alpha": 1.0,
+      "legs_alpha": 1.0
+    },
+    "body_floor_friction": [
+      0.05,
+      1.3
+    ],
+    "command_lag_physics_steps": [
+      0,
+      8
+    ],
+    "contact_damping_ratio": [
+      0.9,
+      1.1
+    ],
+    "contact_time_s": [
+      0.018,
+      0.022
+    ],
+    "encoder_error_deg": 5.0,
     "encoder_zero_error_rad": 0.08726646259971647,
+    "extra_stop_deg": [
+      0.0,
+      15.0
+    ],
+    "foot_friction": [
+      0.7,
+      1.3
+    ],
+    "free_speed_factor": [
+      0.75,
+      1.3
+    ],
+    "full_width_step": 48000,
+    "hold_probability": [
+      0.0,
+      0.08
+    ],
+    "imu_lag_ticks": [
+      0,
+      1
+    ],
+    "nominal_v": 6.0,
     "num_envs": 4096,
+    "robot_xml": "robot_allcollisions_backlash.xml",
+    "stall_torque_factor": [
+      0.9,
+      1.35
+    ],
     "supply": {
       "load_sag_v_per_nm": [
         0.08,
         0.12
       ],
-      "sag_floor_v": 4.2,
+      "sag_floor_v": 5.4,
       "vin_range_v": [
-        4.2,
+        5.8,
         6.1
       ]
-    }
+    },
+    "velocity_lag_ticks": [
+      0,
+      2
+    ]
   },
   "upstream_commit": "ceca01706143d729305baa94cbd8ab990979e325"
 }

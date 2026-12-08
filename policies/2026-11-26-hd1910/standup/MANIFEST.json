@@ -1,22 +1,26 @@
 {
-  "checkpoint": "model_1000.pt",
+  "board_target_filter": {
+    "head_alpha": 1.0,
+    "legs_alpha": 1.0
+  },
+  "checkpoint": "model_1500.pt",
   "closed_loop_eval": {
     "fp32_torch": {
-      "curriculum_step": 426000,
+      "curriculum_step": 276000,
       "episodes": 512,
       "fall_env_fraction": 0.0,
       "falls": 0,
-      "hardware": "2026-11-07-hd1910",
-      "mean_step_reward": 0.14288092245658238,
+      "hardware": "2026-11-26-hd1910",
+      "mean_step_reward": 0.17291679964711268,
       "num_envs": 512,
-      "skill": "standup-slope",
+      "skill": "standup",
       "steps": 300,
       "terms": {
         "Curriculum/action_rate_weight": -1.0,
         "Curriculum/arrival_damping_weight": -0.05000000074505806,
         "Curriculum/body_pose_range": 0.2617993950843811,
         "Curriculum/body_pose_tracking_weight": 4.0,
-        "Curriculum/com_range": 0.014999999664723873,
+        "Curriculum/com_range": 0.019999999552965164,
         "Curriculum/ground_state_mix": 0.15000000596046448,
         "Curriculum/head_com_range": 0.009999999776482582,
         "Curriculum/head_pose_bias_weight": 1.5,
@@ -26,51 +30,50 @@
         "Curriculum/standing_composite_weight": 1.5,
         "Curriculum/torque_rate_weight": -0.0010000000474974513,
         "Curriculum/upright_sharp_weight": 0.5,
-        "Episode_Metrics/mean_action_acc": 0.05686291307210922,
-        "Episode_Reward/action_rate_l2": -0.19117620587348938,
-        "Episode_Reward/angular_momentum": -6.345272822727566e-07,
-        "Episode_Reward/arrival_damping": -0.027149703353643417,
-        "Episode_Reward/body_ang_vel": -0.1639469861984253,
-        "Episode_Reward/body_pose_tracking": 2.343439817428589,
-        "Episode_Reward/com_upward_velocity": 0.012414658442139626,
-        "Episode_Reward/dof_pos_limits": -0.016239002346992493,
-        "Episode_Reward/gentle_rise": -0.0042380690574646,
-        "Episode_Reward/head_pose_bias": -0.34521836042404175,
-        "Episode_Reward/head_pose_tracking": 0.4624088704586029,
-        "Episode_Reward/height_stand": 0.9271175861358643,
-        "Episode_Reward/height_stand_l1": -0.05050387606024742,
-        "Episode_Reward/height_stand_sharp": 0.16819223761558533,
-        "Episode_Reward/joint_torque_rate_l2": -7.101221854100004e-05,
-        "Episode_Reward/pose_stand_l1": -0.1538400948047638,
-        "Episode_Reward/pose_stand_legs": 1.8158143758773804,
-        "Episode_Reward/self_collisions": -0.4191734194755554,
-        "Episode_Reward/standing_composite": 1.0508586168289185,
-        "Episode_Reward/supine_exit": 0.04538911208510399,
-        "Episode_Reward/upright_linear": 1.3293476104736328,
-        "Episode_Reward/upright_sharp": 0.36062049865722656,
+        "Episode_Metrics/mean_action_acc": 0.05422455817461014,
+        "Episode_Reward/action_rate_l2": -0.10691581666469574,
+        "Episode_Reward/angular_momentum": -3.627628757385537e-07,
+        "Episode_Reward/arrival_damping": -0.018769530579447746,
+        "Episode_Reward/body_ang_vel": -0.09376579523086548,
+        "Episode_Reward/body_pose_tracking": 2.722768545150757,
+        "Episode_Reward/com_upward_velocity": 0.008243706077337265,
+        "Episode_Reward/dof_pos_limits": -0.006275033578276634,
+        "Episode_Reward/gentle_rise": -0.002473568543791771,
+        "Episode_Reward/head_pose_bias": -0.28726476430892944,
+        "Episode_Reward/head_pose_tracking": 0.5601257085800171,
+        "Episode_Reward/height_stand": 0.9643291234970093,
+        "Episode_Reward/height_stand_l1": -0.02952530048787594,
+        "Episode_Reward/height_stand_sharp": 0.1837865710258484,
+        "Episode_Reward/joint_torque_rate_l2": -7.979891961440444e-05,
+        "Episode_Reward/pose_stand_l1": -0.12456029653549194,
+        "Episode_Reward/pose_stand_legs": 1.8775560855865479,
+        "Episode_Reward/self_collisions": -0.026412758976221085,
+        "Episode_Reward/standing_composite": 1.196483850479126,
+        "Episode_Reward/upright_linear": 1.4212586879730225,
+        "Episode_Reward/upright_sharp": 0.4073309898376465,
         "Episode_Termination/nan_state": 0.0,
         "Episode_Termination/out_of_terrain_bounds": 0.0,
         "Episode_Termination/time_out": 512.0,
-        "Metrics/twist/error_vel_xy": 0.06468719244003296,
-        "Metrics/twist/error_vel_yaw": 0.29301708936691284
+        "Metrics/twist/error_vel_xy": 0.04762297123670578,
+        "Metrics/twist/error_vel_yaw": 0.17547504603862762
       }
     },
     "int8": {
-      "curriculum_step": 426000,
+      "curriculum_step": 276000,
       "episodes": 512,
       "fall_env_fraction": 0.0,
       "falls": 0,
-      "hardware": "2026-11-07-hd1910",
-      "mean_step_reward": 0.14336744595319031,
+      "hardware": "2026-11-26-hd1910",
+      "mean_step_reward": 0.17265960117181142,
       "num_envs": 512,
-      "skill": "standup-slope",
+      "skill": "standup",
       "steps": 300,
       "terms": {
         "Curriculum/action_rate_weight": -1.0,
         "Curriculum/arrival_damping_weight": -0.05000000074505806,
         "Curriculum/body_pose_range": 0.2617993950843811,
         "Curriculum/body_pose_tracking_weight": 4.0,
-        "Curriculum/com_range": 0.014999999664723873,
+        "Curriculum/com_range": 0.019999999552965164,
         "Curriculum/ground_state_mix": 0.15000000596046448,
         "Curriculum/head_com_range": 0.009999999776482582,
         "Curriculum/head_pose_bias_weight": 1.5,
@@ -80,51 +83,50 @@
         "Curriculum/standing_composite_weight": 1.5,
         "Curriculum/torque_rate_weight": -0.0010000000474974513,
         "Curriculum/upright_sharp_weight": 0.5,
-        "Episode_Metrics/mean_action_acc": 0.0667385384440422,
-        "Episode_Reward/action_rate_l2": -0.19990067183971405,
-        "Episode_Reward/angular_momentum": -6.554723199769796e-07,
-        "Episode_Reward/arrival_damping": -0.027458801865577698,
-        "Episode_Reward/body_ang_vel": -0.17200958728790283,
-        "Episode_Reward/body_pose_tracking": 2.358447790145874,
-        "Episode_Reward/com_upward_velocity": 0.012755943462252617,
-        "Episode_Reward/dof_pos_limits": -0.015448635444045067,
-        "Episode_Reward/gentle_rise": -0.004440903663635254,
-        "Episode_Reward/head_pose_bias": -0.3448578119277954,
-        "Episode_Reward/head_pose_tracking": 0.4638332724571228,
-        "Episode_Reward/height_stand": 0.9248544573783875,
-        "Episode_Reward/height_stand_l1": -0.05112789198756218,
-        "Episode_Reward/height_stand_sharp": 0.16826385259628296,
-        "Episode_Reward/joint_torque_rate_l2": -7.490733696613461e-05,
-        "Episode_Reward/pose_stand_l1": -0.1523715704679489,
-        "Episode_Reward/pose_stand_legs": 1.8187569379806519,
-        "Episode_Reward/self_collisions": -0.39973968267440796,
-        "Episode_Reward/standing_composite": 1.05344820022583,
-        "Episode_Reward/supine_exit": 0.04578132927417755,
-        "Episode_Reward/upright_linear": 1.3280158042907715,
-        "Episode_Reward/upright_sharp": 0.3616458773612976,
+        "Episode_Metrics/mean_action_acc": 0.0640135258436203,
+        "Episode_Reward/action_rate_l2": -0.11400099843740463,
+        "Episode_Reward/angular_momentum": -3.574384095372807e-07,
+        "Episode_Reward/arrival_damping": -0.018997270613908768,
+        "Episode_Reward/body_ang_vel": -0.09273351728916168,
+        "Episode_Reward/body_pose_tracking": 2.725950241088867,
+        "Episode_Reward/com_upward_velocity": 0.008287160657346249,
+        "Episode_Reward/dof_pos_limits": -0.0064780800603330135,
+        "Episode_Reward/gentle_rise": -0.00249429396353662,
+        "Episode_Reward/head_pose_bias": -0.28802090883255005,
+        "Episode_Reward/head_pose_tracking": 0.5594133138656616,
+        "Episode_Reward/height_stand": 0.9638203978538513,
+        "Episode_Reward/height_stand_l1": -0.029953738674521446,
+        "Episode_Reward/height_stand_sharp": 0.18357688188552856,
+        "Episode_Reward/joint_torque_rate_l2": -8.543334843125194e-05,
+        "Episode_Reward/pose_stand_l1": -0.12555603682994843,
+        "Episode_Reward/pose_stand_legs": 1.8763701915740967,
+        "Episode_Reward/self_collisions": -0.025826822966337204,
+        "Episode_Reward/standing_composite": 1.1931952238082886,
+        "Episode_Reward/upright_linear": 1.4199244976043701,
+        "Episode_Reward/upright_sharp": 0.4065900444984436,
         "Episode_Termination/nan_state": 0.0,
         "Episode_Termination/out_of_terrain_bounds": 0.0,
         "Episode_Termination/time_out": 512.0,
-        "Metrics/twist/error_vel_xy": 0.06539864093065262,
-        "Metrics/twist/error_vel_yaw": 0.3012097179889679
+        "Metrics/twist/error_vel_xy": 0.04773079603910446,
+        "Metrics/twist/error_vel_yaw": 0.17506960034370422
       }
     },
     "onnx": {
-      "curriculum_step": 426000,
+      "curriculum_step": 276000,
       "episodes": 512,
       "fall_env_fraction": 0.0,
       "falls": 0,
-      "hardware": "2026-11-07-hd1910",
-      "mean_step_reward": 0.14368621559192737,
+      "hardware": "2026-11-26-hd1910",
+      "mean_step_reward": 0.17297122247517108,
       "num_envs": 512,
-      "skill": "standup-slope",
+      "skill": "standup",
       "steps": 300,
       "terms": {
         "Curriculum/action_rate_weight": -1.0,
         "Curriculum/arrival_damping_weight": -0.05000000074505806,
         "Curriculum/body_pose_range": 0.2617993950843811,
         "Curriculum/body_pose_tracking_weight": 4.0,
-        "Curriculum/com_range": 0.014999999664723873,
+        "Curriculum/com_range": 0.019999999552965164,
         "Curriculum/ground_state_mix": 0.15000000596046448,
         "Curriculum/head_com_range": 0.009999999776482582,
         "Curriculum/head_pose_bias_weight": 1.5,
@@ -134,33 +136,32 @@
         "Curriculum/standing_composite_weight": 1.5,
         "Curriculum/torque_rate_weight": -0.0010000000474974513,
         "Curriculum/upright_sharp_weight": 0.5,
-        "Episode_Metrics/mean_action_acc": 0.05697657912969589,
-        "Episode_Reward/action_rate_l2": -0.1910877525806427,
-        "Episode_Reward/angular_momentum": -6.408124590961961e-07,
-        "Episode_Reward/arrival_damping": -0.0270550400018692,
-        "Episode_Reward/body_ang_vel": -0.1678858995437622,
-        "Episode_Reward/body_pose_tracking": 2.34134578704834,
-        "Episode_Reward/com_upward_velocity": 0.012464111670851707,
-        "Episode_Reward/dof_pos_limits": -0.01546525489538908,
-        "Episode_Reward/gentle_rise": -0.004247579723596573,
-        "Episode_Reward/head_pose_bias": -0.3463714122772217,
-        "Episode_Reward/head_pose_tracking": 0.46485862135887146,
-        "Episode_Reward/height_stand": 0.9273334741592407,
-        "Episode_Reward/height_stand_l1": -0.050112880766391754,
-        "Episode_Reward/height_stand_sharp": 0.16883790493011475,
-        "Episode_Reward/joint_torque_rate_l2": -7.106401608325541e-05,
-        "Episode_Reward/pose_stand_l1": -0.1516520231962204,
-        "Episode_Reward/pose_stand_legs": 1.8200652599334717,
-        "Episode_Reward/self_collisions": -0.3944922387599945,
-        "Episode_Reward/standing_composite": 1.0577324628829956,
-        "Episode_Reward/supine_exit": 0.04556065797805786,
-        "Episode_Reward/upright_linear": 1.3316092491149902,
-        "Episode_Reward/upright_sharp": 0.3629453778266907,
+        "Episode_Metrics/mean_action_acc": 0.05371210724115372,
+        "Episode_Reward/action_rate_l2": -0.10482174158096313,
+        "Episode_Reward/angular_momentum": -3.59410762484913e-07,
+        "Episode_Reward/arrival_damping": -0.01841873675584793,
+        "Episode_Reward/body_ang_vel": -0.0938938707113266,
+        "Episode_Reward/body_pose_tracking": 2.7221686840057373,
+        "Episode_Reward/com_upward_velocity": 0.00817995797842741,
+        "Episode_Reward/dof_pos_limits": -0.006202156655490398,
+        "Episode_Reward/gentle_rise": -0.0024418106768280268,
+        "Episode_Reward/head_pose_bias": -0.2870972454547882,
+        "Episode_Reward/head_pose_tracking": 0.5601457953453064,
+        "Episode_Reward/height_stand": 0.9642099142074585,
+        "Episode_Reward/height_stand_l1": -0.029566872864961624,
+        "Episode_Reward/height_stand_sharp": 0.18375663459300995,
+        "Episode_Reward/joint_torque_rate_l2": -7.7622797107324e-05,
+        "Episode_Reward/pose_stand_l1": -0.1242750734090805,
+        "Episode_Reward/pose_stand_legs": 1.877995252609253,
+        "Episode_Reward/self_collisions": -0.02655598521232605,
+        "Episode_Reward/standing_composite": 1.1970102787017822,
+        "Episode_Reward/upright_linear": 1.4210090637207031,
+        "Episode_Reward/upright_sharp": 0.4074375033378601,
         "Episode_Termination/nan_state": 0.0,
         "Episode_Termination/out_of_terrain_bounds": 0.0,
         "Episode_Termination/time_out": 512.0,
-        "Metrics/twist/error_vel_xy": 0.06489711999893188,
-        "Metrics/twist/error_vel_yaw": 0.29613620042800903
+        "Metrics/twist/error_vel_xy": 0.04735296219587326,
+        "Metrics/twist/error_vel_yaw": 0.17419202625751495
       }
     }
   },
@@ -168,8 +169,13 @@
     "battery_box_col": "battery_box_collision",
     "battery_bracket_col": "battery_bracket_collision"
   },
+  "command_path": {
+    "head_alpha": 1.0,
+    "legs_alpha": 1.0,
+    "limit_joint_targets": true
+  },
   "files": {
-    "standup.mdp": "48d0bb12665e45749d22ee5469c19e236eafa9ade0755f9e4804b938de3cda06"
+    "standup.mdp": "4c0e5fbda723719f21f02b689b638efa08a9174968f195ccac056bddd8c53abe"
   },
   "hardware": "2026-11-26-hd1910",
   "hardware_spec": {
@@ -195,21 +201,21 @@
     }
   },
   "int8": {
-    "hostcheck": "standup_slope: policy_int8_selftest 0 mismatches over 34 test vectors; copy (210848 bytes): 0 mismatches, 0 pointers outside",
+    "hostcheck": "standup_full_slope: policy_int8_selftest 0 mismatches over 34 test vectors; copy (210848 bytes): 0 mismatches, 0 pointers outside",
     "kernel": "esp-nn esp_nn_fully_connected_per_ch_s8 @ d116020",
     "open_loop_abs_err_vs_fp32": {
-      "max": 1.0060956478118896,
-      "mean": 0.015217100270092487,
-      "p99": 0.06807313114404678
+      "max": 0.8446698188781738,
+      "mean": 0.01687147654592991,
+      "p99": 0.10183347761631012
     },
     "test_vectors": 34,
     "weight_bytes": 198400
   },
-  "iteration": 1000,
+  "iteration": 1500,
   "mass_table_sha256": "e72abb8afb7a8fd9b199376ec07464b4ce2d23de6a635c0fedf3cc54e42950a8",
   "onnx": {
     "input": "obs [1,61]",
-    "max_abs_diff_vs_torch": 1.430511474609375e-06,
+    "max_abs_diff_vs_torch": 9.5367431640625e-07,
     "metadata": {
       "action_scale": 1.0,
       "command_names": [
@@ -263,18 +269,8 @@
     "opset": 18,
     "output": "actions [1,14]"
   },
-  "retained_factory_int8": {
-    "payload_bytes": 219472,
-    "payload_identical": true,
-    "release_int8_header_sha256": "a848195d604b55a6fb602b6b03f3b0acd447d605d71107e15e7947e5925e9183",
-    "release_payload_sha256": "9463b4dfd0164091b3797254c3ea1988d565e456d2f0cb267d831e61dd87a17e",
-    "sha256": "48d0bb12665e45749d22ee5469c19e236eafa9ade0755f9e4804b938de3cda06",
-    "source_hardware": "2026-11-07-hd1910",
-    "source_mdp_header_reference": "3c1f75cd455ca2a682f437fcc34f7ee80d5cbef0",
-    "source_mdp_sha256": "4278c96ec9b37485f0b80dfdc4b593ea536e69d05adb85f1d127466355952ec9",
-    "source_payload_sha256": "9463b4dfd0164091b3797254c3ea1988d565e456d2f0cb267d831e61dd87a17e"
-  },
-  "robot_xml_sha256": "e0152ad1e048fa1037d2efdd35b376e20615e3363edd360c6af625c29440cb57",
+  "robot_xml": "robot_allcollisions_backlash.xml",
+  "robot_xml_sha256": "6d6030d84238a46933483d9efe4d9926accfceb1dcbb61ef7726c18268d7a552",
   "servo": "feetech/hd1910",
   "servo_spec": {
     "actuator": {
@@ -291,8 +287,78 @@
     "vendor": "feetech"
   },
   "skill": "standup",
-  "status": "retained_factory_int8",
   "task": "Mjlab-StandUp-Flat-MicroDuck",
-  "training_hardware": "2026-11-07-hd1910",
+  "training_randomization": {
+    "backlash_half_deg": [
+      0.0,
+      1.0
+    ],
+    "board_target_filter": {
+      "head_alpha": 1.0,
+      "legs_alpha": 1.0
+    },
+    "body_floor_friction": [
+      0.05,
+      1.3
+    ],
+    "command_lag_physics_steps": [
+      0,
+      8
+    ],
+    "contact_damping_ratio": [
+      0.9,
+      1.1
+    ],
+    "contact_time_s": [
+      0.018,
+      0.022
+    ],
+    "encoder_error_deg": 5.0,
+    "encoder_zero_error_rad": 0.08726646259971647,
+    "extra_stop_deg": [
+      0.0,
+      15.0
+    ],
+    "foot_friction": [
+      0.7,
+      1.3
+    ],
+    "free_speed_factor": [
+      0.75,
+      1.3
+    ],
+    "full_width_step": 48000,
+    "hold_probability": [
+      0.0,
+      0.08
+    ],
+    "imu_lag_ticks": [
+      0,
+      1
+    ],
+    "nominal_v": 6.0,
+    "num_envs": 4096,
+    "robot_xml": "robot_allcollisions_backlash.xml",
+    "stall_torque_factor": [
+      0.9,
+      1.35
+    ],
+    "supply": {
+      "load_sag_v_per_nm": [
+        0.08,
+        0.12
+      ],
+      "sag_floor_v": 5.4,
+      "vin_range_v": [
+        5.8,
+        6.1
+      ]
+    },
+    "velocity_lag_ticks": [
+      0,
+      2
+    ]
+  },
+  "training_skill": "standup-full-slope",
   "upstream_commit": "ceca01706143d729305baa94cbd8ab990979e325"
 }

@@ -63,7 +63,7 @@ from training.paths import POLICY_DIR
 from .plant import DEFAULT_WALL_X, SIT, STAND, WALK, WALL_HALF_SIZE, Plant
 
 HOST = "127.0.0.1"
-FIRMWARE = 105
+FIRMWARE = 110
 HARDWARE_ID = "2026-11-26-hd1910"
 STATES = {name: code for code, name in ROBOT_STATES.items()}
 EVENTS = {name: code for code, name in EVENT_KINDS.items()}
@@ -348,7 +348,7 @@ def file_routes(board: Board) -> web.Application:
                     for i, name in board.slots.items()]
         return web.json_response({"total": MEMORY_BYTES, "used": sum(f["size"] for f in factory + uploaded),
                                   "writable": board.writable, "files": factory + uploaded,
-                                  "policies": policies, "hardware": board.plant.hw.id, "firmware": "0.10.5"})
+                                  "policies": policies, "hardware": board.plant.hw.id, "firmware": "0.11.0"})
 
     async def write_file(request: web.Request) -> web.Response:
         blob = await request.read() if request.path == FS_UPLOAD_PATH else b""

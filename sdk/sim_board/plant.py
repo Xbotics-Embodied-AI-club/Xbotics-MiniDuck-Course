@@ -89,12 +89,24 @@ class Plant(Observer):
             # Firmware shares accumulated action state when switching only between stand and walk.
             if self.active_name != name and {self.active_name, name} != {STAND, WALK}:
                 self.last_action.fill(0.0)
+                self._prev_target = None
             self.active_name = name
             self.policy = self.actors[name]
             obs = self.observation()
             obs[-len(self.obs_command):] = self.obs_command
             action = self.policy.infer(obs)
-            self.controller.q_target[:] = self.policy.default_pose + action * scale
+            target = self.policy.default_pose + action * scale
+            cmd_path = getattr(self.policy, "command_path", None)
+            if cmd_path is not None:
+                if self._prev_target is not None:
+                    alpha = np.where(self._head_mask, cmd_path["head_alpha"], cmd_path["legs_alpha"])
+                    target = alpha * target + (1.0 - alpha) * self._prev_target
+                self._prev_target = target
+                if cmd_path["limit_joint_targets"]:
+                    target = np.clip(target, self._lo, self._hi)
+            else:
+                self._prev_target = target
+            self.controller.q_target[:] = target
             self.last_action[:] = action
             self.last_observation = obs
         for _ in range(DECIMATION):
@@ -117,6 +129,7 @@ class Plant(Observer):
         self.controller.q_target[:] = self.data.qpos[self.qpos_indices]
         self.bam_model.actuator.q_target_smooth = self.controller.q_target.copy()
         self.last_action.fill(0.0)
+        self._prev_target = None
 
     def load_uploaded(self, name: str, blob: bytes) -> None:
         """Load real INT8 weights against this board's fixed home pose and joint order."""
@@ -133,4 +146,5 @@ class Plant(Observer):
         actor.default_pose = self.actors[WALK].default_pose
         actor.joint_names = self.actors[WALK].joint_names
         actor.action_scale = 1.0
+        actor.command_path = info.get("command_path")
         self.actors[name] = actor

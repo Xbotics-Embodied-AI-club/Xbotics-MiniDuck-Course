@@ -218,16 +218,22 @@ def main():
         # 从已发布策略续训的才有这一项（哪个 ONNX、它在源训练里的第几轮）。
         "init_from_policy": settings.get("init_from_policy"),
         "trained_hardware": trained_id,
+        "robot_xml": settings["robot_xml"],
         "export_hardware_spec": hw.spec,
         "export_mass_table_sha256": sha256(hw.mass_table),
+        "command_path": {
+            **settings.get("board_target_filter", {"legs_alpha": 1.0, "head_alpha": 1.0}),
+            "limit_joint_targets": True,
+        },
     }
 
     log.info("导出 %s / %s（第 %d 轮）到 %s", name, ckpt_path.name, ckpt["iteration"], out_dir)
 
     # ① ONNX
     actor = DeployedActor(model).cpu()
-    metadata = export_onnx(actor, skill, hw, onnx_path,
-                           {k: str(v) for k, v in provenance.items()})
+    metadata = export_onnx(actor, skill, hw, onnx_path, {
+        k: json.dumps(v) if k == "command_path" else str(v) for k, v in provenance.items()
+    })
 
     # 标定观测：GPU 上的浮点策略在仿真里真实跑这个动作时遇到的分布。
     gpu_model, _ = load_checkpoint(ckpt_path, "cuda:0")

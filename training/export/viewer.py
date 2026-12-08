@@ -51,6 +51,7 @@ SKILL_SCENES = {
     "standup": "scene_allcollisions.xml",
     "standup-full": "scene_allcollisions.xml",
     "standup-slope": "scene_allcollisions.xml",
+    "standup-full-slope": "scene_allcollisions.xml",
     "sitstand": "scene.xml",
     "velstand-flat": "scene_allcollisions.xml",
     "velstand-rough-backlash": "scene_backlash.xml",
@@ -66,6 +67,7 @@ ROBOT_XML_BY_SKILL = {
     "standup": "robot_allcollisions.xml",
     "standup-full": "robot_allcollisions.xml",
     "standup-slope": "robot_allcollisions.xml",
+    "standup-full-slope": "robot_allcollisions.xml",
     "sitstand": "robot_groundcontact.xml",
     "velstand-flat": "robot_allcollisions.xml",
     "velstand-rough-backlash": "robot_allcollisions_backlash.xml",
@@ -77,7 +79,7 @@ ROBOT_XML_BY_SKILL = {
 }
 LOCOMOTION_SKILLS = {"walk", *COURSE_WALK_SKILLS, "velstand-flat", "velstand-rough-backlash",
                      "velstand-slope", "velstand-slope-dirg"}
-MDP_SLOTS = {"standup-full": "standup", "standup-slope": "standup",
+MDP_SLOTS = {"standup-full": "standup", "standup-slope": "standup", "standup-full-slope": "standup",
              "velstand-slope": "velstand-flat", "velstand-slope-dirg": "velstand-flat"}
 STIFF_SOLREF = (-5.0e4, -2.0e2)
 STIFF_SOLIMP = (0.99, 0.9999, 0.001, 0.5, 2.0)
@@ -207,6 +209,7 @@ class Policy:
             raise RuntimeError(f"ONNX 输出必须是 actions[1,{ACTION_DIM}]，实际为 {[(x.name, x.shape) for x in outputs]}")
 
         self.metadata = self.session.get_modelmeta().custom_metadata_map
+        self.command_path = json.loads(self.metadata["command_path"]) if "command_path" in self.metadata else None
         self.skill = self.metadata.get("skill", "")
         self.hardware = self.metadata.get("hardware", "")
         self.joint_names = self.metadata.get("joint_names", "").split(",")
@@ -217,6 +220,7 @@ class Policy:
         manifest_path = path.parent / "MANIFEST.json"
         if manifest_path.is_file():
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            self.command_path = manifest.get("command_path", self.command_path)
             metadata = manifest.get("onnx", {}).get("metadata", {})
             if metadata.get("default_joint_pos"):
                 self.default_pose = np.asarray(metadata["default_joint_pos"], dtype=np.float64)
@@ -237,7 +241,8 @@ class MdpPolicy:
         self.int8, _test_obs, _test_out_q = policy_from_mdp(info, blob[POLICY_HEADER_BYTES:])
         manifest = json.loads((path.parent / "MANIFEST.json").read_text(encoding="utf-8"))
         onnx_metadata = manifest["onnx"]["metadata"]
-        self.metadata = {"robot_xml_sha256": manifest["robot_xml_sha256"]}
+        self.metadata = {k: manifest[k] for k in ("robot_xml", "robot_xml_sha256") if k in manifest}
+        self.command_path = info["command_path"]
         self.skill = manifest.get("skill", info["slot"])
         self.hardware = info["hardware"]
         self.joint_names = onnx_metadata["joint_names"]
@@ -284,7 +289,12 @@ def load_bam_model(hw: Hardware):
 def build_simulation(hw: Hardware, skill: str, policy: Policy | MdpPolicy, *, spec: mujoco.MjSpec | None = None):
     """Build the repository MJCF (or a caller's scene) with BAM motors."""
     if spec is None:
-        spec = mujoco.MjSpec.from_file(str(hw.model_dir / SKILL_SCENES[skill]))
+        training_xml = policy.metadata.get("robot_xml", ROBOT_XML_BY_SKILL[skill])
+        includes = None
+        if (training_xml in ("robot_allcollisions.xml", "robot_allcollisions_backlash.xml")
+                and ROBOT_XML_BY_SKILL[skill] != "robot_allcollisions.xml"):
+            includes = {ROBOT_XML_BY_SKILL[skill]: (hw.model_dir / "robot_allcollisions.xml").read_bytes()}
+        spec = mujoco.MjSpec.from_file(str(hw.model_dir / SKILL_SCENES[skill]), include=includes)
     actuator_by_joint: dict[str, str] = {}
     for actuator in spec.actuators:
         target = actuator.target
@@ -356,6 +366,13 @@ class Observer:
         self.free_qpos_adr = free_qpos_adr
         self.command, self.threshold, self.start = command, threshold, start
         self.last_action = np.zeros(ACTION_DIM, dtype=np.float32)
+        self._prev_target = None
+        ids = [model.joint(name).id for name in policy.joint_names]
+        self._lo, self._hi = model.jnt_range[ids].T
+        self._head_mask = np.array([
+            name in ("neck_pitch", "head_pitch", "head_yaw", "head_roll")
+            for name in policy.joint_names
+        ])
         self.reset()
 
     def reset(self):
@@ -378,6 +395,7 @@ class Observer:
         if self.policy.hardware.endswith("hd1910"):
             self.bam_model.actuator.q_target_smooth = self.policy.default_pose.copy()
         self.last_action.fill(0.0)
+        self._prev_target = None
         # 课程策略训练时用上一控制步的关节速度（固定 20 ms），不能喂当前采样。
         self._previous_joint_velocity = (
             self.data.qvel[self.qvel_indices] if self.policy.skill in COURSE_WALK_SKILLS else None
@@ -392,7 +410,14 @@ class Observer:
     def observation(self) -> np.ndarray:
         rotation = np.empty(9, dtype=np.float64)
         mujoco.mju_quat2Mat(rotation, self.data.xquat[self.trunk_id])
-        gravity = rotation.reshape(3, 3).T @ np.array([0.0, 0.0, -1.0])
+        world_gravity = self.model.opt.gravity
+        g_norm = float(np.linalg.norm(world_gravity))
+        unit_gravity = (
+            np.array([0.0, 0.0, -1.0])
+            if g_norm == 0.0 or (world_gravity[0] == 0.0 and world_gravity[1] == 0.0 and world_gravity[2] < 0.0)
+            else world_gravity / g_norm
+        )
+        gravity = rotation.reshape(3, 3).T @ unit_gravity
         angular_velocity = self.data.sensordata[self.imu_adr:self.imu_adr + 3]
         relative_position = self.data.qpos[self.qpos_indices] - self.policy.default_pose
         main_policy_active = self.active_policy() is self.policy
@@ -419,7 +444,17 @@ class Observer:
         action = active.infer(observation)
         if self._previous_joint_velocity is not None:
             self._previous_joint_velocity = self.data.qvel[self.qvel_indices]
-        self.controller.q_target[:] = self.policy.default_pose + action * self.policy.action_scale
+        target = active.default_pose + action * active.action_scale
+        if active.command_path is not None:
+            if self._prev_target is not None:
+                alpha = np.where(self._head_mask, active.command_path["head_alpha"], active.command_path["legs_alpha"])
+                target = alpha * target + (1.0 - alpha) * self._prev_target
+            self._prev_target = target
+            if active.command_path["limit_joint_targets"]:
+                target = np.clip(target, self._lo, self._hi)
+        else:
+            self._prev_target = target
+        self.controller.q_target[:] = target
         self.last_action[:] = action
         for _ in range(DECIMATION):
             self.controller.update()
@@ -479,13 +514,14 @@ def main():
         parser.error(f"策略硬件是 {policy.hardware}，当前选择 {hw.id}")
     expected_xml_hash = policy.metadata.get("robot_xml_sha256")
     if expected_xml_hash:
-        xml_path = hw.model_dir / ROBOT_XML_BY_SKILL[args.skill]
+        xml_path = hw.model_dir / policy.metadata.get("robot_xml", ROBOT_XML_BY_SKILL[args.skill])
         actual_xml_hash = hashlib.sha256(xml_path.read_bytes()).hexdigest()
         if actual_xml_hash != expected_xml_hash:
             log.warning("当前 MJCF 与策略训练时记录的文件不同：%s", xml_path.name)
     standing_policy = load_policy(args.standing.expanduser().resolve()) if args.standing else None
     if standing_policy:
-        if standing_policy.skill and standing_policy.skill not in {"standup", "standup-full", "standup-slope"}:
+        if standing_policy.skill and standing_policy.skill not in {"standup", "standup-full", "standup-slope",
+                                                                   "standup-full-slope"}:
             parser.error("--standing 文件不是 standup 策略")
         if standing_policy.hardware and standing_policy.hardware != hw.id:
             parser.error("standup 策略硬件与 --hardware 不匹配")

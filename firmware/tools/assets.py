@@ -28,9 +28,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import os
 import re
-import shutil
 import struct
 import sys
 import time
@@ -46,6 +44,7 @@ from protocol import (
     FS_RESTORE_PATH,
     FS_UPLOAD_NAME_HEADER,
     FS_UPLOAD_PATH,
+    POLICY_COMMAND_FMT,
     POLICY_HEADER_FMT,
     RECORD_PATH,
     WEB_PORTS,
@@ -56,7 +55,8 @@ POLICIES = FIRMWARE.parent / "policies"
 
 # 策略文件（与 lib/policy/src/policy_int8_blob.h 一致）
 POLICY_MAGIC = b"MDPL"
-POLICY_VERSION = 1
+POLICY_VERSION = 2
+COMMAND_BLOCK = struct.Struct(POLICY_COMMAND_FMT)
 POLICY_HEADER_BYTES = 128
 POLICY_SLOTS = ("standup", "velstand-flat", "sitstand", "ground-pick", "ball-kick", "roulade")   # 固件的模型，文件名 = 模型名
 POLICY_CORE = POLICY_SLOTS[:3]   # 每个硬件版本都要有；后三个是一次性动作，没训就没有
@@ -70,7 +70,8 @@ POLICY_NAME_RE = re.compile(r"^[A-Za-z0-9_-]+$")
 # 起身依次选 standup-slope（坡上训的弱舵机起身）、standup-full（全碰撞模型）、standup。
 # 走路依次选 velstand-slope（坡地与起伏地面训练）、velstand-flat（平地训练）。
 POLICY_SOURCE_DIRS = {slot: (slot,) for slot in POLICY_SLOTS} | {
-    "standup": ("standup-slope", "standup-full", "standup"), "velstand-flat": ("velstand-slope", "velstand-flat")}
+    "standup": ("standup-slope", "standup-full-slope", "standup-full", "standup"),
+    "velstand-flat": ("velstand-slope", "velstand-flat")}
 POLICY_EXT = ".mdp"
 
 # 板上布局（与 lib/assets/src/asset_layout.h 一致）
@@ -100,8 +101,8 @@ IMA_INDEX_ADJUST = (-1, -1, -1, -1, 2, 4, 6, 8)
 
 # 导出的 _int8.h 里的数组与结构体字段
 _ARRAY_RE = re.compile(r"static const (int8_t|int32_t|float) (\w+)\[(\d+)\](?:\[(\d+)\])?"
-                       r"(?: __attribute__\(\(aligned\(16\)\)\))? = \{(.*?)\};", re.S)
-_FIELD_RE = re.compile(r"^\s*\.(\w+) = ([^,\n]+),", re.M)
+                       r"(?: __attribute__\(\(aligned\(16\)\)\))? = \{(.*?)\};", re.DOTALL)
+_FIELD_RE = re.compile(r"^\s*\.(\w+) = ([^,\n]+),", re.MULTILINE)
 
 
 def _align16(n: int) -> int:
@@ -140,7 +141,20 @@ def parse_policy_header(text: str) -> dict:
     return out
 
 
-def build_policy_blob(parsed: dict, hardware_id: str, slot: str, source_sha256: bytes) -> bytes:
+def command_path(legs_alpha: float, head_alpha: float, limit_joint_targets: bool) -> dict:
+    """打包与读回共用的关节命令契约；拒绝未声明或不可能的滤波系数。"""
+    if not (0 < legs_alpha <= 1 and 0 < head_alpha <= 1 and type(limit_joint_targets) is bool):
+        raise ValueError("策略下发参数要求 0 < α ≤ 1 和布尔行程限幅")
+    return {"legs_alpha": legs_alpha, "head_alpha": head_alpha, "limit_joint_targets": limit_joint_targets}
+
+
+def _pack_command(command: dict) -> bytes:
+    params = command_path(**command)
+    return COMMAND_BLOCK.pack(params["legs_alpha"], params["head_alpha"], params["limit_joint_targets"], 0)
+
+
+def build_policy_blob(parsed: dict, hardware_id: str, slot: str, source_sha256: bytes,
+                      command: dict | None = None) -> bytes:
     """按 policy_int8_blob.h 的格式拼出一份策略文件。"""
     a = parsed["arrays"]
     layers = parsed["num_layers"]
@@ -171,7 +185,10 @@ def build_policy_blob(parsed: dict, hardware_id: str, slot: str, source_sha256: 
     put("b", a["test_out_q"][1])
     if len(a["test_obs"][1]) != tests * obs or len(a["test_out_q"][1]) != tests * act:
         raise ValueError("测试向量的个数与 num_tests 对不上")
-    header = struct.pack(POLICY_HEADER_FMT, POLICY_MAGIC, POLICY_VERSION, POLICY_HEADER_BYTES, len(payload),
+    version = 1 if command is None else POLICY_VERSION
+    if command is not None:
+        payload.extend(_pack_command(command))
+    header = struct.pack(POLICY_HEADER_FMT, POLICY_MAGIC, version, POLICY_HEADER_BYTES, len(payload),
                          zlib.crc32(payload), hardware_id.encode(), slot.encode(), parsed["name"].encode(),
                          obs, act, layers, tests, parsed["in_inv_scale"], parsed["in_zero_plus_half"],
                          parsed["out_scale"], parsed["out_zero"], lut_mask, source_sha256[:20])
@@ -187,18 +204,26 @@ def read_policy_blob(blob: bytes) -> dict:
      in_inv_scale, in_zero_plus_half, out_scale, out_zero, lut_mask, src) = struct.unpack_from(POLICY_HEADER_FMT, blob)
     if magic != POLICY_MAGIC:
         raise ValueError("不是策略文件（没有 MDPL 标记）")
-    if version != POLICY_VERSION or header_bytes != POLICY_HEADER_BYTES:
+    if version not in (1, POLICY_VERSION) or header_bytes != POLICY_HEADER_BYTES:
         raise ValueError(f"格式版本 {version} 不认识（本工具是 {POLICY_VERSION}）")
-    payload = blob[POLICY_HEADER_BYTES:POLICY_HEADER_BYTES + payload_len]
+    payload = memoryview(blob)[POLICY_HEADER_BYTES:POLICY_HEADER_BYTES + payload_len]
     if len(payload) != payload_len or payload_len % 16:
         raise ValueError("数据区长度不对（文件被截断？）")
     if zlib.crc32(payload) != crc:
         raise ValueError("数据区校验不对（文件坏了）")
+    command = None
+    if version == POLICY_VERSION:
+        if payload_len < COMMAND_BLOCK.size:
+            raise ValueError("缺策略下发参数")
+        legs, head, limited, reserved = COMMAND_BLOCK.unpack_from(payload, payload_len - COMMAND_BLOCK.size)
+        if reserved or limited > 1:
+            raise ValueError("未知策略下发参数")
+        command = command_path(legs, head, bool(limited))
     return {"hardware": hw.rstrip(b"\0").decode(), "slot": slot.rstrip(b"\0").decode(),
             "name": name.rstrip(b"\0").decode(), "obs_dim": obs, "act_dim": act, "num_layers": layers,
             "num_tests": tests, "in_inv_scale": in_inv_scale, "in_zero_plus_half": in_zero_plus_half,
             "out_scale": out_scale, "out_zero": out_zero, "lut_mask": lut_mask, "source_sha256": src.hex(),
-            "payload_bytes": payload_len}
+            "payload_bytes": payload_len, "command_path": command}
 
 
 def _policy_source(policy_dir: Path) -> Path:
@@ -268,8 +293,9 @@ def convert_policy(policy_dir: Path, *, custom_name: str | None = None) -> Path:
     if "hardware" in manifest and manifest["hardware"] != hardware_id:
         raise SystemExit(f"{policy_dir}：MANIFEST 里的硬件版本是 {manifest['hardware']}，目录名是 {hardware_id}")
     source = _policy_source(policy_dir).read_bytes()
+    default_cmd = {"legs_alpha": 1.0, "head_alpha": 1.0, "limit_joint_targets": True} if hardware_id.endswith("hd1910") else None
     blob = build_policy_blob(parse_policy_header(canonical_policy_source(source).decode("utf-8")), hardware_id, slot,
-                             policy_source_sha256(source))
+                             policy_source_sha256(source), manifest.get("command_path", default_cmd))
     read_policy_blob(blob)   # 写之前按读的规则核一遍
     out = policy_dir / f"{slot}{POLICY_EXT}"
     out.write_bytes(blob)

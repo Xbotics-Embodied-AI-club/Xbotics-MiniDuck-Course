@@ -39,6 +39,7 @@ RECORD_PATH = "/record"         # GET ?session=current|<序号>（调试页 84 �
 
 # 策略文件头（128 字节；固件 lib/policy/src/policy_int8_blob.h）
 POLICY_HEADER_FMT = "<4sHHII24s16s16siiiifffiI20s"
+POLICY_COMMAND_FMT = "<ffII"  # v2 数据区末块：腿 α、头 α、行程限幅 (0/1)、保留 (0)
 
 # 6 个核心策略槽（固件 system_config.h PolicyIdx；自定义策略不占这些名字，也不许覆盖语义）
 POLICY_CORE_SLOTS = ("standup", "velstand-flat", "sitstand", "ground-pick", "ball-kick", "roulade")
