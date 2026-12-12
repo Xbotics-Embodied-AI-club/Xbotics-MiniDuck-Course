@@ -16,7 +16,7 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True)
 class Status:
-    """一帧 SSTA。旧固件（224B）的 ``tof_*`` / ``head_*`` 是 ``None``。
+    """一帧 SSTA。旧固件（224B）的 ``tof_*`` / ``head_*`` / ``flags2`` / ``tune_deviated`` 是 ``None``。
 
     ``gravity``（身体）是躯干系单位向量；``head_gravity`` 是头部芯片系**未归一化**原始值，
     模长≈1000 mg（1 g）；``head_gyro`` 单位 rad/s。坑 #76。
@@ -47,6 +47,8 @@ class Status:
     tof_valid: bool | None = None
     head_gravity: tuple[float, float, float] | None = None
     head_gyro: tuple[float, float, float] | None = None
+    flags2: int | None = None
+    tune_deviated: bool | None = None   # 固件 0.12.0+：调参的刚度或动作缩放偏离训练值（坑 #88）
     received_at: float = field(default=0.0, compare=False)
 
     @property
@@ -104,6 +106,8 @@ class Status:
         if raw["tof_mm"] is None:
             # 旧固件没有这一组字段：和 tof_mm / head_* 一样报 None，而不是笼统的 False
             raw["tof_valid"] = None
+            raw["flags2"] = None
+            raw["tune_deviated"] = None
         return cls(**raw, received_at=time.time())
 
 

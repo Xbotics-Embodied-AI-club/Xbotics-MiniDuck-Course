@@ -3,6 +3,8 @@
 MiniDuck 鸭子的 Python 上位机 SDK：运动、状态、IMU / ToF、舵机、调参、文件、上电记录、叫声、配网与自定义策略。
 包里的协议常量与格式串**全部**取自固件仓库的 `firmware/tools/protocol.py`，SDK 不另抄一份。
 
+逐类逐方法的完整参考见 [API.md](API.md)。
+
 ## 安装
 
 ```bash

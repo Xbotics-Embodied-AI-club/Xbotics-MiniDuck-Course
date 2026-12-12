@@ -56,11 +56,18 @@ POLICY_RUN_SCALE_MAX = 1.5
 # 运动命令：64B，flags bit0 = 坐姿请求、bit1 = 张嘴请求；13 维命令 = twist(3) + head(4) + body(6)
 MOTION = b"DCMD"
 MOTION_FMT = "<4sHHBBH13f"
+# 遥控的 twist 死区（坑 #91：0.11.0 的走路策略在很小的指令下原地踏步）。网页遥控（page_remote.h）与 remote_control.py 共用：
+# |(vx, vy, wz)| 小于 TWIST_DEADZONE 就发 0（与固件 updateStandWalk 同一口径，= 固件进走路的阈值 POLICY_WALK_ENTER_THRESHOLD）；
+# 松手减速时某一轴的当前值小于 TWIST_SNAP 直接归零，缩短走路策略在小指令下跑的时间
+TWIST_DEADZONE = 0.08
+TWIST_SNAP = 0.12
 
 # 调参：72B，键表 + 值表（下发 TCMD；查询发 TGET，回复是全量 TCMD）
 TUNE_SET = b"TCMD"
 TUNE_GET = b"TGET"
-TUNE_FMT = "<4sHHB3s12B12f"
+TUNE_FMT = "<4sHHB3s12B12f"    # 3s 的第一个字节（@9）是 TCMD 子操作 op，后两个字节保留填 0
+TUNE_OPS = {"SET": 0, "RESET": 1}   # 固件 lib/comm/src/tunable/tune_keys.h 的 WIFI_TUNE_OP_*；
+                                    # RESET = 全部恢复训练默认值并立即保存，回复全量（同 TGET）
 TUNE_KEYS = [   # 与固件 WifiTuneKey 顺序一致
     "walk_scale", "stand_scale", "sitstand_scale", "stand_threshold",
     "head_lowpass", "legs_lowpass", "fall_gz_max", "walk_p_gain", "stand_p_gain",
@@ -113,13 +120,15 @@ STATUS_GET = b"STAT"
 STATUS_REPLY = b"SSTA"
 STAT_REQ_FMT = "<4sHH"
 SSTA_FMT = "<4sHHIHBBBBBBHH3f3f16f16f3f24s3BBIHH"                       # 224B（v1）
-SSTA_V2_APPEND_FMT = "hBx3f3f4x"   # 追加 32B：@224 distanceMm(i16, -1=无目标) @226 tofFlags(bit0 有效)
+SSTA_V2_APPEND_FMT = "hBB3f3f4x"   # 追加 32B：@224 distanceMm(i16, -1=无目标) @226 tofFlags(bit0 有效) @227 flags2
 SSTA_FMT_V2 = SSTA_FMT + SSTA_V2_APPEND_FMT                             # @228 headGravity[3]：芯片系、未归一化，
                                                                         # 模长≈1000 mg（与 body gravity 单位向量不同，坑 #76）
 STATUS_V1_LEN = struct.calcsize(SSTA_FMT)                               # @240 headGyro[3] rad/s（芯片系）
 STATUS_V2_LEN = struct.calcsize(SSTA_FMT_V2)
 STATUS_FLAGS = {"policies_ok": 0x01, "body_imu": 0x02, "head_imu": 0x04, "voice": 0x08, "writable": 0x10,
                 "battery": 0x20, "direction_ok": 0x40, "all_servos": 0x80}
+# SSTA v2 @227 flags2（固件 WIFI_STATUS2_*；0.11.0 及以前这个字节是填充、恒 0）
+STATUS_FLAGS2 = {"tune_deviated": 0x01}   # 刚度或动作缩放偏离训练值
 
 # 策略控制：PCMD 请求 36B → PRSP 回复 288B（WS 88 与 UDP 5005 同收发路径）。
 # RUN 按名（name 非空）或按 idx 运行一个已注册策略；STOP 停止当前运行；LIST 查全表；LOAD 运行时热载 /policy/<name>.mdp。
@@ -168,7 +177,7 @@ POLICY_JOINT_IDS = (10, 9, 8, 7, 6, 11, 12, 13, 14, 5, 4, 3, 2, 1)   # 运动帧
 EVENT_KINDS = {
     1: "BOOT", 2: "CLOCK", 3: "CONTROL_START", 4: "CONTROL_HALT", 5: "FALL", 6: "GETUP_START",
     7: "GETUP_DONE", 8: "GETUP_BLOCKED", 9: "SERVO_FAULT", 10: "SERVO_WAITING", 11: "SERVO_CLEARED",
-    12: "GETUP_REST", 13: "STANDUP", 14: "POLICY_RUN", 15: "POLICY_STOP",
+    12: "GETUP_REST", 13: "STANDUP", 14: "POLICY_RUN", 15: "POLICY_STOP", 16: "SERVO_WARN",
 }
 # 倒地原因（固件 src/control/control.h 的 FallReason）
 FALL_REASONS = {1: "倾斜过大", 2: "舵机保护", 3: "关节读数丢失", 4: "舵机无响应", 5: "起身超时",
@@ -207,13 +216,16 @@ def parse_ssta(data: bytes) -> dict:
         "policy_source": base[55:58], "sounds_loaded": base[58],
         "record_file_bytes": base[59], "record_motion_s": base[60], "boot_seq": base[61],
         "tof_mm": None, "tof_valid": False, "head_gravity": None, "head_gyro": None,
+        "flags2": 0, "tune_deviated": False,
     }
     if len(data) >= STATUS_V2_LEN:
         v2 = struct.unpack(SSTA_V2_APPEND_FMT, data[STATUS_V1_LEN:STATUS_V2_LEN])
         d["tof_mm"] = v2[0]
         d["tof_valid"] = bool(v2[1] & 0x01)
-        d["head_gravity"] = v2[2:5]
-        d["head_gyro"] = v2[5:8]
+        d["flags2"] = v2[2]
+        d["tune_deviated"] = bool(v2[2] & STATUS_FLAGS2["tune_deviated"])
+        d["head_gravity"] = v2[3:6]
+        d["head_gyro"] = v2[6:9]
     return d
 
 
@@ -250,7 +262,9 @@ def event_text(kind: int, a: int, b: int, c: int, d: int) -> str:
         unix = ((b & 0xFFFF) << 16) | (c & 0xFFFF)
         return "对时 " + time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(unix))
     if name == "CONTROL_START":
-        return "闭环启动"
+        if b == 0:   # 0.11.0 及以前不带参数
+            return "闭环启动"
+        return f"闭环启动（站立刚度 {b}，动作缩放 走 {d / 100:.2f} / 站 {c / 100:.2f} / 坐站 {a / 100:.2f}）"
     if name == "CONTROL_HALT":
         return "闭环停止"
     if name == "FALL":
@@ -263,6 +277,8 @@ def event_text(kind: int, a: int, b: int, c: int, d: int) -> str:
         return "起身中止：舵机配置写入或读取失败"
     if name == "SERVO_FAULT":
         return f"{_servo(a)}故障：{fault_cn(d)}（{_temp(b)}，{c} mA）"
+    if name == "SERVO_WARN":
+        return f"{_servo(a)}报警：{fault_cn(d)}（{_temp(b)}，峰值 {c} mA），未卸力"
     if name == "SERVO_WAITING":
         return f"{_servo(a)}未恢复：{fault_cn(d)}（{_temp(b)}，已等待 {c} s）"
     if name == "SERVO_CLEARED":

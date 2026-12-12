@@ -246,7 +246,7 @@ def write_summary(d: dict, out: Path, offset: float | None) -> str:
                      f"舵机被驱动时有 {late} 秒里误过拍")
     kinds = {v: k for k, v in EVENT_KINDS.items()}
     notable = {kinds[k] for k in ("FALL", "GETUP_START", "GETUP_DONE", "GETUP_BLOCKED", "GETUP_REST", "SERVO_FAULT",
-                                  "SERVO_WAITING", "SERVO_CLEARED", "STANDUP", "BOOT")}
+                                  "SERVO_WARN", "SERVO_WAITING", "SERVO_CLEARED", "STANDUP", "BOOT")}
     ev = [(t, kind, a, b, c, dd) for t, kind, a, b, c, dd in d["events"] if kind in notable]
     if ev:
         lines.append("经过：")

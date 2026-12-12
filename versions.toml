@@ -1,7 +1,7 @@
 # 当前版本的唯一声明。教程站的版本信息从这里读。
 
 [course]
-version = "v20261208.02"
+version = "v20261212.01"
 
 [hardware]
 id = "2026-11-26-hd1910"
@@ -11,14 +11,14 @@ board = "V0.2 头板 + 身体板"
 mass_kg = 0.7927
 
 [firmware]
-version = "0.11.0"
-dir = "firmware/0.11.0"
+version = "0.12.0"
+dir = "firmware/0.12.0"
 
 [firmware.sha256]
-"0x0_bootloader.bin" = "68d9aed9a3f792df78c8ad739c9538c31b0032d55828482022b057576a734608"
-"0x10000_firmware.bin" = "c864094fba12e00ac802ae5c67e638d295d36f6bd6f288d5ffba1154b6c74956"
+"0x0_bootloader.bin" = "fd7cb70fd205366f1fb5f3629970d08d65d68447750ebbcb38921b562685de65"
+"0x10000_firmware.bin" = "18fb0ffa97ab70f2b81932bb4bd16de6eb32c181efa06f32591965d38796a6c5"
 "0x450000_srmodels.bin" = "2ccca44b0f1f1330ebdb7d0bc1402733dbb37b355449257f78f49be2fda2afa3"
-"0x770000_assets.bin" = "28ef6b74d2f82caad6fbbf3e355fae0c2b6ad68de58a3b7ce7762bb748b2e091"
+"0x770000_assets.bin" = "1c940b833f3d706325552658cbb1b5ac4e585dafe5410335e6129f3931d3cce5"
 "0x8000_partitions.bin" = "5885e556542fc12ae24f840164ccee8a9072c89f5b4e8163ea5ed2ceac345c87"
 "0xe000_ota_data_initial.bin" = "7d2c7ac4888bfd75cd5f56e8d61f69595121183afc81556c876732fd3782c62f"
 
@@ -30,9 +30,9 @@ file = "flash_download_tool_3.9.11.zip"
 sha256 = "c1fbf280aa04cd8fbe725bff74360fb0a7c83fbd49afcaf37f6c14a6575ea9bc"
 
 [policies]
-"standup" = "4c0e5fbda723719f21f02b689b638efa08a9174968f195ccac056bddd8c53abe"
+"standup" = "d74a57f57d8b3356809eaeb697ecd65346c8206690eec9a9ad88f7df9a810b19"
 "velstand-flat" = "af16b2ef515a984b8954db92e1f6f687f21005ec0830e8a594189b738cf63af7"
-"sitstand" = "182694e8973aff252b9cd2b2fe8ae6eb451aefc6bdc59cbfbebad322a4749fca"
+"sitstand" = "da2e7a9e54d334065475585a6302f306e171eb9572f69ceab3f164853c5b95ae"
 "ground-pick" = "822cd8d07e8548e80ff2152d1b20118efea3f8b50bbd61f6232cb29e73e14267"
 "ball-kick" = "134d282a87d79185a0dc6d572f24a632387b15b154bf6f7d5674ac54f7ad4bbf"
 "roulade" = "421fd69fd0b550147f3a133eda8e1c129f74696af09a67933dd9c6f45f56c7a0"

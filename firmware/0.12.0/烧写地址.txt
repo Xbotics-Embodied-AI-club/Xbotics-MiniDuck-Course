@@ -1,0 +1,16 @@
+﻿小鸭子 MiniDuck 固件 0.12.0（V0.2 头板，飞特 HD-1910，硬件版本 2026-11-26-hd1910）
+
+乐鑫 Flash 下载工具：ChipType 选 ESP32-S3、WorkMode Develop、LoadMode UART；
+下面每一行一个文件，文件名前面就是地址；勾上 DoNotChgBin（文件原样写入）。
+不勾 DoNotChgBin 时 SPI 设置照编出来的选：SPI SPEED 80MHz，SPI MODE DIO。
+不要点 ERASE：会把整片 flash 擦掉，零点标定、调参、舵机种类配置都没了，之后要全套重烧。
+
+地址       文件                      什么时候要烧
+0x0        0x0_bootloader.bin        新板子；要整块恢复时（26848 字节，sha256 fd7cb70fd205366f…）
+0x8000     0x8000_partitions.bin     新板子；要整块恢复时（3072 字节，sha256 5885e556542fc12a…）
+0xe000     0xe000_ota_data_initial.bin新板子；要整块恢复时（8192 字节，sha256 7d2c7ac4888bfd75…）
+0x10000    0x10000_firmware.bin      每次更新固件（3146944 字节，sha256 18fb0ffa97ab70f2…）
+0x450000   0x450000_srmodels.bin     新板子；要整块恢复时（3253329 字节，sha256 2ccca44b0f1f1330…）
+0x770000   0x770000_assets.bin       新板子；出厂策略变化；恢复出厂文件（会清掉上传文件和上电记录）（8912896 字节，sha256 1c940b833f3d7063…）
+
+只更新固件：文件页顶上的固件版本是 0.12.0 或更新且出厂策略已是 2026-11-26-hd1910 时，只勾 0x10000_firmware.bin，零点标定、调参和文件都留着。更早的固件、新板子或要整块恢复：六个全烧。零点标定、舵机种类留着；旧调参在第一次开机时自动恢复成训练值；刷 assets.bin 会清掉上传的策略、叫声和上电记录，先备份。
