@@ -14,7 +14,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+sim = ["aiohttp>=3.9", "jupyterlab>=4"]
 test = ["pytest>=8", "websockets>=12"]
-
 [tool.setuptools.packages.find]
 where = ["src"]
