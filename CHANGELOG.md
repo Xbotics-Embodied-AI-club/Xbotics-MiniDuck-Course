@@ -2,6 +2,16 @@
 
 版本号是发布日期加当天序号。每个版本在 [Releases](https://github.com/Xbotics-Embodied-AI-club/Xbotics-MiniDuck-Course/releases) 有同名发布，发布后不再改动。
 
+## v20261213.01
+
+- 新增**浏览器实时仿真工作台（`web_sim/`）**：内置 MuJoCo WASM + ONNX Runtime Web + 全部 6 个 `0.12.0` 出厂策略与 5 联实时示波器，同时随仓提供编译好的 `web_sim/dist/` 与纯 Python 零依赖中继服务 `web_sim/scripts/serve.py`（无需安装 Node.js、无需编译、无需管理员权限）。
+  - 支持在线免安装直接打开（教程站 `_static/web-sim/index.html`），也支持本机 `uv run python web_sim/scripts/serve.py` 打开完整版（附手机扫码遥控与 `pyduck` 直连）。
+  - 支持将自己训练导出的 `.onnx` + `.json` 直接拖入浏览器实时试跑，并内置与固件逐位一致的 int8 `.mdp` 推理引擎。
+- `sdk/pyduck` 升级至 **`0.2.0`**：新增 `Duck.connect("sim")`（或 `http://127.0.0.1:4173`）直连本机浏览器实时仿真工作台，与真机 `Duck.connect("192.168.4.1")` 共享同一套业务代码（改一行即可真机/仿真切换）；新增 `duck.mode`、`duck.capabilities`，对 Wi-Fi / 零位标定 / Flash 记录等硬件专属接口做显式边界拦截。
+- 新增可直接运行的 Jupyter Notebook Demo：[`notebooks/M09-pyduck-sdk/m09_pyduck_web_sim_demo.ipynb`](notebooks/M09-pyduck-sdk/m09_pyduck_web_sim_demo.ipynb)，一格一格演示 `pyduck` 连网页仿真工作台走通读状态、行走转向、ToF 避障、在线调参、自定义 `.mdp` 上传热载运行与能力边界。
+
+硬件版本（`2026-11-26-hd1910`）、配套固件（`0.12.0`）与六个出厂策略字节不变。已有仓库的同学运行 `git pull`、`uv sync` 即可体验网页仿真工作台与 `pyduck 0.2.0`，无需重新烧写固件。
+
 ## v20261212.01
 
 - 配套固件更新到 `0.12.0`，飞特 HD-1910 硬件版本保持 `2026-11-26-hd1910` 不变。

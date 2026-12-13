@@ -21,6 +21,7 @@ class Records:
 
     def sessions(self, timeout: float = 10.0) -> dict[str, Any]:
         """GET /records：本次与历史开机记录。"""
+        self._duck._require_real("板上 Flash 上电记录")
         return _http.get_json(self._duck, "debug", "/records", timeout=timeout)
 
     def download(self, session: str | int = "current", save_path: str | Path | None = None,
@@ -30,6 +31,7 @@ class Records:
         ``session="current"`` 是本次开机；数字是之前某次开机的序号。空文件抛
         :class:`DuckCommandError`（板子没有这份记录）。
         """
+        self._duck._require_real("板上 Flash 上电记录")
         if save_path is None:
             raise ValueError("save_path 必填（记录要落到本地文件）")
         target = Path(save_path)

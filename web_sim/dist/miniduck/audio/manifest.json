@@ -1,0 +1,49 @@
+{
+  "tags": {
+    "alarm": [
+      "audio/alarm_0.wav",
+      "audio/alarm_1.wav",
+      "audio/alarm_2.wav"
+    ],
+    "chirp": [
+      "audio/chirp_0.wav",
+      "audio/chirp_1.wav",
+      "audio/chirp_2.wav"
+    ],
+    "coo": [
+      "audio/coo_0.wav",
+      "audio/coo_1.wav",
+      "audio/coo_2.wav"
+    ],
+    "greet": [
+      "audio/greet_0.wav",
+      "audio/greet_1.wav",
+      "audio/greet_2.wav"
+    ],
+    "inquire": [
+      "audio/inquire_0.wav",
+      "audio/inquire_1.wav",
+      "audio/inquire_2.wav"
+    ],
+    "peck": [
+      "audio/peck_0.wav",
+      "audio/peck_1.wav",
+      "audio/peck_2.wav"
+    ],
+    "wheee_end": [
+      "audio/wheee_end_0.wav",
+      "audio/wheee_end_1.wav",
+      "audio/wheee_end_2.wav"
+    ],
+    "wheee_loop": [
+      "audio/wheee_loop_0.wav",
+      "audio/wheee_loop_1.wav",
+      "audio/wheee_loop_2.wav"
+    ],
+    "wheee_start": [
+      "audio/wheee_start_0.wav",
+      "audio/wheee_start_1.wav",
+      "audio/wheee_start_2.wav"
+    ]
+  }
+}

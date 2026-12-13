@@ -146,29 +146,32 @@ class Servos:
     # ---- 标定 ---------------------------------------------------------
     def enter_passive(self) -> CalibrationState:
         """进入被动标定：全关节卸扭矩，等人手摆。"""
+        self._duck._require_real("物理舵机零点标定")
         return self._calib(P.CMD_ENTER_PASSIVE)
 
     def jog(self, joint_id: int, milli_rad: int) -> CalibrationState:
         """被动标定中把单个关节转一点再转回（核对方向）。"""
+        self._duck._require_real("物理舵机零点标定")
         if not 1 <= joint_id <= 15:
             raise ValueError("joint_id 必须是 1..15")
         return self._calib(P.CMD_JOG, joint=joint_id, milli_rad=int(milli_rad))
 
     def record_zero(self, joint_id: int) -> CalibrationState:
         """把该关节当前 raw 记为零点（仅 RAM，需 :meth:`apply_exit` 落盘）。"""
+        self._duck._require_real("物理舵机零点标定")
         if not 1 <= joint_id <= 15:
             raise ValueError("joint_id 必须是 1..15")
         return self._calib(P.CMD_RECORD, joint=joint_id)
 
     def apply_exit(self) -> CalibrationState:
         """整表写 NVS 并退出标定（之后机器人保持卸力）。"""
+        self._duck._require_real("物理舵机零点标定")
         return self._calib(P.CMD_APPLY_EXIT)
 
     def quit(self) -> CalibrationState:
         """放弃本次 RAM 改动并退出标定。"""
+        self._duck._require_real("物理舵机零点标定")
         return self._calib(P.CMD_EXIT_DISCARD)
-
-    # ---- 转发 motion --------------------------------------------------
     def limp(self):
         return self._duck.motion.limp()
 

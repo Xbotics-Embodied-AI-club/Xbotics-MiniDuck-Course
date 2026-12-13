@@ -8,29 +8,33 @@ MiniDuck 鸭子的 Python 上位机 SDK：运动、状态、IMU / ToF、舵机�
 ## 安装
 
 ```bash
-uv sync  # 在学员仓根目录执行，同时安装 pyduck 和课程依赖
+cd sdk/pyduck
+pip install .            # 或 pip install -e .
 ```
 
 依赖：`websocket-client>=1.6`、`requests>=2.31`，Python ≥ 3.10。
 
 **协议来源**：SDK 不内置抄写协议常量——仓库内运行时自动向上寻找
 `firmware/tools/protocol.py` 读取正本；**独立分发安装**（旁边没有固件仓库）使用包内置的
-协议快照 `pyduck/_protocol_snapshot.py`。也可以用环境变量
+协议快照 `pyduck/_protocol_snapshot.py`（发布时随正本同步刷新，仓库里的
+`tests/test_pyduck.py` 会逐字段核对两者一致）。也可以用环境变量
 `PYDUCK_PROTOCOL=/path/to/protocol.py` 显式指定正本位置。
 
 ## Quickstart
 
-先连机器人的热点 `Xbotics-MiniDuck-XXXX`（开机串口会打出全名），板子地址默认 `192.168.4.1`
-（**没有 mDNS**，要自己给 IP）。
+同一套脚本同时支持**真机**与**网页实时仿真台（`web_sim`）**，只需改 `Duck.connect(...)` 的目标地址：
+
+- **连真机**：连机器人的热点 `Xbotics-MiniDuck-XXXX`（开机串口会打出全名），地址默认 `192.168.4.1`（没有 mDNS）。
+- **连网页仿真台**：先启动 `uv run python web_sim/scripts/serve.py`（或 `node web_sim/scripts/serve.mjs`），在浏览器打开 `http://127.0.0.1:4173/`，Python 侧直接 `Duck.connect("sim")`（远程仿真台可直接传完整 URL 如 `http://<host>:4173/?room=lab` 或设环境变量 `PYDUCK_SIM_URL`）。
 
 ```python
 import time
 import pyduck
 
-with pyduck.Duck.connect("192.168.4.1") as duck:      # 默认 WebSocket 88 口
+with pyduck.Duck.connect("sim") as duck:              # 换真机只需改成 "192.168.4.1"
+    print(duck.mode, sorted(duck.capabilities))       # "sim" / "real"
     st = duck.state.get()
     print(st.state_cn, st.battery_v, st.loop_hz)
-
     with duck.motion.drive() as d:                    # 20 Hz 持续发送
         d.twist(vx=0.2)
         time.sleep(2)                                 # 退出时自动匀减速回零
@@ -82,10 +86,14 @@ duck.close()
 | `05_events_watch.py` | 事件历史、`wait_event` 等待、有界跟随 |
 
 ```bash
+# 连真机
 python sdk/pyduck/examples/01_state_and_sensors.py --ip 192.168.1.150
-python sdk/pyduck/examples/03_custom_policy.py --ip 192.168.1.150 --mdp my-policy.mdp
+# 连本机网页仿真台（无需改脚本，直接把 --ip 换成 sim）
+python sdk/pyduck/examples/01_state_and_sensors.py --ip sim
+python sdk/pyduck/examples/03_custom_policy.py --ip sim --mdp my-policy.mdp
 ```
 
+> 仿真模式能力边界：`state`、`motion`、`servos.snapshot/diagnostics/raw_positions`、`tune`、`policy`（支持 `.mdp` int8 上传/热载/限时运行）、`files`、`sounds`、`events` 全部走与真机一致的二进制/HTTP 协议；物理舵机零点标定（`servos.enter_passive/jog/record_zero/apply_exit`）、板上 WiFi 配网（`wifi`）和板上 Flash 上电记录（`records`）为真机专属，在仿真模式下调用会立刻抛出带中文说明的 `DuckCommandError`。
 ## 语义陷阱
 
 这些是固件真实行为，不是 SDK 的毛病：
@@ -113,30 +121,32 @@ python sdk/pyduck/examples/03_custom_policy.py --ip 192.168.1.150 --mdp my-polic
 
 - **维度契约与训练侧一致：观测 61 维、动作 14 维。** 文件头里 `obs_dim=61`、`act_dim=14`，
   固件不匹配直接拒载。
-- **打包**：训练完成后，用 `training/export/export_policy.py` 导出 `ground-pick`，指定 `--output-root result/mypick-export`。
-  在仓库根目录运行：
-
-  ```sh
-  uv run python firmware/tools/assets.py policy result/mypick-export/2026-11-26-hd1910/ground-pick --as mypick
-  ```
-
-  这会生成 `result/mypick-export/2026-11-26-hd1910/ground-pick/mypick.mdp`。保留原动作目录和 `MANIFEST.json`；
-  `--as` 只设置板端名称。名称限 2–15 个 `[A-Za-z0-9_-]` 字符，不能占用核心槽位。
-- **上传与热载**：从待机或卸力开始，调用
-  `duck.policy.upload("result/mypick-export/2026-11-26-hd1910/ground-pick/mypick.mdp")`，
-  再调用 `duck.policy.load("mypick")`。SDK 在上传前核对文件头；不要直接重命名 `.mdp`。
-- **运行**：发出站立命令，等状态变为 `STANDING`，再等 1.1 秒，然后调用
-  `duck.policy.run("mypick", seconds=10)`。`run()` 阻塞到策略结束，单次最多 60 秒；
-  可用 `duck.policy.stop()` 或运动命令打断。完整流程见 [例程 03](examples/03_custom_policy.py)。
+- **导出**：训练产物经 `training/export_policy.py` 得到 `*_int8.h`，再在仓库根运行
+  `uv run firmware/tools/assets.py policy ../policies/<硬件版本>/<动作目录>/`，同目录生成
+  `<模型>.mdp`。转换时硬件版本取自目录名，模型名取自动作目录。
+- **名字**：2..15 个字符，只允许 `[A-Za-z0-9_-]`；文件头里的模型名必须与文件名主干一致。
+  6 个核心槽位（`standup`、`velstand-flat`、`sitstand`、`ground-pick`、`ball-kick`、`roulade`）
+  不要占用。
+- **上传**：`duck.policy.upload("velstand-flat.mdp")` 先在本地核对 128 字节文件头（magic、版本、
+  硬件版本、模型名、维度），不合格不发板；通过后 POST 到文件页 83 口。上传后 `policy.load(name)`
+  热载，或重启让开机流程载入。
+- **运行**：`duck.policy.run("my-policy", seconds=10, scale=1.0)`。固件单次最长 60 s；
+  `run()` 在固件接受后阻塞轮询 SSTA，直到状态离开 `SKILL`（或超时），中途可以被
+  `duck.policy.stop()` 或任意运动命令打断。
 
 ## 已知限制（v1）
 
 - **没有推送。** 状态与事件都是轮询；实时性受 20 Hz 发送与会话轮询间隔限制。
 - **没有鉴权。** 固件是开放热点 + 明文 HTTP/WS，只适合局域网联调。
 - **explore 漫游不在 v1。** 避障 / 自主漫游接口没有封装。
-- **视频未接入。** `duck.video` 构造即抛 `NotImplementedError`。
+- **视频未接入。** OV2640 通路还没做，`duck.video` 构造即抛 `NotImplementedError`，规划见
+  `firmware/docs/camera-ov2640-feasibility.md`。
 
-## 运行例程
+## 测试
 
-先连接小鸭子的热点。在学员仓根目录运行 `uv run python sdk/pyduck/examples/01_state_and_sensors.py` 读状态与传感器；
-其余例程见 [examples/](examples/)。
+```bash
+cd <repo>
+.venv/Scripts/python.exe -X utf8 -m pytest tests/test_pyduck.py -v
+```
+
+测试自带一个最小的假固件（WebSocket 88 + 83/84/85 网页端口），不需要板子。

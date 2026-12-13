@@ -1,7 +1,6 @@
 # pyduck API 参考
 
-MiniDuck 鸭子 Python 上位机 SDK 的完整 API 文档。适用版本：pyduck 0.1.0，固件协议 `VERSION = 1`。
-
+MiniDuck 鸭子 Python 上位机 SDK 的完整 API 文档。适用版本：pyduck 0.2.0，固件协议 `VERSION = 1`。
 - 快速上手、例程与「语义陷阱」见 [README.md](README.md)；本文是逐类逐方法的参考。
 - 所有协议常量、格式串、枚举的唯一来源是固件仓库 `firmware/tools/protocol.py`，SDK 内以 `pyduck.P` 暴露（见 [§16](#16-协议常量-pyduckp)），本文引用的编码值都以它为准。
 
@@ -69,25 +68,37 @@ pip install .            # 或 pip install -e .
 
 ## 3. 连接入口 `pyduck.Duck`
 
-### `Duck.connect(host, transport="ws", timeout=3.0, *, ws_port=None, udp_port=None, web_ports=None, **transport_options)`
+### `Duck.connect(host="sim", transport="ws", timeout=3.0, *, ws_port=None, udp_port=None, web_ports=None, room=None, **transport_options)`
 
-类方法。连接鸭子并自动发一条 TIME 对时（让事件日志能把开机毫秒换算成钟点）；对时失败会关闭通道并抛异常。
+类方法。连接真机或网页实时仿真台（`web_sim`），并自动发一条 `TIME` 对时（让事件日志能把开机毫秒换算成钟点）；对时失败会关闭通道并抛异常。
 
 | 参数 | 类型 / 默认 | 说明 |
 | --- | --- | --- |
-| `host` | `str` | 板子 IP。AP 模式默认 `192.168.4.1`；**没有 mDNS**，要自己给地址 |
-| `transport` | `"ws"` \| `"udp"` \| `Transport` | 默认 `"ws"`（88 口）；也可传入自己构造好的传输对象 |
+| `host` | `str` = `"sim"` | 真机 IP（如 `"192.168.4.1"`，没有 mDNS）；或 `"sim"`（默认连本机网页仿真台 `http://127.0.0.1:4173`，可用环境变量 `PYDUCK_SIM_URL` 覆盖）；或完整仿真 URL（如 `"http://<host>:4173/?room=lab"` / `"sim://<host>:4173?room=lab"`） |
+| `transport` | `"ws"` \| `"udp"` \| `Transport` | 默认 `"ws"`（真机 88 口 / 仿真台 `/ws/pyduck`）；`"udp"` 仅真机 5005 口；也可传入自定义 `Transport` |
 | `timeout` | `3.0` | WebSocket 握手与请求的默认超时（秒），各方法的 `timeout` 参数默认继承它 |
-| `ws_port` / `udp_port` | `None` | 覆盖默认端口（仅测试或端口被占用时用） |
-| `web_ports` | `None` | dict，按 `P.WEB_PORTS` 的键（`remote/servo/calib/files/debug/sound`）覆盖 HTTP 端口 |
+| `ws_port` / `udp_port` | `None` | 覆盖真机默认端口（仅测试或端口被占用时用） |
+| `web_ports` | `None` | dict，按 `P.WEB_PORTS` 的键（`remote/servo/calib/files/debug/sound`）覆盖真机 HTTP 端口 |
+| `room` | `None` | 网页仿真台房间名（仅仿真模式有效，默认 `"default"`） |
 | `**transport_options` | — | 透传给传输层：`WsTransport` 的 `reconnect_interval` / `reconnect_limit` / `request_timeout`，`UdpTransport` 的 `min_gap` / `request_timeout` |
 
-返回 `Duck`。支持 `with` 语句，退出时自动 `close()`。
+返回 `Duck`。支持 `with` 语句，退出时自动 `close()`。连接网页仿真台前会自动探测 `/api/sim/info`，服务未启动或浏览器页面未打开时直接抛出带可执行中文指引的 `DuckConnectionError`。
 
 ```python
-with pyduck.Duck.connect("192.168.4.1") as duck:
-    ...
+with pyduck.Duck.connect("sim") as duck:          # 换真机只需改成 "192.168.4.1"
+    print(duck.mode, sorted(duck.capabilities))
 ```
+
+### 模式与能力属性
+
+| 属性 / 常量 | 类型 | 说明 |
+| --- | --- | --- |
+| `duck.is_sim` | `bool` | 是否连接到网页仿真台 |
+| `duck.mode` | `"sim"` \| `"real"` | 运行模式标识 |
+| `duck.sim_room` | `str \| None` | 网页仿真台房间名（真机为 `None`） |
+| `duck.capabilities` | `frozenset[str]` | 当前连接支持的能力集合（`SIM_CAPABILITIES` 或 `REAL_CAPABILITIES`） |
+
+仿真模式下调用硬件专属接口（`servos.enter_passive/jog/record_zero/apply_exit/quit`、`wifi.*`、`records.*`）会立即抛出带中文说明的 `DuckCommandError`。
 
 ### 实例方法
 

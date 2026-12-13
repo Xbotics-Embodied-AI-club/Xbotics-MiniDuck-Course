@@ -139,15 +139,15 @@ class Transport:
 
 
 class WsTransport(Transport):
-    """WebSocket 88 口（与各网页共用的那条）。"""
+    """WebSocket 通道（真机默认 88 口，网页仿真台可传完整 ``ws://`` / ``wss://`` URL）。"""
 
     def __init__(self, host: str, port: int | None = None, *, timeout: float = 3.0,
                  reconnect_interval: float = 2.0, reconnect_limit: int = 5,
-                 request_timeout: float = 2.0) -> None:
+                 request_timeout: float = 2.0, url: str | None = None) -> None:
         super().__init__(request_timeout=request_timeout)
         self.host = host
         self.port = P.WS_PORT if port is None else port
-        self._url = f"ws://{host}:{self.port}/"
+        self._url = url if url is not None else f"ws://{host}:{self.port}/"
         self._reconnect_interval = reconnect_interval
         self._reconnect_limit = reconnect_limit
         self._ws: websocket.WebSocket | None = None

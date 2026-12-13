@@ -58,6 +58,7 @@ MiniDuck 是一台高约 25 厘米、质量约 0.79 千克的双足机器人，�
 | 主线 04 跑通一次训练 | [B 站](https://www.bilibili.com/video/BV1tEkWziENk) | [`notebooks/M04-train/`](notebooks/M04-train) |
 | 主线 05 改奖励，训自己的版本 | [B 站](https://www.bilibili.com/video/BV1H2kazJE5T) | [`notebooks/M05-reward/`](notebooks/M05-reward) |
 | 主线 06 仿真建模与真机对齐 | [B 站](https://www.bilibili.com/video/BV1U1CczkE7Y) | — |
+| 主线 09 用 Python 控制小鸭子（`pyduck`） | 即将上线 | [`notebooks/M09-pyduck-sdk/`](notebooks/M09-pyduck-sdk) |
 | 选修 S01 价值函数与贝尔曼方程 | [B 站](https://www.bilibili.com/video/BV1es4G6ZExV)（与 S02 同一集） | — |
 | 选修 S02 时序差分与 DQN | [B 站](https://www.bilibili.com/video/BV1es4G6ZExV)（与 S01 同一集） | [`notebooks/S02-td-dqn/`](notebooks/S02-td-dqn) |
 | 选修 S03 策略梯度与 REINFORCE | — | [`notebooks/S03-policy-gradient/`](notebooks/S03-policy-gradient) |
@@ -72,20 +73,33 @@ MiniDuck 是一台高约 25 厘米、质量约 0.79 千克的双足机器人，�
 | --- | --- |
 | `sim_model/` | 这只鸭子的仿真模型：结构与质量、舵机、供电，按硬件版本组织 |
 | `training/` | 训练代码，`uv sync` 时作为 `training` 包装进环境，在任何目录都能导入（`from training.sim import DuckEnv`）。按一只鸭子从仿真到真机的顺序分成几块：`sim/` 仿真环境与硬件版本，`ppo/` 网络与 PPO（`trainer.fit(PPO(net), PPOData(env, net))`），`resume/` 从已有策略接着训，`evaluate.py` 评测与录像，`export/` 导出到真机与策略查看器，`train_ppo.py` 一条命令训完一个动作 |
-| `notebooks/` | 课上带着写的代码，一讲一个文件夹，文件夹名就是讲次（`M02-rl-math/` 是主线 02，`S03-policy-gradient/` 是选修 S03）。主线 04、05 用 `training` 里的模块拼一个训练；选修 S03–S05 把 `training/ppo` 一版一版手写出来（v1 REINFORCE → v2 A2C → v3 PPO） |
+| `notebooks/` | 课上带着写的代码，一讲一个文件夹，文件夹名就是讲次（`M02-rl-math/` 是主线 02，`M09-pyduck-sdk/` 是主线 09 `pyduck` 仿真 Demo，`S03-policy-gradient/` 是选修 S03）。主线 04、05 用 `training` 里的模块拼一个训练；选修 S03–S05 把 `training/ppo` 一版一版手写出来（v1 REINFORCE → v2 A2C → v3 PPO） |
 | `policies/` | 六个出厂策略，与仿真模型按硬件版本对应。`*.mdp` 是传给机器人的文件，仿真器也直接跑它 |
 | `firmware/0.12.0/` | 编译好的固件：六个 `.bin` 文件和一份烧写地址，不用自己编译 |
 | `firmware/tools/` | 电脑端工具：转换并上传策略与音频、解码上电记录 |
 | `firmware/lib/policy/` | 策略推理的 C 代码，导出策略时在电脑上编译核对 |
-| [`sdk/pyduck/`](sdk/pyduck/) | Python 上位机 SDK，`uv sync` 一起安装；目录内附完整 [API.md](sdk/pyduck/API.md) 与可运行的例程 |
+| [`web_sim/`](web_sim/) | **浏览器实时仿真工作台**：内置 MuJoCo WASM + 6 个出厂策略 + 5 联示波器 + int8 `.mdp` 引擎；无需 Node.js，一条 `uv run python web_sim/scripts/serve.py` 即可在浏览器跑并供 `pyduck` 直连 |
+| [`sdk/pyduck/`](sdk/pyduck/) | Python 上位机 SDK（`0.2.0`），`uv sync` 一起安装；支持 `Duck.connect("sim")` 直连浏览器仿真工作台或 `"192.168.4.1"` 连真机，附完整 [API.md](sdk/pyduck/API.md) 与例程 |
 
-## 装仿真环境
+## 快速上手：网页仿真工作台与 `pyduck` Demo
 
-需要 [uv](https://docs.astral.sh/uv/)。训练要一台带 NVIDIA 显卡的 Linux 电脑。
+- **零安装在线试玩**：直接打开[教程站在线仿真台](https://xbotics-embodied-ai-club.github.io/Xbotics-MiniDuck-Course/_static/web-sim/index.html)（含 6 个出厂策略、5 联实时示波器、拖入自训 `.onnx`/`.json`）。
+- **本机启动（支持 `pyduck` 直连 + 手机扫码遥控）**：
 
 ```bash
 git clone https://github.com/Xbotics-Embodied-AI-club/Xbotics-MiniDuck-Course.git
 cd Xbotics-MiniDuck-Course
 uv sync
-uv run python training/export/viewer.py --skill velstand-flat   # 在仿真器里看出厂策略走路
+
+# 1) 启动本机网页仿真服务（纯 Python，无需 Node.js），浏览器打开 http://127.0.0.1:4173/
+uv run python web_sim/scripts/serve.py
+
+# 2) 另开一个终端，直接运行 Jupyter Demo（一行代码切换 "sim" 与真机 "192.168.4.1"）
+uv run jupyter lab notebooks/M09-pyduck-sdk/m09_pyduck_web_sim_demo.ipynb
+```
+
+桌面原生 MuJoCo 查看器与 GPU 训练（训练需带 NVIDIA 显卡的 Linux 电脑）：
+
+```bash
+uv run python training/export/viewer.py --skill velstand-flat   # 在原生 MuJoCo 窗口里看出厂策略走路
 ```
