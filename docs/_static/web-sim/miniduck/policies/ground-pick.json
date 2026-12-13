@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "hardware_id": "2026-11-26-hd1910",
+  "slot": "ground-pick",
+  "name": "ground_pick",
+  "skill": "ground-pick",
+  "hashes": {
+    "onnx_sha256": "163b5f4277a5ff6a3b6439aaffa5855ae2d1adaff29d972f2e2a44d2a49a4ded",
+    "mdp_sha256": "822cd8d07e8548e80ff2152d1b20118efea3f8b50bbd61f6232cb29e73e14267"
+  },
+  "control_hz": 50,
+  "obs_dim": 61,
+  "act_dim": 14,
+  "joint_names": [
+    "left_hip_yaw",
+    "left_hip_roll",
+    "left_hip_pitch",
+    "left_knee",
+    "left_ankle",
+    "neck_pitch",
+    "head_pitch",
+    "head_yaw",
+    "head_roll",
+    "right_hip_yaw",
+    "right_hip_roll",
+    "right_hip_pitch",
+    "right_knee",
+    "right_ankle"
+  ],
+  "default_joint_pos": [
+    0.0,
+    -0.0873,
+    -0.4579,
+    -0.0049,
+    0.453,
+    0.3491,
+    0.3491,
+    0.0,
+    0.0,
+    0.0,
+    0.0873,
+    0.4579,
+    0.0049,
+    -0.453
+  ],
+  "obs_layout": [
+    {
+      "name": "base_ang_vel",
+      "start": 0,
+      "size": 3,
+      "unit": "rad/s"
+    },
+    {
+      "name": "projected_gravity",
+      "start": 3,
+      "size": 3,
+      "unit": "unit"
+    },
+    {
+      "name": "joint_pos_rel",
+      "start": 6,
+      "size": 14,
+      "unit": "rad"
+    },
+    {
+      "name": "joint_vel",
+      "start": 20,
+      "size": 14,
+      "unit": "rad/s",
+      "source": "current"
+    },
+    {
+      "name": "last_action",
+      "start": 34,
+      "size": 14,
+      "unit": "raw"
+    },
+    {
+      "name": "command",
+      "start": 48,
+      "size": 13,
+      "unit": "cmd"
+    }
+  ],
+  "action": {
+    "scale": 1.0,
+    "legs_alpha": 1.0,
+    "head_alpha": 1.0,
+    "limit_joint_targets": true
+  },
+  "behavior": {
+    "command_mode": "phase_cycle",
+    "duration_ms": 4000,
+    "phase_period_ms": 4000,
+    "mouth_policy": "open_until_ms",
+    "mouth_open_until_ms": 1700,
+    "disable_fall_reflex": false,
+    "reset_feedback_on_enter": true,
+    "stiffness_mode": "training",
+    "walk_enter_threshold": 0.08,
+    "stand_exit_threshold": 0.05
+  }
+}

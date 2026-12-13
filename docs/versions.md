@@ -34,6 +34,13 @@
 
 ## 更新日志
 
+### v20261213.01
+
+- 新增**浏览器实时仿真工作台（`web_sim/`）**：可在 <a href="_static/web-sim/index.html" target="_blank" rel="noopener">在线网页仿真台</a> 免安装直接体验全部 6 个 `0.12.0` 出厂策略与 5 联实时示波器，也可在本机执行 `uv run python web_sim/scripts/serve.py` 启动完整版（无需 Node.js，支持手机扫码遥控、`pyduck` 直连与拖入自训 `.onnx`/`.json`）。
+- `sdk/pyduck` 升级至 **`0.2.0`**：新增 `Duck.connect("sim")` 直连本机网页仿真工作台，与真机 `Duck.connect("192.168.4.1")` 共用同一套控制代码，并提供 `duck.mode`、`duck.capabilities` 与硬件专属接口边界拦截。
+- 新增可直接运行的 Jupyter Notebook Demo（`notebooks/M09-pyduck-sdk/m09_pyduck_web_sim_demo.ipynb`），完整打开与运行步骤见[仿真器与网页仿真工作台](simulator.md)。
+- 硬件版本（`2026-11-26-hd1910`）、配套固件（`0.12.0`）与六个出厂策略不变；已有仓库的同学运行 `git pull && uv sync` 即可体验，无需重新烧写固件。
+
 ### v20261212.01
 
 - 配套固件更新到 `0.12.0`，硬件版本保持 `2026-11-26-hd1910` 不变。
@@ -42,7 +49,6 @@
 - 升级请更新学员仓并按[烧写固件](firmware.md#烧写固件)同时烧写 `firmware.bin` 与 `assets.bin`（或六文件全烧，不要点 `ERASE`）；零点标定与舵机种类保留，旧调参首次开机自动恢复为训练值。
 
 ### v20261208.02
-
 - `sim_model/hardware/2026-11-26-hd1910.json` 与 `training/sim/`、`training/ppo/`、`training/train_ppo.py` 完整同步固件 `0.11.0` 的 12 项统一硬件/场地随机干扰、`FieldFeetech` 齿隙执行器、全机身接触对、板端目标限幅与防穿地重置。
 - 课程直走任务（`course-walk`、`course-walk-elective`）与主线/选修 notebook 保持原配方不变；修正 `export_policy.py` 仅对开启板端限幅的训练权重写入 `.mdp` v2 指令通路。
 - 硬件、固件（`0.11.0`）与六个出厂策略不变；已在用固件 `0.11.0` 的同学只需更新学员仓，不用重新烧写。

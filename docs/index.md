@@ -4,8 +4,8 @@
   <div>
     <p class="duck-kicker">MINIDUCK · 使用教程</p>
     <p class="duck-lead">从零件到一只会走的小鸭子</p>
-    <p>MiniDuck 是一台约 25 厘米高、0.79 千克重的双足机器人。跟着手册组装和遥控，再到仿真里看它怎么学会走路。</p>
-    <p><a class="duck-action" href="assembly/index.html">从装配开始</a></p>
+    <p>MiniDuck 是一台约 25 厘米高、0.79 千克重的双足机器人。跟着手册组装和遥控，再到浏览器仿真工作台里实时跑策略、接 Python SDK。</p>
+    <p><a class="duck-action" href="assembly/index.html">从装配开始</a> <a class="duck-action" href="_static/web-sim/index.html" target="_blank" rel="noopener">打开在线仿真台</a></p>
   </div>
   <img src="_static/deck/hero.webp" width="1000" height="750" fetchpriority="high" alt="现场课渲染图：站立的小鸭子，能看见头、躯干和两侧腿部舵机">
 </div>
@@ -34,9 +34,9 @@
 对照遥控界面与动作演示，学会起身、行走和语音操作。
 :::
 :::{container} duck-card
-[05 · 仿真器](simulator.md)
+[05 · 仿真工作台与 pyduck](simulator.md)
 
-在电脑上跑出厂策略，不需要连接真机。
+浏览器免安装跑出厂策略，或本机一行代码直连 `pyduck` 与 Jupyter Demo。
 :::
 :::{container} duck-card
 [06 · 课程](course/index.md)

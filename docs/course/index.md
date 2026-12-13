@@ -39,7 +39,7 @@
 | 06 | 仿真建模与真机对齐 | [观看与课件](06-sim-align.md) |
 | 07 | 域随机化与多动作训练 | 制作中 |
 | 08 | 模型量化与真机部署 | 制作中 |
-| 09 | 编辑自己的动作 | 制作中 |
+| 09 | 用 Python 控制小鸭子（`pyduck`） | [Notebook Demo](https://github.com/Xbotics-Embodied-AI-club/Xbotics-MiniDuck-Course/tree/main/notebooks/M09-pyduck-sdk) · [仿真台说明](../simulator.md#用-pyduck-直连网页仿真工作台与-jupyter-demo) |
 
 ## 选修
 
