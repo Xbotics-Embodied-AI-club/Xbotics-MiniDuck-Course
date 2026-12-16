@@ -5,8 +5,8 @@
   "name": "roulade",
   "skill": "roulade",
   "hashes": {
-    "onnx_sha256": "ff00f1ae1f13c10ebdcc49d9ee4cac43ce09432cca137152bc2110a1edbc4f69",
-    "mdp_sha256": "421fd69fd0b550147f3a133eda8e1c129f74696af09a67933dd9c6f45f56c7a0"
+    "onnx_sha256": "42ea352ebc9a92411bd885db247712b2a8a2834aadfd2aae88061ade5b4b93a6",
+    "mdp_sha256": "ae95b724de497f09b56c129e441d2990e9218cbc46474421276c3754d4a323f0"
   },
   "control_hz": 50,
   "obs_dim": 61,

@@ -1,6 +1,4 @@
-# 手册站上线的网页课件：讲次目录 = 数据盘 results/Xbotics2/partners/miniduck/course/slides/ 下的交付版本。
-# 改了这里，在计算机器上跑 Xbotics2 仓的 partners/miniduck/experiments/MINIDUCK-wri-002/publish_slides.py，
-# 它把每讲的分发 PDF 渲染成每页一张图（_static/slides/<讲次>/），并写出排图的片段（_slides/<讲次>.md）。
+# 手册站上线的各讲课件版本声明（渲染产物位于 _static/slides/<讲次>/，排图片段位于 _slides/<讲次>.md）。
 [decks]
 M03-ppo = "v4"
 M04-train = "v6"

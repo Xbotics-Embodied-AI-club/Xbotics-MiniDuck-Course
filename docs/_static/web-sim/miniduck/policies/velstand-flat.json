@@ -5,8 +5,8 @@
   "name": "velstand_slope_dirg",
   "skill": "velstand-slope",
   "hashes": {
-    "onnx_sha256": "bf8539e0912c59f2cfa6079828d9f85b0d59b51505e329c4aa583fa910f4d8dc",
-    "mdp_sha256": "af16b2ef515a984b8954db92e1f6f687f21005ec0830e8a594189b738cf63af7"
+    "onnx_sha256": "4b83e45e4b7db0df2e9955247790b3fb24682b2433531623d58d447a45a42c20",
+    "mdp_sha256": "806ac9f18027a6b7424e2f0610948fc9e60dd3968bc00ccec3ab2262e76e20b7"
   },
   "control_hz": 50,
   "obs_dim": 61,
@@ -84,8 +84,8 @@
   ],
   "action": {
     "scale": 1.0,
-    "legs_alpha": 1.0,
-    "head_alpha": 1.0,
+    "legs_alpha": 0.7,
+    "head_alpha": 0.5,
     "limit_joint_targets": true
   },
   "behavior": {

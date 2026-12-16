@@ -5,8 +5,8 @@
   "name": "standup_full_slope",
   "skill": "standup-slope",
   "hashes": {
-    "onnx_sha256": "30d20dddfc9432241f713559dae0b99a22f105a897c0f980f2ec9b66bd4f67cd",
-    "mdp_sha256": "d74a57f57d8b3356809eaeb697ecd65346c8206690eec9a9ad88f7df9a810b19"
+    "onnx_sha256": "2d715d28986b810042d4cf2c8748861f429a45a9250c470e6cd8eb6c85c732d4",
+    "mdp_sha256": "c2028a1ca35ea83d551b634200512a98f00c9099315f53deeb0ca7f3a01ef789"
   },
   "control_hz": 50,
   "obs_dim": 61,
