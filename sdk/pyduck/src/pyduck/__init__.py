@@ -39,7 +39,7 @@ from .wifi import Wifi
 
 REAL_CAPABILITIES: frozenset[str] = frozenset({
     "state", "motion", "servos_read", "servo_calibration",
-    "tune", "policy", "files", "records", "sounds", "wifi", "events",
+    "tune", "policy", "files", "ota", "records", "sounds", "wifi", "events",
 })
 SIM_CAPABILITIES: frozenset[str] = frozenset({
     "state", "motion", "servos_read",
@@ -130,8 +130,10 @@ class Duck:
         self.transport = transport
         self.timeout = timeout
         self.web_ports = dict(P.WEB_PORTS)
+        self._custom_web_ports = bool(web_ports)
         if web_ports:
             self.web_ports.update(web_ports)
+        self._legacy_web_ports: dict[str, int] = dict(getattr(P, "LEGACY_WEB_PORTS", {}))
         self.is_sim = is_sim
         self.mode = "sim" if is_sim else "real"
         self.sim_room = sim_room

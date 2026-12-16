@@ -1,12 +1,13 @@
-"""MiniDuck 板上文件：把策略、叫声转成固件认的格式与文件名，经热点传到板子上（与网页「文件」页 83 口同一个接口）
+"""MiniDuck 板上文件：把策略、叫声转成固件认的格式与文件名，经热点传到板子上（与网页「文件」页 80 口同一个接口，自动兼容 ≤0.14.0 旧端口）
 
     uv run firmware/tools/assets.py policy policies/<硬件版本>/<动作>                # 导出的策略 → 同目录 <模型>.mdp
     uv run firmware/tools/assets.py policy <导出目录> --as mypick                         # 同一份权重以非核心名上传
     uv run firmware/tools/assets.py audio 我的叫声.mp3 --as greet_3 [--adpcm]             # WAV/MP3/FLAC/OGG → greet_3.wav（当前目录）
     uv run firmware/tools/assets.py upload mypick.mdp greet_3.wav --reboot                 # 先连机器人的热点
+    uv run firmware/tools/assets.py upload-fw firmware/0.14.4/0x10000_firmware.bin             # OTA 升级固件（写另一槽，失败自动回退）
+    uv run firmware/tools/assets.py upload-assets firmware/0.14.4/0xa70000_assets.bin         # 整包替换文件区（会清掉上传的文件与上电记录！）
     uv run firmware/tools/assets.py ls | rm /audio/greet_3.wav | restore | reboot | check 文件 ...
-    uv run firmware/tools/assets.py record -o 本次上电.mdr [--session 3]                  # 下载上电记录（84 口）
-
+    uv run firmware/tools/assets.py record -o 本次上电.mdr [--session 3]                  # 下载上电记录（80 口），解码见 boot_record.py
 板上的文件：
     /factory/policy/<硬件版本>/<模型>.mdp   出厂策略，烧写固件包时写入，网页删改不了
     /factory/audio/<叫法>_<变体号>.wav       出厂叫声
@@ -28,7 +29,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
+import shutil
 import struct
 import sys
 import time
@@ -44,6 +47,10 @@ from protocol import (
     FS_RESTORE_PATH,
     FS_UPLOAD_NAME_HEADER,
     FS_UPLOAD_PATH,
+    LEGACY_WEB_PORTS,
+    OTA_ASSETS_PATH,
+    OTA_STATUS_PATH,
+    OTA_UPLOAD_PATH,
     POLICY_COMMAND_FMT,
     POLICY_HEADER_FMT,
     RECORD_PATH,
@@ -101,8 +108,8 @@ IMA_INDEX_ADJUST = (-1, -1, -1, -1, 2, 4, 6, 8)
 
 # 导出的 _int8.h 里的数组与结构体字段
 _ARRAY_RE = re.compile(r"static const (int8_t|int32_t|float) (\w+)\[(\d+)\](?:\[(\d+)\])?"
-                       r"(?: __attribute__\(\(aligned\(16\)\)\))? = \{(.*?)\};", re.DOTALL)
-_FIELD_RE = re.compile(r"^\s*\.(\w+) = ([^,\n]+),", re.MULTILINE)
+                       r"(?: __attribute__\(\(aligned\(16\)\)\))? = \{(.*?)\};", re.S)
+_FIELD_RE = re.compile(r"^\s*\.(\w+) = ([^,\n]+),", re.M)
 
 
 def _align16(n: int) -> int:
@@ -114,7 +121,7 @@ def _align16(n: int) -> int:
 # ---------------------------------------------------------------------------------------------------------
 
 def parse_policy_header(text: str) -> dict:
-    """读 training/export/export_policy.py 生成的 _int8.h：各数组的数值与 policy_int8_t 的标量字段。
+    """读 training/export_policy.py 生成的 _int8.h：各数组的数值与 policy_int8_t 的标量字段。
 
     Returns:
         {"name", "obs_dim", "act_dim", "num_layers", "num_tests", "in_inv_scale", "in_zero_plus_half",
@@ -147,10 +154,10 @@ def command_path(legs_alpha: float, head_alpha: float, limit_joint_targets: bool
         raise ValueError("策略下发参数要求 0 < α ≤ 1 和布尔行程限幅")
     return {"legs_alpha": legs_alpha, "head_alpha": head_alpha, "limit_joint_targets": limit_joint_targets}
 
-
 def _pack_command(command: dict) -> bytes:
     params = command_path(**command)
     return COMMAND_BLOCK.pack(params["legs_alpha"], params["head_alpha"], params["limit_joint_targets"], 0)
+
 
 
 def build_policy_blob(parsed: dict, hardware_id: str, slot: str, source_sha256: bytes,
@@ -229,7 +236,7 @@ def read_policy_blob(blob: bytes) -> dict:
 def _policy_source(policy_dir: Path) -> Path:
     headers = sorted(policy_dir.glob("*_int8.h"))
     if len(headers) != 1:
-        raise SystemExit(f"{policy_dir}：要正好一个 *_int8.h（training/export/export_policy.py 的产物），找到 {len(headers)} 个")
+        raise SystemExit(f"{policy_dir}：要正好一个 *_int8.h（training/export_policy.py 的产物），找到 {len(headers)} 个")
     return headers[0]
 
 
@@ -266,8 +273,15 @@ def policy_target_name(name: str) -> str | None:
 
 
 def policy_source_dir(hardware: str, slot: str) -> Path | None:
-    """这个硬件版本的这个模型取自哪个导出目录；没有时为 None。"""
-    return next((POLICIES / hardware / d for d in POLICY_SOURCE_DIRS.get(slot, (slot,)) if (POLICIES / hardware / d).is_dir()), None)
+    """这个硬件版本的这个模型取自哪个导出目录；没有时为 None；现役硬件同槽多目录并存直接报错防静默遮蔽。"""
+    candidates = [POLICIES / hardware / d for d in POLICY_SOURCE_DIRS.get(slot, (slot,))
+                  if (POLICIES / hardware / d).is_dir()]
+    if len(candidates) > 1 and hardware in firmware_hardware_ids():
+        names = ", ".join(p.name for p in candidates)
+        raise RuntimeError(
+            f"{hardware}/{slot} 同时存在多个候选源目录（{names}），禁止按顺序静默遮蔽；请只保留唯一真源目录"
+        )
+    return candidates[0] if candidates else None
 
 
 def convert_policy(policy_dir: Path, *, custom_name: str | None = None) -> Path:
@@ -293,9 +307,8 @@ def convert_policy(policy_dir: Path, *, custom_name: str | None = None) -> Path:
     if "hardware" in manifest and manifest["hardware"] != hardware_id:
         raise SystemExit(f"{policy_dir}：MANIFEST 里的硬件版本是 {manifest['hardware']}，目录名是 {hardware_id}")
     source = _policy_source(policy_dir).read_bytes()
-    default_cmd = {"legs_alpha": 1.0, "head_alpha": 1.0, "limit_joint_targets": True} if hardware_id.endswith("hd1910") else None
     blob = build_policy_blob(parse_policy_header(canonical_policy_source(source).decode("utf-8")), hardware_id, slot,
-                             policy_source_sha256(source), manifest.get("command_path", default_cmd))
+                             policy_source_sha256(source), manifest.get("command_path"))
     read_policy_blob(blob)   # 写之前按读的规则核一遍
     out = policy_dir / f"{slot}{POLICY_EXT}"
     out.write_bytes(blob)
@@ -505,8 +518,44 @@ def upload_name(local: Path) -> str:
     raise SystemExit(f"{local.name}：板上只收 {POLICY_EXT}（策略）和 {AUDIO_EXT}（叫声）")
 
 
-def _url(ip: str, page: str, path: str) -> str:
-    return f"http://{ip}:{WEB_PORTS[page]}{path}"
+_RESOLVED_PORTS: dict[tuple[str, str], int] = {}
+
+
+def _url(ip: str, page: str, path: str, *, port: int | None = None) -> str:
+    p = _RESOLVED_PORTS.get((ip, page), WEB_PORTS[page]) if port is None else port
+    return f"http://{ip}:{p}{path}"
+
+
+def _fallback_port(ip: str, page: str) -> int | None:
+    """当默认 80 口收到 404 时，自动回退到 ≤0.14.0 旧固件的分端口（83/84/85）。"""
+    cur = _RESOLVED_PORTS.get((ip, page), WEB_PORTS[page])
+    legacy = LEGACY_WEB_PORTS.get(page)
+    if cur == WEB_PORTS[page] and legacy is not None and legacy != cur:
+        return legacy
+    return None
+
+
+def _http_req(method: str, ip: str, page: str, path: str, *, data=None, **kwargs):
+    import requests
+
+    def _send(port: int | None = None):
+        payload = data() if callable(data) else data
+        return requests.request(method, _url(ip, page, path, port=port), data=payload, **kwargs)
+
+    r = _send()
+    if r.status_code == 404:
+        legacy = _fallback_port(ip, page)
+        if legacy is not None:
+            try:
+                alt = _send(port=legacy)
+            except requests.RequestException:
+                alt = None
+            if alt is not None:
+                r.close()
+                r = alt
+                if r.status_code != 404:
+                    _RESOLVED_PORTS[(ip, page)] = legacy
+    return r
 
 
 def _reply(r) -> dict:
@@ -517,23 +566,72 @@ def _reply(r) -> dict:
 
 
 def upload(files: list[Path], ip: str) -> None:
-    import requests
-
     for local in files:
         name = upload_name(local)
-        with local.open("rb") as f:
-            r = requests.post(_url(ip, "files", FS_UPLOAD_PATH), data=f, timeout=120,
-                              headers={"Content-Type": "application/octet-stream", FS_UPLOAD_NAME_HEADER: name})
+        raw = local.read_bytes()
+        r = _http_req("POST", ip, "files", FS_UPLOAD_PATH, data=raw, timeout=120,
+                      headers={"Content-Type": "application/octet-stream", FS_UPLOAD_NAME_HEADER: name})
         reply = _reply(r)
         if r.status_code != 200 or not reply.get("ok"):
             raise SystemExit(f"{local.name} 没传上去：{reply.get('message', r.status_code)}")
         print(f"  {reply.get('path', name)}  {local.stat().st_size // 1024} KB  {reply.get('message', '')}")
 
 
-def board_state(ip: str, timeout: float = 10) -> dict:
-    import requests
+def ota_status(ip: str, timeout: float = 10) -> dict:
+    r = _http_req("GET", ip, "files", OTA_STATUS_PATH, timeout=timeout)
+    reply = _reply(r)
+    if r.status_code != 200:
+        raise SystemExit(f"读取 OTA 状态失败：{reply.get('message', r.status_code)}")
+    return reply
 
-    return requests.get(_url(ip, "files", FS_LIST_PATH), timeout=timeout).json()
+
+def upload_firmware(image: Path, ip: str) -> None:
+    """OTA 升级固件：上传 firmware.bin 到另一个 app 槽，校验通过后板子自动重启；起不来时自动回退旧槽。"""
+    if image.suffix.lower() != ".bin":
+        raise SystemExit(f"{image.name}：只接受 .bin 固件镜像（firmware.bin）")
+    raw = image.read_bytes()
+    if not raw:
+        raise SystemExit(f"{image.name} 为空")
+    info = ota_status(ip)
+    if info.get("writable") is False:
+        raise SystemExit("板子现在不能写入：请先在遥控页卸力")
+    state = board_state(ip)
+    if len(raw) == state.get("total"):
+        raise SystemExit(f"{image.name} 与文件区总容量相同（{len(raw)} 字节），这是 assets.bin，请改用 upload-assets")
+    print(f"升级固件：{image.name}（{len(raw) // 1024} KB）· 当前 {info.get('version', '?')} ({info.get('slot', '?')}) → {info.get('target', '?')}")
+    r = _http_req("POST", ip, "files", OTA_UPLOAD_PATH, data=raw, timeout=300,
+                  headers={"Content-Type": "application/octet-stream", FS_UPLOAD_NAME_HEADER: image.name})
+    reply = _reply(r)
+    print(f"  {reply.get('message', r.status_code)}")
+    if r.status_code != 200 or not reply.get("ok"):
+        raise SystemExit("固件升级失败（原槽未受影响）")
+
+
+def upload_factory_image(image: Path, ip: str) -> None:
+    """整包替换文件区：上传 buildfs 出的 LittleFS 完整镜像（发布包里的 0x*_assets.bin 同一份）。
+
+    替换式：上传的策略/叫声和上电记录全部清除，出厂内容变成镜像里的。传完板子自己重启。"""
+    size = image.stat().st_size
+    state = board_state(ip)
+    if size != state["total"]:
+        raise SystemExit(f"{image.name} 是 {size} 字节，板上文件区是 {state['total']} 字节："
+                         "要传 buildfs 产物（pio run -t buildfs 出的 littlefs.bin）或发布包里的 0x*_assets.bin")
+    if not state["writable"]:
+        raise SystemExit(f"板子现在不能写入：{state['why']}")
+    print(f"整包替换文件区：{image.name}（{size // 1024} KB）——上传的策略/叫声/上电记录会全部清除，不可恢复")
+    raw = image.read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    r = _http_req("POST", ip, "files", OTA_ASSETS_PATH, data=raw, timeout=600,
+                  headers={"Content-Type": "application/octet-stream",
+                           FS_UPLOAD_NAME_HEADER: image.name, "X-Hash": digest})
+    reply = _reply(r)
+    print(f"  {reply.get('message', r.status_code)}")
+    if r.status_code != 200 or not reply.get("ok"):
+        raise SystemExit("整包升级失败：文件区可能不完整，重启板子后重传")
+
+
+def board_state(ip: str, timeout: float = 10) -> dict:
+    return _http_req("GET", ip, "files", FS_LIST_PATH, timeout=timeout).json()
 
 
 def print_board(state: dict) -> None:
@@ -548,13 +646,9 @@ def print_board(state: dict) -> None:
 
 
 def post(ip: str, page: str, route: str, **data) -> dict:
-    import requests
-
-    reply = _reply(requests.post(_url(ip, page, route), params=data, timeout=15))
+    reply = _reply(_http_req("POST", ip, page, route, params=data, timeout=15))
     print(reply.get("message", ""))
     return reply
-
-
 def newest_boot_record(state: dict) -> int:
     """文件列表里最新那份上电记录的序号：每次开机新起一份，重启过它就变大。"""
     return max((f.get("record", 0) for f in state.get("files", []) if f["path"].startswith(f"{LOG_DIR}/")), default=0)
@@ -588,17 +682,15 @@ def restart_and_confirm(ip: str, route: str, down_within: float = 8.0, back_with
             print(f"板子没重启：{state['notice']}")
             return False
         if not went_away and time.monotonic() - start > down_within:
-            print(f"板子没重启（{down_within:.0f} 秒内一直连得上）：到文件页（83 口）看提示")
+            print(f"板子没重启（{down_within:.0f} 秒内一直连得上）：到文件页（/files）看提示")
             return False
     print("板子在重启：热点回来后重新连上再看（uv run firmware/tools/assets.py ls）")
     return True
 
 
 def download_record(ip: str, session: str, out: Path) -> int:
-    """下载上电记录（调试页 84 口）：current = 本次上电（文件里已存的 + 内存里还没存的），数字 = 之前某次上电。"""
-    import requests
-
-    with requests.get(_url(ip, "debug", RECORD_PATH), params={"session": session}, stream=True, timeout=60) as r:
+    """下载上电记录（80 口，自动兼容 ≤0.14.0 的 84 口）：current = 本次上电，数字 = 之前某次上电。"""
+    with _http_req("GET", ip, "debug", RECORD_PATH, params={"session": session}, stream=True, timeout=60) as r:
         if r.status_code != 200:
             raise SystemExit(f"下载失败：HTTP {r.status_code} {r.text[:200]}")
         n = 0
@@ -607,7 +699,6 @@ def download_record(ip: str, session: str, out: Path) -> int:
                 f.write(chunk)
                 n += len(chunk)
     return n
-
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -624,6 +715,12 @@ def main() -> None:
     su.add_argument("files", nargs="+", type=Path)
     su.add_argument("--ip", default=DEFAULT_IP)
     su.add_argument("--reboot", action="store_true", help="传完重启，开机载入新文件")
+    sfw = sub.add_parser("upload-fw", help="OTA 升级固件：传 firmware.bin 写入另一 app 槽并重启")
+    sfw.add_argument("image", type=Path)
+    sfw.add_argument("--ip", default=DEFAULT_IP)
+    sfa = sub.add_parser("upload-assets", help="整包替换文件区：传 buildfs 出的 assets.bin（清掉全部上传文件与上电记录！）")
+    sfa.add_argument("image", type=Path)
+    sfa.add_argument("--ip", default=DEFAULT_IP)
     sl = sub.add_parser("ls", help="板上的文件、开机载入了什么")
     sl.add_argument("--ip", default=DEFAULT_IP)
     sr = sub.add_parser("rm", help="删板上一个上传的文件或上电记录（出厂文件删不掉）")
@@ -635,7 +732,7 @@ def main() -> None:
     sb.add_argument("--ip", default=DEFAULT_IP)
     sc = sub.add_parser("check", help="本地核对文件格式与命名")
     sc.add_argument("files", nargs="+", type=Path)
-    sd = sub.add_parser("record", help="下载上电记录")
+    sd = sub.add_parser("record", help="下载上电记录（解码：uv run firmware/tools/boot_record.py <文件>）")
     sd.add_argument("-o", "--out", type=Path, required=True)
     sd.add_argument("--session", default="current", help="current（本次上电）或之前某次的序号（ls 里的 /log/r<序号>.mdr）")
     sd.add_argument("--ip", default=DEFAULT_IP)
@@ -666,6 +763,10 @@ def main() -> None:
         print(f"传了 {len(names)} 个文件" + ("" if args.reboot else "；重启后生效"))
         if args.reboot and not restart_and_confirm(args.ip, FS_REBOOT_PATH):
             sys.exit(1)
+    elif args.cmd == "upload-fw":
+        upload_firmware(args.image, args.ip)
+    elif args.cmd == "upload-assets":
+        upload_factory_image(args.image, args.ip)
     elif args.cmd == "ls":
         print_board(board_state(args.ip))
     elif args.cmd == "rm":
@@ -695,7 +796,7 @@ def main() -> None:
         sys.exit(1 if bad else 0)
     elif args.cmd == "record":
         n = download_record(args.ip, args.session, args.out)
-        print(f"{args.out}：{n // 1024} KB")
+        print(f"{args.out}：{n // 1024} KB（解码：uv run firmware/tools/boot_record.py {args.out}）")
 
 
 if __name__ == "__main__":

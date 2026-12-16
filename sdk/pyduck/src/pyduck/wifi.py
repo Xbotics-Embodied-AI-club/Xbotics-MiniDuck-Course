@@ -1,4 +1,4 @@
-"""WiFi 配网（文件页 83 口的 /wifi）：状态与保存凭据。"""
+"""WiFi 配网（80 口 /wifi，自动兼容 ≤0.14.0 的 83 口）：状态与保存凭据。"""
 
 from __future__ import annotations
 

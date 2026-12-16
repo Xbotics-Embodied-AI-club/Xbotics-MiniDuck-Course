@@ -1,8 +1,6 @@
 """固件 WiFi 协议与板上文件格式的电脑端定义：包格式、magic、命令编码、故障位、关节名、状态、上电记录格式。
 
-与固件 lib/comm/src/wifi/WifiCommand.h、lib/servo/src/JointFault.h、src/hardware/hardware_profile.h、
-src/events/events.h、src/state/robot_state.h、src/record/boot_record.h、lib/policy/src/policy_int8_blob.h
-一一对应；电脑端工具和 pyduck 从这里读取同一套定义。
+firmware/tools/ 下的脚本共用这份协议定义。
 """
 
 import struct
@@ -13,10 +11,13 @@ UDP_PORT = 5005
 WS_PORT = 88                   # 各网页共用的 WebSocket（二进制包与 UDP 同一套格式）
 VERSION = 1
 
-# 网页：一个功能一个端口（固件 lib/comm/src/web/WebUi.h）
-WEB_PORTS = {"remote": 80, "servo": 81, "calib": 82, "files": 83, "debug": 84, "sound": 85}
+# 网页：0.14.1 起统一在 80 口按路径分发（固件 include/system_config.h 的 WEB_PORT_* 全部为 80）
+WEB_PORTS = {"remote": 80, "servo": 80, "calib": 80, "files": 80, "debug": 80, "sound": 80}
+# 0.14.0 及以前旧固件的分端口表：供 pyduck / tools/assets.py 在 80 口收到 404 时自动回退
+LEGACY_WEB_PORTS = {"remote": 80, "servo": 81, "calib": 82, "files": 83, "debug": 84, "sound": 85}
+WEB_ROUTES = {"remote": "/", "servo": "/servo", "calib": "/calib", "files": "/files", "debug": "/debug", "sound": "/files#sound"}
 
-# WiFi 配网（固件 include/system_config.h 与 lib/comm/src/wifi/WifiLinkPolicy.h；文件页 83 口）
+# WiFi 配网（固件 include/system_config.h 与 lib/comm/src/wifi/WifiLinkPolicy.h；80 口 /wifi）
 WIFI_CONFIG_PATH = "/wifi"                 # GET 看配网状态、POST 保存凭据
 WIFI_NVS_NAMESPACE = "duckwifi"            # 凭据单独一个 NVS 命名空间（改名 = 所有机器人忘掉配过的热点）
 WIFI_NVS_SSID_KEY = "ssid"
@@ -28,14 +29,18 @@ WIFI_STA_CONNECT_TIMEOUT_MS = 15000        # 一次连接尝试多久算失败�
 WIFI_STA_RETRY_MS = 30000                  # 失败后隔多久再试
 WIFI_PUSH_MS = 500                         # 主循环把 WiFi 快照推给网页任务的周期
 
-# 板上文件（策略、叫声、上电记录）：HTTP（文件页 83 口与 tools/assets.py 共用；固件 src/assets/asset_api.cpp）
+# 板上文件（策略、叫声、上电记录）：HTTP（80 口与 tools/assets.py 共用；固件 src/assets/asset_api.cpp）
 FS_LIST_PATH = "/fs"            # GET → JSON：files、used、total、writable、why、policies、sounds
 FS_UPLOAD_PATH = "/fs/upload"   # POST，请求头 X-Name = 文件名，请求体 = 文件原样；.mdp → /policy/，.wav → /audio/
 FS_UPLOAD_NAME_HEADER = "X-Name"  # 文件名走请求头：板上 WebServer 收完请求体才解析网址参数
 FS_DELETE_PATH = "/fs/delete"   # POST ?path=/policy/sitstand.mdp（只删上传的文件与上电记录，出厂文件删不掉）
 FS_RESTORE_PATH = "/fs/restore" # POST：删掉全部上传的策略与叫声，回复后重启（恢复出厂）
 FS_REBOOT_PATH = "/reboot"      # POST，回复后重启（新文件开机才载入）
-RECORD_PATH = "/record"         # GET ?session=current|<序号>（调试页 84 口）：上电记录，格式见 boot_record.py
+OTA_STATUS_PATH = "/ota"            # GET → JSON：当前固件版本、运行槽、目标槽、待确认/回退状态、可写标志
+OTA_UPLOAD_PATH = "/ota/upload"     # POST firmware.bin（X-Name 头）：写另一个 app 槽、校验后切换启动分区并重启
+OTA_ASSETS_PATH = "/ota/assets"     # POST assets.bin（X-Name、X-Hash=SHA-256 头）：整包替换文件区镜像，重启；
+                                    # 镜像必须恰好等于文件区总容量（GET /fs 的 total），上传的文件与上电记录随之清除
+RECORD_PATH = "/record"         # GET ?session=current|<序号>（80 口）：上电记录，格式见 boot_record.py
 
 # 策略文件头（128 字节；固件 lib/policy/src/policy_int8_blob.h）
 POLICY_HEADER_FMT = "<4sHHII24s16s16siiiifffiI20s"
@@ -57,6 +62,10 @@ MOTION_FMT = "<4sHHBBH13f"
 # 松手减速时某一轴的当前值小于 TWIST_SNAP 直接归零，缩短走路策略在小指令下跑的时间
 TWIST_DEADZONE = 0.08
 TWIST_SNAP = 0.12
+# 网页左摇杆的轴吸附角（度）：推杆离前后轴 TWIST_AXIS_SNAP_DEG 以内时 wz 恰为 0，离左右轴这么近时 vx 恰为 0，
+# 中间的角度线性拉伸到 0–90°。固件的走路航向保持只在 wz 恰为 0 时介入；拇指往前推时常偏 3–10°，不吸附的话
+# 推满会带出 0.05–0.17 rad/s 的转向，外环永远不介入。remote_control.py 是键盘，W/S 本来就只动 vx、wz 恰为 0
+TWIST_AXIS_SNAP_DEG = 12
 
 # 调参：72B，键表 + 值表（下发 TCMD；查询发 TGET，回复是全量 TCMD）
 TUNE_SET = b"TCMD"
@@ -88,10 +97,12 @@ CMD_RECORD = 4
 CMD_APPLY_EXIT = 5
 CMD_RESET_TABLE = 6
 CMD_JOG = 7
-CMD_LIMP = 8          # 卸力（网页里只在遥控页 80 口）
+CMD_LIMP = 8          # 卸力（网页里只在遥控页 `/`）
 CMD_STAND = 9         # 启动（从卸力或待机起身到站立姿态）
+CMD_LOCK = 10         # 锁定：保持当前位置扭矩，策略闭环不运行（遥控页 `/`）
+CMD_UNLOCK = 11       # 解锁：退出锁定回到卸力
 CALIB_STATE_NAMES = {0: "IDLE(正常)", 1: "PASSIVE(被动标定)", 2: "CHECK(零位检查)", 3: "LIMP(卸力)",
-                     4: "SETUP(舵机编号)"}
+                     4: "SETUP(舵机编号)", 5: "HOLD(锁定)"}
 
 # 舵机种类配置：SCFG 请求与回复同为 12B；kind 0 = 只查询 / 没配置过
 SERVO_CFG = b"SCFG"
@@ -141,9 +152,10 @@ POLICY_STOP_REASONS = {0: "时长到正常结束", 1: "被 STOP 停止", 2: "被
 
 # 机器人状态（固件 src/state/robot_state.h 的 RobotState）
 ROBOT_STATES = {0: "IDLE", 1: "STANDING_UP", 2: "STANDING", 3: "WALKING", 4: "SITTING", 5: "FALLEN",
-                6: "GETTING_UP", 7: "LIMP", 8: "CALIBRATING", 9: "CHECKING", 10: "SERVO_SETUP", 11: "SKILL"}
+                6: "GETTING_UP", 7: "LIMP", 8: "CALIBRATING", 9: "CHECKING", 10: "SERVO_SETUP", 11: "SKILL",
+                12: "HOLDING"}
 ROBOT_STATES_CN = {0: "待机", 1: "起身中", 2: "站立", 3: "行走", 4: "坐姿", 5: "倒地", 6: "起身中",
-                   7: "已卸力", 8: "标定中", 9: "零位检查中", 10: "舵机编号中", 11: "做动作"}
+                   7: "已卸力", 8: "标定中", 9: "零位检查中", 10: "舵机编号中", 11: "做动作", 12: "锁定"}
 
 # 舵机编号：SSET 请求 16B → SREP 回复 64B（固件 WifiSetupRequest / WifiSetupPacket）
 SETUP_SET = b"SSET"
@@ -151,9 +163,14 @@ SETUP_REPLY = b"SREP"
 SSET_FMT = "<4sHHBBBBhH"
 SREP_FMT = "<4sHHBBBBBBHiHhBBBB32s4s"
 SETUP_CMDS = {"QUERY": 0, "ENTER": 1, "EXIT": 2, "SCAN": 3, "READ": 4, "SET_ID": 5, "CENTER": 6, "WIGGLE": 7,
-              "RELEASE": 8}
+              "RELEASE": 8, "AUTO_START": 9, "AUTO_STOP": 10}
 SETUP_RESULTS = {0: "完成", 1: "未进入编号模式", 2: "机器人未卸力", 3: "舵机无响应", 4: "该 ID 已被占用",
-                 5: "写入校验失败", 6: "参数错误", 7: "上一操作未完成"}
+                 5: "写入校验失败", 6: "参数错误", 7: "上一操作未完成", 8: "舵机型号与当前硬件不符",
+                 9: "舵机报故障", 10: "回中校验失败", 11: "升序编号与总线上已有 ID 1 冲突"}
+# 自动编号：SSET @11 flags 位、SREP @60..63（autoState / autoTargetId / autoDone / autoTotal）
+SETUP_AUTO_FLAGS = {"ASCENDING": 0x01, "HOLD": 0x02}
+SETUP_AUTO_STATES = ["IDLE", "SCAN", "WAIT", "CHECK", "WRITE_ID", "VERIFY_ID", "PREPARE", "MOVE",
+                     "VERIFY", "DONE", "FAILED", "STOPPED"]
 
 # 上电记录（固件 src/record/boot_record.h）：一条条记录 = 12 字节头 + 数据
 RECORD_HEADER_FMT = "<BBHII"   # 种类、来自哪一路、数据长度、这一路里的序号、开机毫秒
@@ -166,7 +183,7 @@ RECORD_MOTION_FMT = "<BBBBHH3h3h14h14h14h14h7h"
 RECORD_EVENT_FMT = "<BBhhB"
 RECORD_TAIL_FMT = "<IHHBBBBhH"
 RECORD_GAP_FMT = "<B3sI"
-RECORD_MOTION_FLAGS = {"sit": 0x01, "mouth": 0x02, "voice": 0x04, "read_fail": 0x08}
+RECORD_MOTION_FLAGS = {"sit": 0x01, "mouth": 0x02, "voice": 0x04, "read_fail": 0x08, "heading_hold": 0x10}
 POLICY_JOINT_IDS = (10, 9, 8, 7, 6, 11, 12, 13, 14, 5, 4, 3, 2, 1)   # 运动帧里关节的顺序（system_config.h）
 
 # 事件种类（与固件 src/events/events.h 的 EventKind 编码一致）
@@ -174,6 +191,8 @@ EVENT_KINDS = {
     1: "BOOT", 2: "CLOCK", 3: "CONTROL_START", 4: "CONTROL_HALT", 5: "FALL", 6: "GETUP_START",
     7: "GETUP_DONE", 8: "GETUP_BLOCKED", 9: "SERVO_FAULT", 10: "SERVO_WAITING", 11: "SERVO_CLEARED",
     12: "GETUP_REST", 13: "STANDUP", 14: "POLICY_RUN", 15: "POLICY_STOP", 16: "SERVO_WARN",
+    17: "OTA_BEGIN", 18: "OTA_DONE", 19: "OTA_FAILED",
+    20: "OTA_ASSETS_BEGIN", 21: "OTA_ASSETS_DONE", 22: "OTA_ASSETS_FAILED",
 }
 # 倒地原因（固件 src/control/control.h 的 FallReason）
 FALL_REASONS = {1: "倾斜过大", 2: "舵机保护", 3: "关节读数丢失", 4: "舵机无响应", 5: "起身超时",
@@ -223,6 +242,19 @@ def parse_ssta(data: bytes) -> dict:
         d["head_gravity"] = v2[3:6]
         d["head_gyro"] = v2[6:9]
     return d
+
+
+def parse_srep(data: bytes) -> dict:
+    """SREP 帧（64B）→ 字段 dict；@60..63 是自动编号状态、目标 ID、已完成数、总数（固件 WifiSetupPacket）。"""
+    v = struct.unpack(SREP_FMT, data[:64])
+    tail = v[18]
+    return {
+        "cmd": v[3], "result": v[4], "active": v[5], "servo_kind": v[6], "scan_next": v[7],
+        "id": v[8], "model": v[9], "position": v[10], "voltage_dv": v[11], "current_ma": v[12],
+        "temperature_c": v[13], "fault": v[14], "torque_on": v[15], "busy": v[16],
+        "present_mask": int.from_bytes(v[17][:2], "little"),
+        "auto_state": tail[0], "auto_target": tail[1], "auto_done": tail[2], "auto_total": tail[3],
+    }
 
 
 def fault_tags(bits: int) -> str:
@@ -287,6 +319,18 @@ def event_text(kind: int, a: int, b: int, c: int, d: int) -> str:
         return f"自定义策略运行：#{a}（{b} s）"
     if name == "POLICY_STOP":
         return f"自定义策略 #{a} 结束：{POLICY_STOP_REASONS.get(b, b)}"
+    if name == "OTA_BEGIN":
+        return f"固件升级开始：写入槽 ota_{a}（{b} KiB）"
+    if name == "OTA_DONE":
+        return f"固件升级完成：切换到槽 ota_{a}（原版本 code {b}），即将重启"
+    if name == "OTA_FAILED":
+        return f"固件升级失败（槽 ota_{c} 未受影响）：阶段 {'收包' if a == 1 else '收尾校验'}，错误 {b}"
+    if name == "OTA_ASSETS_BEGIN":
+        return f"文件区整包升级开始（{b} KiB）：上传的策略/叫声/上电记录将随整包替换"
+    if name == "OTA_ASSETS_DONE":
+        return f"文件区整包替换完成（{b} KiB），正在重启"
+    if name == "OTA_ASSETS_FAILED":
+        return f"文件区整包升级失败（文件区已半擦不可用，重启后重传）：阶段 {'收包' if a == 1 else '收尾校验'}，错误 {b}"
     return f"未知事件 {kind}（a={a} b={b} c={c} d={d}）"
 
 

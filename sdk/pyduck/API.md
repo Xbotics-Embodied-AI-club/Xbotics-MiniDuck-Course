@@ -36,18 +36,18 @@ Duck.connect(host)                      连接入口，自动对时（TIME）
        motion   DCMD 运动命令、drive() 会话  DCMD / CCMD                 （WS/UDP）
        servos   快照、诊断、标定            SSTA / DGET→DSTA / CCMD→CPOS（WS/UDP）
        tune     调参                        TGET / TCMD                 （WS/UDP）
-       policy   自定义策略                  PCMD→PRSP + 83 口上传       （WS/UDP + HTTP）
-       files    板上文件                    HTTP 83 口
-       records  上电记录                    HTTP 84 口
-       sounds   叫声                        HTTP 85 口
-       wifi     配网                        HTTP 83 口
+       policy   自定义策略                  PCMD→PRSP + HTTP 80 口上传 （WS/UDP + HTTP）
+       files    板上文件与 OTA 升级          HTTP 80 口（/fs、/ota*）
+       records  上电记录                    HTTP 80 口（/records、/record）
+       sounds   叫声                        HTTP 80 口（/status、/play）
+       wifi     配网                        HTTP 80 口（/wifi）
        video    视频（预留，构造即抛 NotImplementedError）
 ```
 
 两条通道并存：
 
 - **WS 88 口 / UDP 5005 口**：同一套二进制包格式。默认 WS；UDP 是 `firmware/tools/` 下脚本用的通道，SDK 强制发送间隔 ≥ 20 ms（固件每个主循环只解析一个入向包）。
-- **HTTP 83/84/85 口**：文件、上电记录、叫声、配网走网页端口，默认端口在 `P.WEB_PORTS`，连接时可用 `web_ports` 覆盖。
+- **HTTP 80 口**（自动兼容 ≤0.14.0 的 83/84/85 口）：文件、OTA 升级、上电记录、叫声、配网统一走 80 口（若连接旧固件遇到 404 自动回退到 `P.LEGACY_WEB_PORTS` 并缓存），连接时也可用 `web_ports` 覆盖。
 
 ## 2. 安装与协议来源
 
@@ -323,9 +323,9 @@ TCMD 下发。**没有回复（无 ACK）**，改动立即生效，固件约 2 s
 duck.tune.set(walk_scale=0.6, head_lowpass=0.4)
 ```
 
-## 9. `duck.files` —— 板上文件（HTTP 83 口）
+## 9. `duck.files` —— 板上文件与 OTA 升级（HTTP 80 口，自动兼容 ≤0.14.0 的 83 口）
 
-写 flash（上传/删除/恢复出厂/重启）只在 `robotFilesWritable` 时允许：待机、卸力（或标定/舵机编号没在动）。
+写 flash（上传/删除/恢复出厂/OTA 升级/重启）只在 `robotFilesWritable` 时允许：待机、卸力（或标定/舵机编号没在动）。
 站立、走路、坐着、起身中写 flash 会让关节顿一下，固件一律拒绝。所有写方法被拒时抛 `DuckCommandError`
 （中文原因在 `.reason`）。
 
@@ -335,11 +335,14 @@ duck.tune.set(walk_scale=0.6, head_lowpass=0.4)
 | `upload(name, data_or_path, precheck=True) -> dict` | 上传文件（`.mdp` → `/policy`，`.wav` → `/audio`）。`data_or_path` 为 bytes 或本地路径；`precheck=True` 先查一次 SSTA 预判可写，不可写直接本地拒绝，不把请求打到板上 |
 | `delete(path) -> dict` | 删除一个上传的文件或旧上电记录（出厂文件删不掉） |
 | `restore_factory() -> dict` | 删掉全部上传的策略与叫声并重启（恢复出厂） |
+| `ota_status(timeout=10.0) -> dict` | GET /ota（仅真机）：当前固件版本、运行槽、目标槽、待确认 / 回退状态与可写标志 |
+| `upload_firmware(data_or_path, *, name=None, precheck=True, timeout=300.0) -> dict` | POST /ota/upload（仅真机）：上传 `firmware.bin` 写入另一 app 槽并重启，启动失败自动回退旧槽 |
+| `upload_assets_image(data_or_path, *, name=None, precheck=True, timeout=600.0) -> dict` | POST /ota/assets（仅真机）：整包替换 LittleFS 文件区（`assets.bin`，自动附带 `X-Hash` SHA-256），完成后重启 |
 | `reboot(confirm=True, timeout=30.0) -> Status \| dict` | POST /reboot。`confirm=True` 时轮询 SSTA 的 `boot_seq` 变大才算真的重启（回复 200 只表示「收到了」，固件回复后还会再查一次能不能重启）；超时抛 `DuckTimeoutError` |
 
 模块级辅助：`pyduck.files_writable(status) -> bool`——按 SSTA 预判文件区能不能写（`writable` 位，或状态为 IDLE/LIMP/CALIBRATING/SERVO_SETUP）。
 
-## 10. `duck.records` —— 上电记录（HTTP 84 口）
+## 10. `duck.records` —— 上电记录（HTTP 80 口，自动兼容 ≤0.14.0 的 84 口）
 
 | 方法 | 说明 |
 | --- | --- |
@@ -348,7 +351,7 @@ duck.tune.set(walk_scale=0.6, head_lowpass=0.4)
 
 下载后的 `.mdr` 用 `uv run firmware/tools/boot_record.py <文件>` 解码（50 Hz 运动帧 + 健康帧 + 文本日志）。
 
-## 11. `duck.sounds` —— 叫声（HTTP 85 口）
+## 11. `duck.sounds` —— 叫声（HTTP 80 口，自动兼容 ≤0.14.0 的 85 口）
 
 | 方法 | 说明 |
 | --- | --- |
@@ -357,7 +360,7 @@ duck.tune.set(walk_scale=0.6, head_lowpass=0.4)
 
 标签：`alarm` / `greet` / `inquire` / `peck` / `chirp` / `coo` / `wheee`（以 `status()` 返回的可用标签为准）。
 
-## 12. `duck.wifi` —— 配网（HTTP 83 口）
+## 12. `duck.wifi` —— 配网（HTTP 80 口，自动兼容 ≤0.14.0 的 83 口）
 
 | 方法 | 说明 |
 | --- | --- |

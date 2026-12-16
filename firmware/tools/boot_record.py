@@ -1,7 +1,7 @@
 """解码 MiniDuck 的上电记录（调试页 84 口下载的 .mdr，或 tools/assets.py record 下载的）
 
     uv run firmware/tools/boot_record.py miniduck-r0012.mdr            # → miniduck-r0012/ 下：日志、表格、概况、图
-    uv run firmware/tools/boot_record.py miniduck-r0012.mdr --no-plot  # 不画图
+    uv run firmware/tools/boot_record.py miniduck-r0012.mdr --no-plot  # 不画图（不装 matplotlib 也能跑）
 
 出来的东西：
     log.txt       串口日志全文（从开机第一行起）+ 事件 + 上次复位前留在 RTC 里的尾巴 + 没存进来的空档
@@ -12,7 +12,7 @@
     power.png     电池与舵机电压、电流、温度、状态随时间（--no-plot 不出）
     falls.png     每次摔倒前后：重力 z 与几个腿关节的目标 / 实际（有运动帧时才出）
 
-格式定义见同目录的 protocol.py。
+格式见固件 src/record/boot_record.h（格式串在 tools/protocol.py，由 ../tests/test_firmware_tools.py 拿固件核对）。
 """
 
 from __future__ import annotations
