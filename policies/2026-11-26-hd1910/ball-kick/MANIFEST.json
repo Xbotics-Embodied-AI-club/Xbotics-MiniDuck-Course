@@ -1,0 +1,81 @@
+{
+  "command_path": {
+    "head_alpha": 1.0,
+    "legs_alpha": 1.0,
+    "limit_joint_targets": true
+  },
+  "exam": {
+    "ball_kick": {
+      "float": {
+        "achieved": 256,
+        "count": 256,
+        "fell": 0,
+        "reward_per_s": 18.528902053833008
+      },
+      "int8": {
+        "achieved": 256,
+        "count": 256,
+        "fell": 0,
+        "reward_per_s": 18.534740447998047
+      }
+    }
+  },
+  "files": {
+    "ball-kick.json": "944badcabcfe77c22aea7d6db58b8d40dd4e63c5facaa9b2500f3772fbf81d38",
+    "ball-kick.mdp": "5dd7bde02b7a8c753cacdb4ed839a9aebbb98baa456f7193c7fa7f9b0fce5572",
+    "ball_kick.onnx": "9e6b2b4f1b8795874b333b4020acc9b58e24ba07ee6dd40cd666beef8f050ff3",
+    "ball_kick_int8.h": "c68169cfd8b2e3196ea0eac3277890352c9ed5dddd8f98e5f99d99e426974b37",
+    "ball_kick_int8.npz": "bd7115561f870c4a81f2db4c9989d01e840bffb86793077d9f6214a4e37a7d75"
+  },
+  "hardware": "2026-11-26-hd1910",
+  "int8": {
+    "hostcheck": "ball_kick: policy_int8_selftest 0 mismatches over 34 test vectors; copy (210848 bytes): 0 mismatches, 0 pointers outside",
+    "open_loop_abs_err_vs_fp32": {
+      "bias": 0.007325323298573494,
+      "mean": 0.009269664995372295,
+      "p99": 0.040271058678627014
+    }
+  },
+  "onnx": {
+    "max_abs_diff_vs_torch": 8.344650268554688e-07,
+    "metadata": {
+      "action_scale": 1.0,
+      "default_joint_pos": [
+        0.0,
+        -0.0873,
+        -0.4579,
+        -0.0049,
+        0.453,
+        0.3491,
+        0.3491,
+        0.0,
+        0.0,
+        0.0,
+        0.0873,
+        0.4579,
+        0.0049,
+        -0.453
+      ],
+      "joint_names": [
+        "left_hip_yaw",
+        "left_hip_roll",
+        "left_hip_pitch",
+        "left_knee",
+        "left_ankle",
+        "neck_pitch",
+        "head_pitch",
+        "head_yaw",
+        "head_roll",
+        "right_hip_yaw",
+        "right_hip_roll",
+        "right_hip_pitch",
+        "right_knee",
+        "right_ankle"
+      ],
+      "skill": "ball_kick"
+    },
+    "opset": 18
+  },
+  "skill": "ball-kick",
+  "trained_skill": "ball_kick"
+}

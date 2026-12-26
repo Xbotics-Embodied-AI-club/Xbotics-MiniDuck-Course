@@ -1,0 +1,175 @@
+# MiniDuck 的仿真、训练与部署：三个包，一个环境。
+#
+#   miniduck_sim/   仿真，对外只有 DuckEnv
+#   training/       PPO 与 SuperMimic（TorchRL 算子 + Lightning）
+#   deploy/         导出到机器人、策略查看器
+#
+# 装法（仓根目录）：uv sync
+[project]
+name = "miniduck"
+version = "1.0.0"
+description = "MiniDuck 的仿真、训练与部署"
+# <3.13：上游 microduck_rl 经 bam 钉了 requires-python <3.13，跟着它走。
+requires-python = ">=3.12, <3.13"
+dependencies = [
+    # 任务的奖励函数与 BAM 舵机模型来自 pollen 的 microduck_rl，钉在一个具体提交上（见 tool.uv.sources）。
+    # 机器人模型不用它包里那份，用 miniduck_sim/model/ 里我们这版硬件的。
+    "mjlab-microduck",
+    # 物理引擎钉到上游 uv.lock 的版本：不钉的话新解析会拿到更新的 mujoco，编译出的模型与上游训练时不是同一个引擎。
+    "mujoco==3.10.0",
+    # 训练：Lightning 管训练循环、存盘与日志；TorchRL 管优势估计、PPO 损失、动作分布与回放池。
+    # TorchRL 0.14.1 对应 torch 2.9 与 tensordict 0.14；0.15 要 torch 2.11，仿真那一套还不支持。
+    "lightning",
+    "torch==2.9.1",
+    "torchrl==0.14.1",
+    "tensordict==0.14.3",
+    "gymnasium",
+    "numpy",
+    "scipy",
+    # 训练曲线的离线记录；评测的接触印样（录像走 ffmpeg 的显卡编码）。
+    "wandb",
+    "pillow",
+    # 导出：ONNX 图与元数据，以及用 onnxruntime 回读校验。
+    "onnx",
+    "onnxruntime",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "ruff",
+    "import-linter",
+    # SDK 的测试与本机仿真板（sdk/）用的网络库。
+    "websocket-client",
+    "websockets",
+    "requests",
+    "aiohttp",
+]
+
+# 课上要用的：notebook、画图、选修 S02 的两个小环境、连小鸭子的工具与 SDK。
+course = [
+    "jupyterlab",
+    # 训练的进度条在 JupyterLab 里显示要它
+    "ipywidgets",
+    "matplotlib",
+    # 在 notebook 里放一段画面
+    "mediapy",
+    # 选修 S02 的悬崖行走与倒立摆
+    "gymnasium[toy-text,classic-control]",
+    # firmware/tools/assets.py 转音频
+    "soundfile",
+    "soxr",
+    # 上位机 SDK，随仓分发；sim 是本机仿真台那个服务要的
+    "pyduck[sim]",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["miniduck_sim", "training", "deploy"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+# 判据管仿真、训练、部署、仿真板和测试。CAD 工具、固件工具、网页与 SDK 各按自己的写法维护。
+extend-exclude = ["cad", "firmware", "web_sim", "sdk/pyduck"]
+
+[tool.ruff.lint]
+select = [
+  "E",      # pycodestyle 错误
+  "F",      # pyflakes：未定义的名字、未用的 import
+  "I",      # isort：import 顺序确定化
+  "B",      # bugbear：可变默认参数等真 bug
+  "UP",     # pyupgrade
+  "C4",     # 推导式
+  "SIM",    # 可简化的写法
+  "S110",   # try-except-pass      ← 静默吞异常
+  "S112",   # try-except-continue  ← 同上
+  "BLE",    # 捕获过宽的异常
+  "ARG",    # 未使用的参数（常是接口没对齐的信号）
+  "PT",     # pytest 风格
+  "RUF100", # 过期的 `# noqa`
+  "T20",    # print：屏幕输出一律走 logging
+]
+ignore = ["E501"]   # 行尾的中文说明会超行长，training/ 的行宽由 tests/test_code_style.py 管
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101", "ARG"]
+# 固件工具与 SDK 的测试跟着它们自己的写法走。
+"tests/test_{firmware_assets,firmware_tools,pyduck}.py" = ["PT", "BLE", "T20", "B905", "C408", "C420", "RUF100"]
+# 命令行入口把成绩打到屏幕上，那就是它的输出。
+"training/evaluate.py" = ["T20"]
+"deploy/{export,policy_config}.py" = ["T20"]
+"scripts/**" = ["T20"]
+# notebook 里边写边看：要打印，import 跟着用到它的那一格走，行尾的说明对齐成一列。
+"notebooks/**" = ["T20", "E402", "I001"]
+"notebooks/M04-train/*.ipynb" = ["ARG002"]
+"notebooks/M10-supermimic/*.ipynb" = ["F401"]      # sys 用在 ! 开头的命令里
+"notebooks/S02-td-dqn/*.ipynb" = ["B905", "SIM108"]      # 与课件页上的代码逐字一致
+# Lightning 的钩子参数是它定的，用不到也得写。
+"training/{ppo,supermimic,callbacks}.py" = ["ARG002"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+# 架构合同：`uv run lint-imports`。训练与部署只往下用仿真；七个动作互不 import。
+[tool.importlinter]
+root_packages = ["miniduck_sim", "training", "deploy"]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "训练与部署在上，仿真在下"
+type = "layers"
+layers = ["deploy", "training", "miniduck_sim"]
+
+[[tool.importlinter.contracts]]
+name = "仿真包内部：环境 → 动作 → 参考动作、交接 → 传感器 → 随机化 → 舵机、地面、镜像"
+type = "layers"
+layers = [
+    "miniduck_sim.env",
+    "miniduck_sim.tasks",
+    "miniduck_sim.motions | miniduck_sim.handover",
+    "miniduck_sim.sensors",
+    "miniduck_sim.randomization",
+    "miniduck_sim.servo | miniduck_sim.ground | miniduck_sim.mirror",
+]
+
+[[tool.importlinter.contracts]]
+name = "七个动作互不 import"
+type = "independence"
+modules = [
+    "miniduck_sim.tasks.walk",
+    "miniduck_sim.tasks.standup",
+    "miniduck_sim.tasks.sitstand",
+    "miniduck_sim.tasks.ground_pick",
+    "miniduck_sim.tasks.ball_kick",
+    "miniduck_sim.tasks.roulade",
+    "miniduck_sim.tasks.track",
+]
+
+[[tool.importlinter.contracts]]
+name = "训练代码不碰模拟器，只认 DuckEnv"
+type = "forbidden"
+source_modules = ["training"]
+forbidden_modules = ["mjlab", "mujoco", "mujoco_warp", "warp"]
+allow_indirect_imports = true
+
+[tool.uv]
+# uv sync 一次装齐：检查用的 dev 与课上用的 course。
+default-groups = ["dev", "course"]
+# 下面四条与上游 microduck_rl 的 pyproject 一致：uv 只认工作区根的 override，上游作为依赖时它自己那份被忽略。
+override-dependencies = [
+    # bam 钉 protobuf<4.0（给它的 zmq/dynamixel 消息用，我们不用），不放开会把 onnx 压到一个没有 wheel 的版本。
+    "protobuf>=4.0,<7.0",
+    "onnx>=1.20.1",
+    # bam 依赖 PyPI 上的占位包 zmq==0.0.0，它的 wheel 是坏的；我们只用 bam.mjlab，丢掉它。
+    "zmq ; python_version < '3.0'",
+    # BAM 钉到上游 uv.lock 里那个提交（分支 mjlab_frictionloss 上）。
+    "better-actuator-models @ git+https://github.com/Rhoban/bam.git@62bd8ce12154340be97e06f7f41a0ca8f116d967",
+]
+
+[tool.uv.sources]
+pyduck = { path = "sdk/pyduck", editable = true }
+mjlab-microduck = { git = "https://github.com/pollen-robotics/microduck_rl", rev = "ceca01706143d729305baa94cbd8ab990979e325" }

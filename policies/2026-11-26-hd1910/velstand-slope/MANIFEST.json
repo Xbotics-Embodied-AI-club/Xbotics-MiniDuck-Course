@@ -1,0 +1,81 @@
+{
+  "command_path": {
+    "head_alpha": 0.5,
+    "legs_alpha": 0.7,
+    "limit_joint_targets": true
+  },
+  "exam": {
+    "walk": {
+      "float": {
+        "achieved": 234,
+        "count": 256,
+        "fell": 19,
+        "reward_per_s": 7.991464138031006
+      },
+      "int8": {
+        "achieved": 235,
+        "count": 256,
+        "fell": 19,
+        "reward_per_s": 8.028757095336914
+      }
+    }
+  },
+  "files": {
+    "velstand-flat.json": "6c632b9d7e36f5627f231a402285b63503b66bd246319714cf11cdb40839a0a7",
+    "velstand-flat.mdp": "545debdec3bbf2563b16374d38544c1413abd056fe434af4b7776b11048c11af",
+    "velstand_slope.onnx": "893531f18dad548467bc3920631797f098b81899a9d592574a0949cd79841d7a",
+    "velstand_slope_int8.h": "3654edb03254fe7cd847e077f5bb69ee70bec9ca80ea220ae8b735dfb4f91fbf",
+    "velstand_slope_int8.npz": "91fd0385b660296877305b7a3258856692cd96d3d5ae9f5280fe49e3c00095a2"
+  },
+  "hardware": "2026-11-26-hd1910",
+  "int8": {
+    "hostcheck": "velstand_slope: policy_int8_selftest 0 mismatches over 34 test vectors; copy (210848 bytes): 0 mismatches, 0 pointers outside",
+    "open_loop_abs_err_vs_fp32": {
+      "bias": 0.002525211777538061,
+      "mean": 0.008660192601382732,
+      "p99": 0.03229835629463196
+    }
+  },
+  "onnx": {
+    "max_abs_diff_vs_torch": 4.76837158203125e-07,
+    "metadata": {
+      "action_scale": 1.0,
+      "default_joint_pos": [
+        0.0,
+        -0.0873,
+        -0.4579,
+        -0.0049,
+        0.453,
+        0.3491,
+        0.3491,
+        0.0,
+        0.0,
+        0.0,
+        0.0873,
+        0.4579,
+        0.0049,
+        -0.453
+      ],
+      "joint_names": [
+        "left_hip_yaw",
+        "left_hip_roll",
+        "left_hip_pitch",
+        "left_knee",
+        "left_ankle",
+        "neck_pitch",
+        "head_pitch",
+        "head_yaw",
+        "head_roll",
+        "right_hip_yaw",
+        "right_hip_roll",
+        "right_hip_pitch",
+        "right_knee",
+        "right_ankle"
+      ],
+      "skill": "walk"
+    },
+    "opset": 18
+  },
+  "skill": "velstand-slope",
+  "trained_skill": "walk"
+}

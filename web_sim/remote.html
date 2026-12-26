@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <title>MiniDuck 遥控</title>
+  </head>
+  <body>
+    <div id="wrap">
+      <div id="status">
+        <span class="st-left"><i id="dot"></i><span id="stxt">连接仿真台中…</span></span>
+        <span id="why"></span>
+      </div>
+
+      <div id="joy" class="pad">
+        <div class="tag">移动</div>
+        <div class="ring"><i></i></div>
+        <div class="knob" id="knob"></div>
+      </div>
+
+      <div id="head" class="pad">
+        <div class="tag">头部</div>
+        <div class="ring"><i></i></div>
+        <div class="knob" id="hknob"></div>
+      </div>
+
+      <div id="strafe">
+        <div class="tag">平移</div>
+        <div class="sknob" id="sknob"></div>
+      </div>
+
+      <div id="acts">
+        <div id="btns">
+          <button id="pick" data-skill="ground-pick">捡东西</button>
+          <button id="kick" data-skill="ball-kick">踢球</button>
+          <button id="roll" data-skill="roulade">翻滚</button>
+        </div>
+
+        <div id="btns2">
+          <button id="sit">坐下</button>
+          <button id="stand">起立</button>
+          <button id="mouth">张嘴</button>
+          <button id="limp">卸力</button>
+          <button id="stop">■ 停止</button>
+        </div>
+
+        <div id="sounds"></div>
+      </div>
+    </div>
+    <script type="module" src="/src/remote.ts"></script>
+  </body>
+</html>

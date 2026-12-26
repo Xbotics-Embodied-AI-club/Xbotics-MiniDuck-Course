@@ -1,0 +1,53 @@
+{
+  "hardware_id": "2026-11-26-hd1910",
+  "policies": [
+    {
+      "slot": "standup",
+      "label": "站立 / 起身",
+      "skill": "standup-slope",
+      "onnx": "policies/standup.onnx",
+      "config": "policies/standup.json",
+      "command_mode": "stand"
+    },
+    {
+      "slot": "velstand-flat",
+      "label": "行走",
+      "skill": "velstand-slope",
+      "onnx": "policies/velstand-flat.onnx",
+      "config": "policies/velstand-flat.json",
+      "command_mode": "walk"
+    },
+    {
+      "slot": "sitstand",
+      "label": "坐下 / 起立",
+      "skill": "sitstand",
+      "onnx": "policies/sitstand.onnx",
+      "config": "policies/sitstand.json",
+      "command_mode": "sitstand"
+    },
+    {
+      "slot": "ground-pick",
+      "label": "地面捡取",
+      "skill": "ground-pick",
+      "onnx": "policies/ground-pick.onnx",
+      "config": "policies/ground-pick.json",
+      "command_mode": "phase_cycle"
+    },
+    {
+      "slot": "ball-kick",
+      "label": "踢球",
+      "skill": "ball-kick",
+      "onnx": "policies/ball-kick.onnx",
+      "config": "policies/ball-kick.json",
+      "command_mode": "oneshot"
+    },
+    {
+      "slot": "roulade",
+      "label": "前滚翻",
+      "skill": "roulade",
+      "onnx": "policies/roulade.onnx",
+      "config": "policies/roulade.json",
+      "command_mode": "oneshot"
+    }
+  ]
+}

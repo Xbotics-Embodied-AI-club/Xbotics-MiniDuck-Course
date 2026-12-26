@@ -1,0 +1,24 @@
+__pycache__/
+*.pyc
+.venv/
+.ruff_cache/
+.ipynb_checkpoints/
+*.egg-info/
+
+# 从 Release 下载的参考动作库
+/supermimic-ref-motions-*.tar.gz
+/data/
+
+# 自己训练、评测、导出的产物
+/runs/
+/exam/
+/result/
+wandb/
+lightning_logs/
+*.mp4
+
+# notebook 跑完留下的权重、录像印样与导出的舞和配乐
+notebooks/**/*.ckpt
+notebooks/**/*.png
+notebooks/**/*.mdm
+notebooks/**/*.wav

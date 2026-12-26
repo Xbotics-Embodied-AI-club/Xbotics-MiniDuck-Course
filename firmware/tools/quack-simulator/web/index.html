@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>鸭叫合成器 · MicroDuck</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: #f4f5f2;
+    color: #1f2522;
+    font: 14px/1.5 system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .topbar {
+    background: #1f3b2c;
+    color: #f2f6f2;
+    padding: 11px 24px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand { font-size: 16px; font-weight: 650; letter-spacing: .02em; }
+  .brand span { font-weight: 400; opacity: .65; }
+  .topnote { font-size: 12px; opacity: .6; white-space: nowrap; }
+
+  main { max-width: 1240px; margin: 0 auto; padding: 18px 24px 84px; }
+
+  .panel {
+    background: #fff;
+    border: 1px solid #e2e5df;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+  .field { display: flex; align-items: center; gap: 7px; }
+  .field > label { font-size: 13px; color: #4a534d; white-space: nowrap; }
+  .sep { width: 1px; height: 26px; background: #e6e8e3; }
+
+  select, input[type="text"], input[type="number"] {
+    font: inherit;
+    font-size: 13px;
+    color: #1f2522;
+    background: #fff;
+    border: 1px solid #cfd5cc;
+    border-radius: 7px;
+    padding: 5px 8px;
+    height: 32px;
+  }
+  select:focus, input:focus { outline: 2px solid #9fc4ae; outline-offset: 1px; }
+
+  .btn {
+    font: inherit;
+    font-size: 13px;
+    height: 32px;
+    padding: 0 13px;
+    border: 1px solid #cfd5cc;
+    border-radius: 7px;
+    background: #fbfcfa;
+    color: #24302a;
+    cursor: pointer;
+  }
+  .btn:hover { background: #f1f4ef; }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary {
+    background: #2f6b4f;
+    border-color: #2f6b4f;
+    color: #fff;
+    font-weight: 600;
+    padding: 0 22px;
+  }
+  .btn.primary:hover { background: #285c44; }
+  .btn:disabled { opacity: .55; cursor: default; }
+
+  .check { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #4a534d; cursor: pointer; }
+  .check input { width: 15px; height: 15px; accent-color: #2f6b4f; }
+
+  .params { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+  .col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .card { margin-bottom: 0; }
+  .card h2 {
+    margin: 0 0 10px;
+    font-size: 12px;
+    font-weight: 650;
+    letter-spacing: .09em;
+    color: #2f6b4f;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 128px minmax(0, 1fr) 64px;
+    gap: 12px;
+    align-items: center;
+    padding: 3px 0;
+  }
+  .name { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+  .cn { font-size: 13px; color: #26302a; }
+  .en {
+    font-size: 10px;
+    color: #8b938c;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  input[type="range"] {
+    width: 100%;
+    margin: 0;
+    height: 18px;
+    accent-color: #2f6b4f;
+    cursor: pointer;
+  }
+  .val {
+    font-size: 12px;
+    color: #2f3b34;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .statusbar {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    background: #fff;
+    border-top: 1px solid #e2e5df;
+    padding: 9px 24px;
+    font-size: 12px;
+    color: #4a534d;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .statusbar b { font-weight: 600; color: #1f3b2c; }
+
+  @media (max-width: 900px) {
+    .params { grid-template-columns: 1fr; }
+    .topnote { display: none; }
+    .row { grid-template-columns: 110px minmax(0, 1fr) 60px; gap: 8px; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">鸭叫合成器 <span>· MicroDuck</span></div>
+  <div class="topnote">48 kHz · 与固件同源的叫声引擎</div>
+</header>
+
+<main>
+  <section class="panel controls">
+    <div class="field">
+      <label for="tag">叫声类型</label>
+      <select id="tag"></select>
+    </div>
+    <div class="field">
+      <label for="variant">变体</label>
+      <input id="variant" type="number" min="0" max="11" step="1" value="0" style="width:64px">
+      <button class="btn" id="randomVariant">随机变体</button>
+    </div>
+    <div class="sep"></div>
+    <div class="field">
+      <label for="seed">种子</label>
+      <input id="seed" type="text" inputmode="numeric" value="100" style="width:124px">
+      <button class="btn" id="loadSeed">载入种子</button>
+    </div>
+  </section>
+
+  <section class="panel controls">
+    <button class="btn primary" id="play">播放</button>
+    <button class="btn" id="stop">停止</button>
+    <div class="sep"></div>
+    <button class="btn" id="randomPersonality">随机个性</button>
+    <button class="btn" id="reset">重置默认</button>
+    <div class="sep"></div>
+    <div class="field">
+      <select id="format" style="width:200px">
+        <option value="48000">48 kHz / 16 bit · 保真</option>
+        <option value="16000">16 kHz / 16 bit · 固件</option>
+      </select>
+      <button class="btn" id="export">导出 WAV</button>
+    </div>
+    <button class="btn" id="exportBoard" title="按当前参数渲染 27 段板上命名的 16 kHz WAV，打成 zip；解压后在机器人文件页（83 口）多选上传">导出板上叫声（zip）</button>
+    <label class="check"><input type="checkbox" id="auto"> 自动试听（松开滑块即播放）</label>
+  </section>
+
+  <section class="params" id="params"></section>
+</main>
+
+<div class="statusbar" id="status">就绪 · 点击播放试听</div>
+
+<script>
+"use strict";
+
+/* ============================================================ constants */
+const SR = 48000;
+const TUNED_SR = 22050;
+const TAU = Math.PI * 2;
+const M64 = (1n << 64n) - 1n;
+
+/* ============================================================ rng (rng.rs) */
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32(bytes) {
+  let crc = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) crc = CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+  return (~crc) >>> 0;
+}
+
+class Rng {
+  constructor(seed) {
+    let x = BigInt(seed >>> 0);
+    this.s = new Array(4);
+    for (let i = 0; i < 4; i++) {
+      x = (x + 0x9E3779B97F4A7C15n) & M64;
+      let z = x;
+      z = ((z ^ (z >> 30n)) * 0xBF58476D1CE4E5B9n) & M64;
+      z = ((z ^ (z >> 27n)) * 0x94D049BB133111EBn) & M64;
+      z ^= z >> 31n;
+      this.s[i] = z;
+    }
+    this.spare = null;
+  }
+
+  nextU64() {
+    const s = this.s;
+    let result = (s[0] + s[3]) & M64;
+    result = ((result << 23n) | (result >> 41n)) & M64;
+    result = (result + s[0]) & M64;
+    const t = (s[1] << 17n) & M64;
+    s[2] ^= s[0];
+    s[3] ^= s[1];
+    s[1] ^= s[2];
+    s[0] ^= s[3];
+    s[2] ^= t;
+    s[3] = ((s[3] << 45n) | (s[3] >> 19n)) & M64;
+    return result;
+  }
+
+  random() {
+    return Number(this.nextU64() >> 11n) * (1 / 9007199254740992);
+  }
+
+  uniform(lo, hi) { return lo + (hi - lo) * this.random(); }
+
+  integers(lo, hi) { return lo + Math.floor(this.random() * (hi - lo)); }
+
+  choice(list) { return list[this.integers(0, list.length)]; }
+
+  standardNormal() {
+    if (this.spare !== null) {
+      const z = this.spare;
+      this.spare = null;
+      return z;
+    }
+    const r = 1 - this.random();
+    const theta = TAU * this.random();
+    const mag = Math.sqrt(-2 * Math.log(r));
+    this.spare = mag * Math.sin(theta);
+    return mag * Math.cos(theta);
+  }
+}
+
+/* ============================================================ personality */
+const N_HARM = 7;
+
+class Personality {
+  constructor(values) { Object.assign(this, values); }
+
+  static fromSeed(seed) {
+    const rng = new Rng(seed);
+    const register = rng.choice([-1, 0, 0, 1]) + rng.uniform(-0.4, 0.4);
+    const base = rng.uniform(160, 380);
+    const pitch = Math.min(620, Math.max(110, base * Math.pow(2, register * 0.45)));
+    return new Personality({
+      seed,
+      pitch_center_hz: pitch,
+      register,
+      pitch_spread: rng.uniform(0.4, 1.2),
+      glide_bias: rng.uniform(-1, 1),
+      brightness: rng.uniform(0.05, 0.55),
+      tilt: rng.uniform(1.4, 2.8),
+      nasal: rng.uniform(0.1, 1.0),
+      harmonic_skew: rng.uniform(-1, 1),
+      formant_n: rng.integers(1, 6),
+      formant_gain: rng.uniform(0, 1.4),
+      vibrato_rate_hz: rng.uniform(3.5, 9.5),
+      vibrato_depth: rng.uniform(0, 0.7),
+      jitter_depth: rng.uniform(0.03, 0.35),
+      breath: rng.uniform(0, 0.30),
+      quackiness: rng.uniform(0.2, 1.0),
+      am_rate_hz: rng.uniform(18, 55),
+      am_depth: rng.uniform(0.15, 0.70),
+      warble_hz: rng.uniform(7, 18),
+      warble_depth: rng.uniform(0, 1.4),
+      attack_sharpness: rng.uniform(0, 1),
+      speed: rng.uniform(0.82, 1.22),
+    });
+  }
+
+  variantRng(tag, variant) {
+    let h = (BigInt(this.seed) * 1000003n) & M64;
+    h ^= BigInt(crc32(new TextEncoder().encode(tag)));
+    h ^= (BigInt(variant) * 2654435761n) & M64;
+    return new Rng(Number(h & 0xFFFFFFFFn));
+  }
+
+  harmonics() {
+    const out = [];
+    for (let n = 1; n <= N_HARM; n++) {
+      const base = 1 / Math.pow(n, this.tilt);
+      const highLift = this.brightness * Math.pow(n / N_HARM, 1.5);
+      const nasal = this.nasal * ((n === 2 || n === 3) ? 0.6 : 0);
+      let skew;
+      if (this.harmonic_skew >= 0) {
+        skew = this.harmonic_skew * (n % 2 === 0 ? 0.4 : -0.2);
+      } else {
+        skew = -this.harmonic_skew * (n % 2 === 0 ? -0.3 : 0.4);
+      }
+      const formant = n === this.formant_n ? this.formant_gain : 0;
+      out.push(Math.max(base + highLift + nasal + skew + formant * base * 1.5, 0));
+    }
+    out[0] = Math.max(out[0], 0.7);
+    return out;
+  }
+}
+
+const DEFAULT_SEED = 100;
+const DEFAULT_PERSONALITY = Personality.fromSeed(DEFAULT_SEED);
+
+/* ============================================================ synth.rs */
+function tAxis(duration) {
+  const n = Math.max(1, Math.floor(duration * SR + 0.5));
+  const t = new Float64Array(n);
+  for (let i = 0; i < n; i++) t[i] = i / SR;
+  return t;
+}
+
+function lerp(t, points) {
+  const n = t.length;
+  const out = new Float64Array(n);
+  let j = 0;
+  const last = points.length - 1;
+  for (let i = 0; i < n; i++) {
+    const x = t[i];
+    if (x <= points[0][0]) { out[i] = points[0][1]; continue; }
+    if (x >= points[last][0]) { out[i] = points[last][1]; continue; }
+    while (j < last - 1 && x > points[j + 1][0]) j++;
+    const x0 = points[j][0], y0 = points[j][1];
+    const x1 = points[j + 1][0], y1 = points[j + 1][1];
+    out[i] = x1 <= x0 ? y1 : y0 + (y1 - y0) * (x - x0) / (x1 - x0);
+  }
+  return out;
+}
+
+function expdecay(t, attackS, decayS) {
+  const attack = Math.max(attackS, 1e-4);
+  const decay = Math.max(decayS, 1e-4);
+  const out = new Float64Array(t.length);
+  for (let i = 0; i < t.length; i++) {
+    const x = t[i];
+    const a = Math.min(1, Math.max(0, x / attack));
+    out[i] = a * Math.exp(-Math.max(x - attack, 0) / decay);
+  }
+  return out;
+}
+
+function bell(t, attackS, releaseS) {
+  const total = t.length ? t[t.length - 1] : 0;
+  const relStart = Math.max(total - releaseS, 0);
+  const attack = Math.max(attackS, 1e-4);
+  const release = Math.max(releaseS, 1e-4);
+  const out = new Float64Array(t.length);
+  for (let i = 0; i < t.length; i++) {
+    const x = t[i];
+    let v = 1;
+    if (x < attackS) v = x / attack;
+    if (x > relStart) v = Math.max(1 - (x - relStart) / release, 0);
+    out[i] = Math.min(1, Math.max(0, v));
+  }
+  return out;
+}
+
+function phaseFromFreq(freq) {
+  const out = new Float64Array(freq.length);
+  let acc = 0;
+  for (let i = 0; i < freq.length; i++) {
+    acc += freq[i];
+    out[i] = TAU * acc / SR;
+  }
+  return out;
+}
+
+function harmonicOsc(phase, weights) {
+  const out = new Float64Array(phase.length);
+  for (let h = 0; h < weights.length; h++) {
+    const w = weights[h];
+    if (w === 0) continue;
+    const n = h + 1;
+    for (let i = 0; i < phase.length; i++) out[i] += w * Math.sin(n * phase[i]);
+  }
+  return out;
+}
+
+function vibrato(t, rateHz, depthSemitones, phase) {
+  const out = new Float64Array(t.length);
+  if (rateHz <= 0 || depthSemitones <= 0) { out.fill(1); return out; }
+  for (let i = 0; i < t.length; i++) {
+    const lfo = Math.sin(TAU * rateHz * t[i] + phase);
+    out[i] = Math.pow(2, depthSemitones * lfo / 12);
+  }
+  return out;
+}
+
+function movingAverageSame(x, k) {
+  const n = x.length;
+  const prefix = new Float64Array(n + 1);
+  for (let i = 0; i < n; i++) prefix[i + 1] = prefix[i] + x[i];
+  const offset = Math.floor((k - 1) / 2);
+  const out = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    const hi = Math.min(i + offset + 1, n);
+    const lo = Math.max(i + offset + 1 - k, 0);
+    out[i] = (prefix[hi] - prefix[lo]) / k;
+  }
+  return out;
+}
+
+function jitter(t, depthSemitones, rng) {
+  const n = t.length;
+  const out = new Float64Array(n);
+  if (depthSemitones <= 0) { out.fill(1); return out; }
+  const raw = new Float64Array(n);
+  for (let i = 0; i < n; i++) raw[i] = rng.standardNormal();
+  const window = Math.max(1, Math.floor(64 * SR / TUNED_SR + 0.5));
+  const smoothed = movingAverageSame(raw, window);
+  for (let i = 0; i < n; i++) out[i] = Math.pow(2, depthSemitones * smoothed[i] / 12);
+  return out;
+}
+
+function pinkNoise(n, rng) {
+  const a = Math.pow(0.985, TUNED_SR / SR);
+  const out = new Float64Array(n);
+  let leak = 0;
+  for (let i = 0; i < n; i++) {
+    leak = a * leak + rng.standardNormal();
+    out[i] = leak;
+  }
+  let peak = 0;
+  for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(out[i]));
+  peak += 1e-9;
+  for (let i = 0; i < n; i++) out[i] /= peak;
+  return out;
+}
+
+function click(n, rng, length) {
+  const out = new Float64Array(n);
+  const l = Math.min(length, n);
+  for (let i = 0; i < l; i++) {
+    const fade = 1 - i / l;
+    out[i] = rng.uniform(-1, 1) * fade * fade;
+  }
+  return out;
+}
+
+function normalise(x, peakDbfs) {
+  let peak = 0;
+  for (let i = 0; i < x.length; i++) peak = Math.max(peak, Math.abs(x[i]));
+  peak += 1e-9;
+  const gain = Math.pow(10, peakDbfs / 20) / peak;
+  for (let i = 0; i < x.length; i++) x[i] *= gain;
+}
+
+function concat(parts) {
+  let n = 0;
+  for (const p of parts) n += p.length;
+  const out = new Float64Array(n);
+  let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
+}
+
+function peakDbfs(x) {
+  let peak = 0;
+  for (let i = 0; i < x.length; i++) peak = Math.max(peak, Math.abs(x[i]));
+  return 20 * Math.log10(Math.max(peak, 1e-12));
+}
+
+/* ============================================================ voices.rs */
+function attack(p, dur, snappy) {
+  const soft = 0.04 * dur;
+  const sharp = 0.003 * dur;
+  return Math.max(soft + (sharp - soft) * p.attack_sharpness * snappy, 0.001);
+}
+
+function voice(p, t, freq, rng, amScale, breathScale) {
+  const n = t.length;
+  const vib = vibrato(t, p.vibrato_rate_hz, p.vibrato_depth, rng.uniform(0, TAU));
+  const jit = jitter(t, p.jitter_depth, rng);
+  const f = new Float64Array(n);
+  for (let i = 0; i < n; i++) f[i] = freq[i] * vib[i] * jit[i];
+
+  const body = harmonicOsc(phaseFromFreq(f), p.harmonics());
+
+  const amD = p.am_depth * amScale * p.quackiness;
+  if (amD > 0.01) {
+    const rate = TAU * p.am_rate_hz;
+    for (let i = 0; i < n; i++) {
+      body[i] *= 1 - amD * (0.5 + 0.5 * Math.sin(rate * t[i]));
+    }
+  }
+
+  const breath = p.breath * breathScale;
+  if (breath > 0) {
+    const nz = pinkNoise(n, rng);
+    for (let i = 0; i < n; i++) body[i] += breath * nz[i];
+  }
+  return body;
+}
+
+function alarm(p, variant) {
+  const rng = p.variantRng("alarm", variant);
+  const dur = (0.20 + 0.12 * rng.random()) / p.speed;
+  const t = tAxis(dur);
+  const f0 = p.pitch_center_hz * (1.25 + 0.35 * p.pitch_spread) * (0.94 + 0.12 * rng.random());
+  const peakMul = 1.15 + 0.25 * p.pitch_spread + 0.10 * rng.random();
+  const fallMul = 0.75 + 0.20 * (1 - p.pitch_spread);
+  const freq = lerp(t, [[0, f0], [0.05 * dur, f0 * peakMul], [dur, f0 * fallMul]]);
+  const env = expdecay(t, attack(p, dur, 1), dur * (0.40 + 0.20 * rng.random()));
+  const sig = voice(p, t, freq, rng, 0.5, 1);
+  for (let i = 0; i < t.length; i++) sig[i] *= env[i];
+  const crackle = 0.04 + 0.10 * p.brightness;
+  for (let i = 0; i < t.length; i++) sig[i] += crackle * rng.standardNormal() * env[i];
+  normalise(sig, -3);
+  return sig;
+}
+
+function greetSyllable(p, rng, durScale, f0Scale) {
+  const dur = (0.32 + 0.25 * rng.random()) * durScale / p.speed;
+  const t = tAxis(dur);
+  const f0 = p.pitch_center_hz * (0.9 + 0.15 * rng.random()) * f0Scale;
+  const bias = p.glide_bias;
+  const bend = 0.10 + 0.15 * p.pitch_spread;
+  const start = f0 * (1 - bias * bend * 0.5);
+  const mid = f0 * (1 + bias * bend);
+  const end = f0 * (1 - bias * bend * 0.3) * (0.92 + 0.08 * rng.random());
+  const freq = lerp(t, [[0, start], [0.18 * dur, mid], [dur, end]]);
+  const env = expdecay(t, attack(p, dur, 0.5), dur * 0.7);
+  const sig = voice(p, t, freq, rng, 1, 1);
+  for (let i = 0; i < t.length; i++) sig[i] *= env[i];
+  return sig;
+}
+
+function greet(p, variant) {
+  const rng = p.variantRng("greet", variant);
+  const parts = [greetSyllable(p, rng, 1, 1)];
+  if (rng.random() < 0.4) {
+    const gapN = Math.floor((0.05 + 0.06 * rng.random()) / p.speed * SR);
+    parts.push(new Float64Array(gapN));
+    const f0Scale = 0.95 + 0.06 * rng.random();
+    parts.push(greetSyllable(p, rng, 0.8, f0Scale));
+  }
+  const sig = concat(parts);
+  normalise(sig, -3);
+  return sig;
+}
+
+function inquire(p, variant) {
+  const rng = p.variantRng("inquire", variant);
+  const dur = (0.42 + 0.25 * rng.random()) / p.speed;
+  const t = tAxis(dur);
+  const f0 = p.pitch_center_hz * (0.88 + 0.10 * rng.random());
+  const rise = 1.15 + 0.50 * p.pitch_spread + 0.20 * Math.max(p.glide_bias, 0) + 0.10 * rng.random();
+  const freq = lerp(t, [[0, f0 * 0.92], [0.30 * dur, f0 * 0.95], [dur, f0 * rise]]);
+  const env = bell(t, dur * (0.06 + 0.10 * (1 - p.attack_sharpness)), dur * 0.32);
+  const sig = voice(p, t, freq, rng, 0.6, 1);
+  for (let i = 0; i < t.length; i++) sig[i] *= env[i];
+  normalise(sig, -3);
+  return sig;
+}
+
+function peck(p, variant) {
+  const rng = p.variantRng("peck", variant);
+  const dur = (0.16 + 0.12 * rng.random()) / p.speed;
+  const t = tAxis(dur);
+  const f0 = p.pitch_center_hz * (0.45 + 0.20 * rng.random());
+  const freq = lerp(t, [[0, f0 * 1.5], [0.04 * dur, f0], [dur, f0 * 0.80]]);
+  const env = expdecay(t, attack(p, dur, 1), dur * 0.35);
+  const body = voice(p, t, freq, rng, 0.3, 0.5);
+  for (let i = 0; i < t.length; i++) body[i] *= env[i];
+  const clickLen = Math.floor((0.003 + 0.006 * p.attack_sharpness) * SR);
+  const clickGain = 0.4 + 0.4 * p.attack_sharpness;
+  const c = click(t.length, rng, clickLen);
+  for (let i = 0; i < t.length; i++) body[i] += clickGain * c[i];
+  normalise(body, -3);
+  return body;
+}
+
+function chirpSyllable(p, rng, f0, dur, contour) {
+  const t = tAxis(dur);
+  const warble = vibrato(t, p.warble_hz, p.warble_depth, rng.uniform(0, TAU));
+  const shape = lerp(t, contour);
+  const freq = new Float64Array(t.length);
+  for (let i = 0; i < t.length; i++) freq[i] = f0 * shape[i] * warble[i];
+  const env = expdecay(t, attack(p, dur, 0.7), dur * 0.55);
+  const soft = Object.assign(Object.create(Personality.prototype), p, {
+    quackiness: p.quackiness * 0.2,
+    brightness: p.brightness * 0.5,
+    formant_gain: p.formant_gain * 0.5,
+  });
+  const sig = voice(soft, t, freq, rng, 1, 0.4);
+  for (let i = 0; i < t.length; i++) sig[i] *= env[i];
+  return sig;
+}
+
+function chirp(p, variant) {
+  const rng = p.variantRng("chirp", variant);
+  const shape = variant % 4;
+  const f0 = p.pitch_center_hz * (0.95 + 0.75 * rng.random());
+  let sig;
+  if (shape === 0) {
+    const dur = (0.10 + 0.10 * rng.random()) / p.speed;
+    const peak = 1.12 + 0.10 * rng.random();
+    sig = chirpSyllable(p, rng, f0, dur, [[0, 0.88], [0.5 * dur, peak], [dur, 1.05]]);
+  } else if (shape === 1) {
+    const dur = (0.10 + 0.10 * rng.random()) / p.speed;
+    const start = 1.12 + 0.10 * rng.random();
+    sig = chirpSyllable(p, rng, f0, dur, [[0, start], [0.3 * dur, 1.0], [dur, 0.78]]);
+  } else if (shape === 2) {
+    const dur = (0.22 + 0.14 * rng.random()) / p.speed;
+    const trill = Object.assign(Object.create(Personality.prototype), p, {
+      warble_depth: Math.max(p.warble_depth, 0.7) * 1.6,
+    });
+    sig = chirpSyllable(trill, rng, f0, dur, [[0, 1.0], [0.5 * dur, 1.06], [dur, 0.94]]);
+  } else {
+    const dur = (0.08 + 0.05 * rng.random()) / p.speed;
+    const parts = [chirpSyllable(p, rng, f0, dur, [[0, 0.95], [0.4 * dur, 1.10], [dur, 0.88]])];
+    parts.push(new Float64Array(Math.floor((0.03 + 0.03 * rng.random()) / p.speed * SR)));
+    const durB = dur * 0.9;
+    const f0B = f0 * (0.92 + 0.10 * rng.random());
+    parts.push(chirpSyllable(p, rng, f0B, durB, [[0, 0.95], [0.4 * durB, 1.10], [durB, 0.88]]));
+    sig = concat(parts);
+  }
+  normalise(sig, -6);
+  return sig;
+}
+
+function coo(p, variant) {
+  const rng = p.variantRng("coo", variant);
+  const dur = (0.85 + 0.55 * rng.random()) / p.speed;
+  const t = tAxis(dur);
+  const f0 = p.pitch_center_hz * (0.42 + 0.15 * (1 - p.attack_sharpness)) * (0.94 + 0.12 * rng.random());
+  const drift = 1 + 0.05 * rng.random() + 0.04 * p.glide_bias;
+  const freq = lerp(t, [[0, f0 * 0.94], [dur * 0.5, f0 * drift], [dur, f0 * 0.90]]);
+  const env = bell(t, dur * (0.18 + 0.10 * (1 - p.attack_sharpness)), dur * 0.30);
+  const soft = Object.assign(Object.create(Personality.prototype), p, {
+    breath: Math.max(p.breath, 0.12) + 0.10,
+    quackiness: p.quackiness * 0.25,
+    am_rate_hz: p.am_rate_hz * 0.30,
+    vibrato_rate_hz: p.vibrato_rate_hz * 0.45,
+    vibrato_depth: p.vibrato_depth * 0.7,
+  });
+  const sig = voice(soft, t, freq, rng, 1, 1);
+  for (let i = 0; i < t.length; i++) sig[i] *= env[i];
+  normalise(sig, -5);
+  return sig;
+}
+
+function wheeeSegments(p, variant) {
+  const rng = p.variantRng("wheee", variant);
+  const dStart = (0.80 + 0.30 * rng.random()) / p.speed;
+  const dLoop = (1.60 + 0.60 * rng.random()) / p.speed;
+  const dEnd = (0.55 + 0.25 * rng.random()) / p.speed;
+  const total = dStart + dLoop + dEnd;
+  const t = tAxis(total);
+  const t1 = dStart, t2 = dStart + dLoop;
+
+  const f0 = p.pitch_center_hz * (0.95 + 0.10 * rng.random());
+  const top = 1.6 + 0.5 * p.pitch_spread + 0.25 * rng.random();
+  const base = lerp(t, [
+    [0, f0 * 0.85],
+    [0.15 * dStart, f0],
+    [t1, f0 * top],
+    [t2, f0 * top],
+    [t2 + 0.25 * dEnd, f0 * top * 1.04],
+    [total, f0 * 0.60],
+  ]);
+  const wobHz = 4.5 + 3.0 * rng.random();
+  const swell = lerp(t, [[0, 0.15], [t1, 1.0], [total, 1.0]]);
+  const freq = new Float64Array(t.length);
+  for (let i = 0; i < t.length; i++) {
+    const wob = Math.sin(TAU * wobHz * t[i]);
+    freq[i] = base[i] * Math.pow(2, 0.5 * swell[i] * wob / 12);
+  }
+
+  const env = lerp(t, [[0, 0], [Math.min(0.06, 0.5 * dStart), 1], [t2 + 0.40 * dEnd, 1], [total, 0]]);
+  const joy = Object.assign(Object.create(Personality.prototype), p, {
+    vibrato_depth: p.vibrato_depth * 0.5,
+    quackiness: p.quackiness * 0.5,
+  });
+  const sig = voice(joy, t, freq, rng, 0.5, 0.5);
+  for (let i = 0; i < t.length; i++) sig[i] *= env[i];
+  normalise(sig, -4);
+
+  const n1 = Math.floor(t1 * SR);
+  const n2 = Math.floor(t2 * SR);
+  const start = sig.slice(0, n1);
+  const loop = sig.slice(n1, n2);
+  const end = sig.slice(n2);
+  const nx = Math.min(Math.floor(0.08 * SR), Math.floor(loop.length / 2), n1);
+  for (let i = 0; i < nx; i++) {
+    const w = i / Math.max(nx - 1, 1);
+    const tail = loop.length - nx + i;
+    loop[tail] = (1 - w) * loop[tail] + w * sig[n1 - nx + i];
+  }
+  return [start, loop, end];
+}
+
+function wheee(p, variant) {
+  const [start, loop, end] = wheeeSegments(p, variant);
+  return concat([start, loop, loop, end]);
+}
+
+const TAGS = [
+  { tag: "alarm", label: "报警", fn: alarm },
+  { tag: "greet", label: "打招呼", fn: greet },
+  { tag: "inquire", label: "询问", fn: inquire },
+  { tag: "peck", label: "啄一下", fn: peck },
+  { tag: "chirp", label: "啾一声", fn: chirp },
+  { tag: "coo", label: "嘀咕", fn: coo },
+  { tag: "wheee", label: "滑行", fn: wheee },
+];
+const TAG_FN = Object.fromEntries(TAGS.map(t => [t.tag, t.fn]));
+
+function variantCount(tag) {
+  if (tag === "greet" || tag === "chirp") return 12;
+  if (tag === "wheee") return 6;
+  return 10;
+}
+
+function render(tag, p, variant) {
+  const fn = TAG_FN[tag];
+  if (!fn) throw new Error("unknown tag " + tag);
+  return Float32Array.from(fn(p, variant));
+}
+
+/* ============================================================ wav export */
+function resample(samples, srIn, srOut) {
+  if (srIn === srOut) return samples;
+  const ratio = srIn / srOut;
+  const M = 32;
+  const taps = 2 * M + 1;
+  const fc = 0.45 * srOut / srIn;
+  const h = new Float64Array(taps);
+  let sum = 0;
+  for (let k = 0; k < taps; k++) {
+    const m = k - M;
+    const sinc = m === 0 ? 2 * fc : Math.sin(TAU * fc * m) / (Math.PI * m);
+    const win = 0.5 + 0.5 * Math.cos(Math.PI * m / M);
+    h[k] = sinc * win;
+    sum += h[k];
+  }
+  for (let k = 0; k < taps; k++) h[k] /= sum;
+
+  const n = samples.length;
+  const filtered = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    let acc = 0;
+    for (let k = 0; k < taps; k++) {
+      const j = i + k - M;
+      if (j >= 0 && j < n) acc += h[k] * samples[j];
+    }
+    filtered[i] = acc;
+  }
+
+  // 与固件流水线的 resample_poly 一致：输出长度向上取整
+  const nOut = Math.max(1, Math.ceil(n / ratio));
+  const out = new Float32Array(nOut);
+  for (let i = 0; i < nOut; i++) {
+    const pos = Math.min(i * ratio, n - 1);
+    const i0 = Math.floor(pos);
+    const i1 = Math.min(i0 + 1, n - 1);
+    const frac = pos - i0;
+    out[i] = filtered[i0] * (1 - frac) + filtered[i1] * frac;
+  }
+  return out;
+}
+
+function encodeWav(samples, sr) {
+  const n = samples.length;
+  const buffer = new ArrayBuffer(44 + n * 2);
+  const view = new DataView(buffer);
+  const ascii = (offset, text) => {
+    for (let i = 0; i < text.length; i++) view.setUint8(offset + i, text.charCodeAt(i));
+  };
+  ascii(0, "RIFF");
+  view.setUint32(4, 36 + n * 2, true);
+  ascii(8, "WAVE");
+  ascii(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sr, true);
+  view.setUint32(28, sr * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  ascii(36, "data");
+  view.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) {
+    const v = Math.max(-32768, Math.min(32767, Math.trunc(samples[i] * 32767)));
+    view.setInt16(44 + i * 2, v, true);
+  }
+  return buffer;
+}
+
+/* ============================================================ 板上叫声 */
+/* 固件开机从文件区读叫声：16 kHz / 16 位 / 单声道 WAV，文件名 <叫法>_<变体号>.wav（规则在固件
+   lib/assets/src/asset_layout.h，与桌面版 quack_sim.py 的 BOARD_* 同一套）。wheee 拆成开始 / 循环 / 结束三段。 */
+const BOARD_RATE = 16000;
+const BOARD_VARIANTS = 3;
+const BOARD_TAGS = ["alarm", "greet", "inquire", "peck", "chirp", "coo"];
+const BOARD_WHEEE_PARTS = ["wheee_start", "wheee_loop", "wheee_end"];
+
+function pcmToInt16(samples, label) {
+  if (!samples || samples.length === 0) throw new Error(label + " 长度为 0");
+  const pcm = new Int16Array(samples.length);
+  let peak = 0;
+  for (let i = 0; i < samples.length; i++) {
+    const v = samples[i];
+    if (!Number.isFinite(v)) throw new Error(label + " 含非有限值");
+    const s = Math.max(-32768, Math.min(32767, Math.trunc(v * 32767)));
+    pcm[i] = s;
+    if (Math.abs(s) > peak) peak = Math.abs(s);
+  }
+  return { pcm, peak };
+}
+
+function paramsFingerprint(p) {
+  const parts = PARAMS.map(spec => {
+    const v = p[spec.key];
+    const text = spec.dec === 0 ? String(Math.round(v)) : v.toFixed(6);
+    return JSON.stringify(spec.key) + ":" + text;
+  });
+  const json = "{" + parts.join(",") + "}";
+  const input = p.seed + "|" + json;
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < input.length; i++) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return { json, hash: "0x" + hash.toString(16).padStart(8, "0") };
+}
+
+/* 按板上的命名渲染 27 段：[{ stem, samples（16 kHz 浮点）, pcm（int16，用于核对与统计） }] */
+function boardSounds(p) {
+  const sounds = [];
+  const add = (stem, floats) => {
+    const samples = resample(floats, SR, BOARD_RATE);
+    sounds.push({ stem, samples, pcm: pcmToInt16(samples, stem).pcm });
+  };
+  for (const tag of BOARD_TAGS) {
+    for (let v = 0; v < BOARD_VARIANTS; v++) add(tag + "_" + v, TAG_FN[tag](p, v));
+  }
+  const joy = [];
+  for (let v = 0; v < BOARD_VARIANTS; v++) joy.push(wheeeSegments(p, v));
+  BOARD_WHEEE_PARTS.forEach((name, part) => {
+    for (let v = 0; v < BOARD_VARIANTS; v++) add(name + "_" + v, joy[v][part]);
+  });
+  if (sounds.length !== 27) throw new Error("段数应为 27，实际 " + sounds.length);
+  return sounds;
+}
+
+/* 不压缩（stored）的 zip：WAV 再压也省不了多少，解压工具都认；校验和用上面 rng 那节的 crc32 */
+function zipStore(files) {
+  const now = new Date();
+  const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+  const dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  const enc = new TextEncoder();
+  const locals = [];
+  const centrals = [];
+  let offset = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name);
+    const crc = crc32(f.data);
+    const head = new DataView(new ArrayBuffer(30));
+    head.setUint32(0, 0x04034b50, true);
+    head.setUint16(4, 10, true);
+    head.setUint16(10, dosTime, true);
+    head.setUint16(12, dosDate, true);
+    head.setUint32(14, crc, true);
+    head.setUint32(18, f.data.length, true);
+    head.setUint32(22, f.data.length, true);
+    head.setUint16(26, name.length, true);
+    locals.push(new Uint8Array(head.buffer), name, f.data);
+    const cen = new DataView(new ArrayBuffer(46));
+    cen.setUint32(0, 0x02014b50, true);
+    cen.setUint16(4, 20, true);
+    cen.setUint16(6, 10, true);
+    cen.setUint16(12, dosTime, true);
+    cen.setUint16(14, dosDate, true);
+    cen.setUint32(16, crc, true);
+    cen.setUint32(20, f.data.length, true);
+    cen.setUint32(24, f.data.length, true);
+    cen.setUint16(28, name.length, true);
+    cen.setUint32(42, offset, true);
+    centrals.push(new Uint8Array(cen.buffer), name);
+    offset += 30 + name.length + f.data.length;
+  }
+  const cdSize = centrals.reduce((n, a) => n + a.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, files.length, true);
+  end.setUint16(10, files.length, true);
+  end.setUint32(12, cdSize, true);
+  end.setUint32(16, offset, true);
+  return new Blob([...locals, ...centrals, new Uint8Array(end.buffer)], { type: "application/zip" });
+}
+
+/* 27 个 WAV + 记着种子与参数的 manifest.tsv，打成一个 zip */
+function buildBoardZip() {
+  const p = getPersonality();
+  const sounds = boardSounds(p);
+  const fp = paramsFingerprint(p);
+  const rows = [];
+  const files = [];
+  let samples = 0;
+  for (const s of sounds) {
+    files.push({ name: s.stem + ".wav", data: new Uint8Array(encodeWav(s.samples, BOARD_RATE)) });
+    let peak = 0;
+    for (let i = 0; i < s.pcm.length; i++) peak = Math.max(peak, Math.abs(s.pcm[i]));
+    rows.push([s.stem, s.pcm.length, (s.pcm.length / BOARD_RATE).toFixed(4),
+      (20 * Math.log10(Math.max(peak / 32767, 1e-12))).toFixed(2)].join("\t"));
+    samples += s.pcm.length;
+  }
+  const today = new Date().toISOString().slice(0, 10);
+  const manifest = "# quack-simulator 网页版导出：seed=" + p.seed + "，params_hash=" + fp.hash + "，" + today +
+    "；" + BOARD_RATE + " Hz / 16 位 / 单声道 WAV，文件名 = 板上 /audio/ 下的名字\n" +
+    "# params=" + fp.json + "\nname\tsamples\tseconds\tpeak_dbfs\n" + rows.join("\n") + "\n";
+  files.push({ name: "manifest.tsv", data: new TextEncoder().encode(manifest) });
+  const zip = zipStore(files);
+  return { zip, name: "quack-seed" + p.seed + "-" + fp.hash.slice(2) + ".zip", count: sounds.length, samples };
+}
+
+/* ============================================================ ui */
+const PARAM_GROUPS = [
+  { title: "音高", params: [
+    { label: "音高中心", key: "pitch_center_hz", min: 110, max: 620, step: 1, unit: "Hz", dec: 0 },
+    { label: "音区偏移", key: "register", min: -1.4, max: 1.4, step: 0.01, unit: "", dec: 2 },
+    { label: "滑音幅度", key: "pitch_spread", min: 0.4, max: 1.2, step: 0.01, unit: "", dec: 2 },
+    { label: "滑音偏向", key: "glide_bias", min: -1, max: 1, step: 0.01, unit: "", dec: 2 },
+  ]},
+  { title: "音色", params: [
+    { label: "明亮度", key: "brightness", min: 0.05, max: 0.55, step: 0.01, unit: "", dec: 2 },
+    { label: "谐波滚降", key: "tilt", min: 1.4, max: 2.8, step: 0.01, unit: "", dec: 2 },
+    { label: "鼻音", key: "nasal", min: 0.1, max: 1.0, step: 0.01, unit: "", dec: 2 },
+    { label: "谐波奇偶", key: "harmonic_skew", min: -1, max: 1, step: 0.01, unit: "", dec: 2 },
+    { label: "共振峰阶次", key: "formant_n", min: 1, max: 5, step: 1, unit: "", dec: 0 },
+    { label: "共振峰强度", key: "formant_gain", min: 0, max: 1.4, step: 0.01, unit: "", dec: 2 },
+  ]},
+  { title: "调制", params: [
+    { label: "颤音速率", key: "vibrato_rate_hz", min: 3.5, max: 9.5, step: 0.1, unit: "Hz", dec: 1 },
+    { label: "颤音深度", key: "vibrato_depth", min: 0, max: 0.7, step: 0.01, unit: "半音", dec: 2 },
+    { label: "抖动深度", key: "jitter_depth", min: 0.03, max: 0.35, step: 0.01, unit: "半音", dec: 2 },
+    { label: "气声", key: "breath", min: 0, max: 0.30, step: 0.01, unit: "", dec: 2 },
+    { label: "鸭嗓度", key: "quackiness", min: 0.2, max: 1.0, step: 0.01, unit: "", dec: 2 },
+    { label: "AM 速率", key: "am_rate_hz", min: 18, max: 55, step: 0.5, unit: "Hz", dec: 1 },
+    { label: "AM 深度", key: "am_depth", min: 0.15, max: 0.70, step: 0.01, unit: "", dec: 2 },
+    { label: "啭音速率", key: "warble_hz", min: 7, max: 18, step: 0.5, unit: "Hz", dec: 1 },
+    { label: "啭音深度", key: "warble_depth", min: 0, max: 1.4, step: 0.01, unit: "半音", dec: 2 },
+  ]},
+  { title: "包络 / 时序", params: [
+    { label: "起音锐度", key: "attack_sharpness", min: 0, max: 1, step: 0.01, unit: "", dec: 2 },
+    { label: "语速", key: "speed", min: 0.82, max: 1.22, step: 0.01, unit: "×", dec: 2 },
+  ]},
+];
+
+const PARAMS = PARAM_GROUPS.flatMap(g => g.params);
+const PARAM_BY_KEY = Object.fromEntries(PARAMS.map(p => [p.key, p]));
+const inputs = {};
+
+const $ = id => document.getElementById(id);
+const tagSelect = $("tag");
+const variantInput = $("variant");
+const seedInput = $("seed");
+const autoCheck = $("auto");
+const statusBar = $("status");
+const fmtSelect = $("format");
+
+for (const { tag, label } of TAGS) {
+  const opt = document.createElement("option");
+  opt.value = tag;
+  opt.textContent = label;
+  tagSelect.appendChild(opt);
+}
+tagSelect.value = "greet";
+
+function buildParams() {
+  const root = $("params");
+  for (let c = 0; c < 2; c++) {
+    const col = document.createElement("div");
+    col.className = "col";
+    for (const group of PARAM_GROUPS.slice(c * 2, c * 2 + 2)) {
+      const card = document.createElement("section");
+      card.className = "panel card";
+      const h = document.createElement("h2");
+      h.textContent = group.title;
+      card.appendChild(h);
+      for (const p of group.params) {
+        const row = document.createElement("div");
+        row.className = "row";
+        const name = document.createElement("div");
+        name.className = "name";
+        const cn = document.createElement("span");
+        cn.className = "cn";
+        cn.textContent = p.label;
+        const en = document.createElement("span");
+        en.className = "en";
+        en.textContent = p.key;
+        name.append(cn, en);
+
+        const input = document.createElement("input");
+        input.type = "range";
+        input.min = p.min;
+        input.max = p.max;
+        input.step = p.key === "formant_n" ? "1" : "any";
+        input.value = p.min;
+        input.setAttribute("aria-label", p.label);
+
+        const val = document.createElement("div");
+        val.className = "val";
+
+        input.addEventListener("input", () => updateValue(p, input, val));
+        input.addEventListener("change", schedulePreview);
+        inputs[p.key] = { input, val, spec: p };
+
+        row.append(name, input, val);
+        card.appendChild(row);
+        updateValue(p, input, val);
+      }
+      col.appendChild(card);
+    }
+    root.appendChild(col);
+  }
+}
+
+function formatValue(p, raw) {
+  const text = p.dec === 0 ? String(Math.round(raw)) : raw.toFixed(p.dec);
+  return p.unit ? text + " " + p.unit : text;
+}
+
+function updateValue(p, input, val) {
+  val.textContent = formatValue(p, parseFloat(input.value));
+}
+
+function setPersonality(p) {
+  for (const spec of PARAMS) {
+    const entry = inputs[spec.key];
+    const v = Math.min(spec.max, Math.max(spec.min, p[spec.key]));
+    entry.input.value = String(v);
+    updateValue(spec, entry.input, entry.val);
+  }
+  seedInput.value = String(p.seed);
+}
+
+function getPersonality() {
+  const values = { seed: parseSeed() };
+  for (const spec of PARAMS) {
+    let v = parseFloat(inputs[spec.key].input.value);
+    v = Math.min(spec.max, Math.max(spec.min, v));
+    values[spec.key] = spec.key === "formant_n" ? Math.round(v) : v;
+  }
+  return new Personality(Object.assign({}, DEFAULT_PERSONALITY, values));
+}
+
+function parseSeed() {
+  const text = seedInput.value.trim();
+  if (!/^\d+$/.test(text)) return DEFAULT_SEED;
+  return Number(BigInt(text) & 0xFFFFFFFFn);
+}
+
+function currentTag() { return tagSelect.value; }
+function currentVariant() {
+  const n = variantCount(currentTag());
+  const v = parseInt(variantInput.value, 10);
+  return Number.isFinite(v) ? Math.max(0, Math.min(v, n - 1)) : 0;
+}
+
+function setStatus(text) { statusBar.textContent = text; }
+
+function onTagChange() {
+  const n = variantCount(currentTag());
+  variantInput.max = String(n - 1);
+  if (currentVariant() !== parseInt(variantInput.value, 10) || parseInt(variantInput.value, 10) >= n) {
+    variantInput.value = "0";
+  }
+}
+
+/* ---- audio */
+let audioContext = null;
+let activeSource = null;
+let playJob = 0;
+
+function getContext() {
+  if (!audioContext) {
+    const Ctor = window.AudioContext || window.webkitAudioContext;
+    audioContext = new Ctor();
+  }
+  if (audioContext.state === "suspended") audioContext.resume();
+  return audioContext;
+}
+
+function stopAudio() {
+  if (activeSource) {
+    try { activeSource.stop(); } catch (e) { /* already stopped */ }
+    activeSource = null;
+  }
+}
+
+function playAudio(samples) {
+  const ctx = getContext();
+  const buffer = ctx.createBuffer(1, samples.length, SR);
+  buffer.copyToChannel(samples, 0);
+  const src = ctx.createBufferSource();
+  src.buffer = buffer;
+  src.connect(ctx.destination);
+  src.onended = () => { if (activeSource === src) activeSource = null; };
+  src.start();
+  activeSource = src;
+}
+
+function play() {
+  previewTimer = null;
+  const tag = currentTag();
+  const variant = currentVariant();
+  const p = getPersonality();
+  const job = ++playJob;
+  stopAudio();
+  setStatus("渲染中… " + tag + " v" + variant);
+  setTimeout(() => {
+    if (job !== playJob) return;
+    const t0 = performance.now();
+    let audio;
+    try {
+      audio = render(tag, p, variant);
+    } catch (err) {
+      setStatus("渲染失败：" + err.message);
+      return;
+    }
+    const elapsed = performance.now() - t0;
+    if (job !== playJob) return;
+    try {
+      playAudio(audio);
+    } catch (err) {
+      setStatus("播放失败：" + err.message);
+      return;
+    }
+    setStatus(
+      tag + " v" + variant + " · " + (audio.length / SR).toFixed(2) + " s · " +
+      audio.length.toLocaleString("en-US") + " 样点 @48 kHz · 渲染 " + elapsed.toFixed(0) +
+      " ms · 峰值 " + peakDbfs(audio).toFixed(1) + " dBFS"
+    );
+  }, 20);
+}
+
+function stop() {
+  ++playJob;
+  stopAudio();
+  setStatus("已停止");
+}
+
+let previewTimer = null;
+function schedulePreview() {
+  if (!autoCheck.checked) return;
+  if (previewTimer !== null) clearTimeout(previewTimer);
+  previewTimer = setTimeout(play, 160);
+}
+
+/* ---- export */
+function exportWav() {
+  const tag = currentTag();
+  const variant = currentVariant();
+  const sr = parseInt(fmtSelect.value, 10);
+  const audio = render(tag, getPersonality(), variant);
+  const data = sr === SR ? audio : resample(audio, SR, sr);
+  const bytes = encodeWav(data, sr);
+  const name = tag + "_v" + variant + (sr === SR ? "" : "_16k") + ".wav";
+  downloadBlob(new Blob([bytes], { type: "audio/wav" }), name);
+  setStatus("已导出 " + name + " · " + (data.length / sr).toFixed(2) + " s @ " + sr + " Hz / 16 bit");
+}
+
+function downloadBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+/* ---- wiring */
+buildParams();
+setPersonality(DEFAULT_PERSONALITY);
+onTagChange();
+
+tagSelect.addEventListener("change", () => { onTagChange(); });
+$("randomVariant").addEventListener("click", () => {
+  variantInput.value = String(Math.floor(Math.random() * variantCount(currentTag())));
+});
+$("loadSeed").addEventListener("click", () => {
+  const seed = parseSeed();
+  setPersonality(Personality.fromSeed(seed));
+  setStatus("已载入种子 " + seed + " 的个性");
+});
+seedInput.addEventListener("keydown", e => { if (e.key === "Enter") $("loadSeed").click(); });
+$("play").addEventListener("click", play);
+$("stop").addEventListener("click", stop);
+$("randomPersonality").addEventListener("click", () => {
+  const seed = Math.floor(Math.random() * 4294967296);
+  setPersonality(Personality.fromSeed(seed));
+  setStatus("随机个性：种子 " + seed);
+});
+$("reset").addEventListener("click", () => {
+  setPersonality(DEFAULT_PERSONALITY);
+  setStatus("已重置为默认鸭子（种子 " + DEFAULT_SEED + "）");
+});
+$("export").addEventListener("click", exportWav);
+$("exportBoard").addEventListener("click", () => {
+  setStatus("正在渲染板上叫声（27 段）…");
+  setTimeout(() => {
+    try {
+      const started = performance.now();
+      const result = buildBoardZip();
+      downloadBlob(result.zip, result.name);
+      const elapsed = Math.round(performance.now() - started);
+      setStatus(
+        "已导出 " + result.name + " · " + result.count + " 段 · " +
+        result.samples.toLocaleString("en-US") + " 样点 · " + result.zip.size.toLocaleString("en-US") +
+        " B · " + elapsed + " ms；解压后在机器人文件页（83 口）多选上传"
+      );
+    } catch (err) {
+      setStatus("导出失败：" + err.message);
+    }
+  }, 30);
+});
+
+/* test / integration hook */
+window.QuackSim = {
+  SR, TAU, Rng, Personality, TAGS, DEFAULT_SEED, DEFAULT_PERSONALITY,
+  render, variantCount, peakDbfs, resample, encodeWav, boardSounds, buildBoardZip,
+};
+</script>
+</body>
+</html>

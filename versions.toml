@@ -1,0 +1,46 @@
+# 当前版本的唯一声明。教程站的版本信息从这里读。
+
+[course]
+version = "v1.0.0-alpha.1"
+
+[hardware]
+id = "2026-11-26-hd1910"
+servo = "飞特 HD-1910"
+servo_key = "feetech/hd1910"
+board = "V0.2 头板 + 身体板"
+mass_kg = 0.7927
+
+[firmware]
+version = "1.0.0-alpha.1"
+dir = "firmware/1.0.0-alpha.1"
+
+[firmware.sha256]
+"0x0_bootloader.bin" = "c5829482a0ede1796630b42b56bafca29627513dc910629587ab09b60e3a0e68"
+"0x10000_firmware.bin" = "37e522822420bb726d9a0fc385915538c8b14553abe169c5518b3c2c8f50542c"
+"0x750000_srmodels.bin" = "2ccca44b0f1f1330ebdb7d0bc1402733dbb37b355449257f78f49be2fda2afa3"
+"0x8000_partitions.bin" = "6f364cf7df0833c51effe7e12a079055de070b4b5e82fbc86e83db8af32463d3"
+"0xa70000_assets.bin" = "c7d8e3f903f024d0c3e9ca93336bb457bdf1b16b27636ed47ec75ebbfe8e09bf"
+"0xe000_ota_data_initial.bin" = "7d2c7ac4888bfd75cd5f56e8d61f69595121183afc81556c876732fd3782c62f"
+
+[flash_tool]
+name = "乐鑫 Flash 下载工具"
+version = "3.9.11"
+release = "v1.0.0-alpha.1"
+file = "flash_download_tool_3.9.11.zip"
+sha256 = "c1fbf280aa04cd8fbe725bff74360fb0a7c83fbd49afcaf37f6c14a6575ea9bc"
+
+# 出厂策略：板上的名字 → policies/<硬件版本>/ 里那份 .mdp 的摘要
+[policies]
+"standup" = "c2028a1ca35ea83d551b634200512a98f00c9099315f53deeb0ca7f3a01ef789"
+"velstand-flat" = "545debdec3bbf2563b16374d38544c1413abd056fe434af4b7776b11048c11af"
+"sitstand" = "da2e7a9e54d334065475585a6302f306e171eb9572f69ceab3f164853c5b95ae"
+"ground-pick" = "822cd8d07e8548e80ff2152d1b20118efea3f8b50bbd61f6232cb29e73e14267"
+"ball-kick" = "5dd7bde02b7a8c753cacdb4ed839a9aebbb98baa456f7193c7fa7f9b0fce5572"
+"roulade" = "ae95b724de497f09b56c129e441d2990e9218cbc46474421276c3754d4a323f0"
+"smimic" = "485658171f448809f6236155465e367719aed05a1c9c65fa4be613d4197aeecb"
+
+# 训练 SuperMimic 要的参考动作库，挂在 Release 上
+[supermimic]
+release = "v1.0.0-alpha.1"
+motions = "supermimic-ref-motions-v1.0-alpha.tar.gz"
+motions_sha256 = "befdcc4512d28b2416de328e4bc4a51b5545a72e622a20b9e2bb181d2d0e8bb8"

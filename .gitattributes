@@ -1,0 +1,2 @@
+# 导出头文件按字节算 SHA-256 写进 .mdp：统一 LF，Windows 检出不转 CRLF，否则重新打包的 .mdp 与 Linux 上的对不上
+policies/**/*_int8.h text eol=lf

@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "我的第一支舞",
+ "boardName": "my_dance",
+ "bpm": 120,
+ "beatOffsetSec": 0,
+ "autoLipSync": true,
+ "customPoses": [],
+ "bodyBlocks": [
+  {
+   "id": "d1",
+   "kind": "clip",
+   "refId": "in_place",
+   "label": "原地踏步",
+   "emoji": "",
+   "color": "#0ea5e9",
+   "startSec": 0.0,
+   "durationSec": 2.0,
+   "speed": 1.0,
+   "loop": true
+  },
+  {
+   "id": "d2",
+   "kind": "clip",
+   "refId": "flamingo_left",
+   "label": "金鸡独立·左",
+   "emoji": "",
+   "color": "#16a34a",
+   "startSec": 2.0,
+   "durationSec": 3.0,
+   "speed": 1.0,
+   "loop": false
+  },
+  {
+   "id": "d3",
+   "kind": "clip",
+   "refId": "moonwalk",
+   "label": "太空步倒滑",
+   "emoji": "",
+   "color": "#9333ea",
+   "startSec": 5.0,
+   "durationSec": 2.0,
+   "speed": 1.0,
+   "loop": false
+  },
+  {
+   "id": "d4",
+   "kind": "clip",
+   "refId": "stand_still",
+   "label": "稳稳站姿",
+   "emoji": "",
+   "color": "#0284c7",
+   "startSec": 7.0,
+   "durationSec": 0.5,
+   "speed": 1.0,
+   "loop": false
+  },
+  {
+   "id": "d5",
+   "kind": "clip",
+   "refId": "bow",
+   "label": "礼貌鞠躬",
+   "emoji": "",
+   "color": "#0d9488",
+   "startSec": 7.5,
+   "durationSec": 2.5,
+   "speed": 1.0,
+   "loop": false
+  }
+ ],
+ "overlayBlocks": [
+  {
+   "id": "e1",
+   "kind": "emotion",
+   "refId": "emo_excited",
+   "label": "兴奋雀跃",
+   "emoji": "",
+   "color": "#d97706",
+   "startSec": 0.2,
+   "durationSec": 1.6
+  },
+  {
+   "id": "e2",
+   "kind": "quack",
+   "refId": "greet",
+   "label": "问候",
+   "emoji": "",
+   "color": "#c2410c",
+   "startSec": 2.0,
+   "durationSec": 0.8
+  },
+  {
+   "id": "e3",
+   "kind": "emotion",
+   "refId": "emo_yes",
+   "label": "狂点脑袋",
+   "emoji": "",
+   "color": "#16a34a",
+   "startSec": 5.2,
+   "durationSec": 1.6
+  }
+ ]
+}

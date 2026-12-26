@@ -1,0 +1,57 @@
+# MiniDuck partition table (16 MB flash): two app slots for OTA, event log,
+# ESP-SR model, and a LittleFS file area for policies, sounds and boot records
+#
+# NOTE: THIS FILE IS DELIBERATELY NAMED `default_16MB.csv` (same basename as the
+# framework's table). PlatformIO passes the partition CSV's basename to the
+# compiler as `-DARDUINO_PARTITION_<basename>`; that define is part of the
+# per-library build-dir hash / link order, so *renaming this file perturbs the
+# whole firmware memory layout* (measured: a 640 KB image diff that is pure
+# placement, no code change). Do not rename it.
+#
+#   app0      3.5 MiB    the running app slot (ota_0)
+#   ota_1     3.5 MiB    the update target of the web-upload OTA
+#   eventlog  256 KiB    raw event-log ring
+#   model     3.125 MiB  ESP-SR model image
+#   assets    5.5 MiB    LittleFS: policies, sounds, boot records
+#
+# Why it looks like this:
+#
+#   1) Two app slots of 3.5 MiB. The web-upload OTA writes firmware.bin to
+#      ota_1 and reboots into it; the bootloader falls back to the old slot if
+#      the new image never confirms itself. firmware.bin is about 2.99 MiB,
+#      so each slot keeps ~0.5 MiB of growth room. Resizing app partitions
+#      moves every partition after them, which means flashing the model and
+#      the file area again (uploaded files and boot records are lost).
+#
+#   2) `assets` (data/littlefs, label must be exactly "assets"): policies (.mdp),
+#      sounds (.wav) and boot records live here as files (lib/assets/src/asset_layout.h).
+#      It MUST stay the last spiffs/fat/littlefs partition in this table:
+#      PlatformIO's buildfs/uploadfs pick the last one, and `model` (data/spiffs)
+#      must never be overwritten by a file-system image. 5.5 MiB is the most that
+#      fits next to two 3.5 MiB app slots; the boot-record quotas in
+#      include/system_config.h (RECORD_*) are sized against this area.
+#
+#   3) `model` (data/spiffs, label must be exactly "model"): the ESP-SR model
+#      image (assets/srmodels_cn.bin) is mmapped as a whole by
+#      esp_srmodel_init("model"), so it needs its own 64 KiB-aligned partition.
+#      Size 0x320000 fits the image (3,253,329 B; 23,471 B spare). The normal
+#      upload does not write it: `pio run -t upload-model` does.
+#
+#   4) `eventlog` (data/undefined): the persistent event log (lib/log/src/eventlog/)
+#      uses it raw as a ring of 4 KiB sectors. Sectors are only trusted when they
+#      carry the event-log signature, so whatever was there before is ignored and
+#      erased before use.
+#
+# NOTE: this file must stay pure ASCII -- PlatformIO's partition parser reads it
+# with the host locale codec (GBK on some machines) and crashes on UTF-8 comments.
+# The Chinese explanation lives in README.md.
+#
+# Name,   Type, SubType, Offset,   Size,     Flags
+nvs,      data, nvs,     0x9000,   0x5000,
+otadata,  data, ota,     0xe000,   0x2000,
+app0,     app,  ota_0,   0x10000,  0x380000,
+ota_1,    app,  ota_1,   0x390000, 0x380000,
+eventlog, data, undefined, 0x710000, 0x40000,
+model,    data, spiffs,  0x750000, 0x320000,
+assets,   data, littlefs, 0xa70000, 0x580000,
+coredump, data, coredump,0xff0000, 0x10000,

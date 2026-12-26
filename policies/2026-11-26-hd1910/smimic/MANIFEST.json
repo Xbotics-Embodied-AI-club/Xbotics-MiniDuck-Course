@@ -1,0 +1,9 @@
+{
+  "skill": "smimic",
+  "hardware": "2026-11-26-hd1910",
+  "prebuilt": true,
+  "obs_dim": 430,
+  "history_len": 8,
+  "mdp_sha256": "485658171f448809f6236155465e367719aed05a1c9c65fa4be613d4197aeecb",
+  "note": "SuperMimic 通用跟踪器出厂策略（430 维输入 = 前 7 拍本体历史，每拍 34 维、不含关节速度 + 当前拍本体 48 维 + 参考动作 144 维）。直接给定编译好的 .mdp，无 *_int8.h 源目录；替换权重时同步更新 mdp_sha256。"
+}
