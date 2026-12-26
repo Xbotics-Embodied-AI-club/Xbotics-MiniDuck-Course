@@ -1,0 +1,654 @@
+{
+  "version": 1,
+  "fps": 50,
+  "bodyStride": 41,
+  "emotionStride": 4,
+  "binary": "dance/clips.bin",
+  "totalBytes": 664460,
+  "bodyClips": [
+    {
+      "id": "stand_still",
+      "label": "稳稳站姿",
+      "emoji": "ST",
+      "category": "groove",
+      "color": "#0284c7",
+      "frames": 100,
+      "durationSec": 2.0,
+      "lockHead": false,
+      "speedLocked": false,
+      "minSpeed": 0.75,
+      "maxSpeed": 1.3,
+      "defaultBeats": 4,
+      "sourceFile": "hd1910__stand-poses__still.npz",
+      "byteOffset": 0,
+      "byteLength": 16400
+    },
+    {
+      "id": "in_place",
+      "label": "原地踏步",
+      "emoji": "STEP",
+      "category": "groove",
+      "color": "#0ea5e9",
+      "frames": 150,
+      "durationSec": 3.0,
+      "lockHead": false,
+      "speedLocked": false,
+      "minSpeed": 0.75,
+      "maxSpeed": 1.3,
+      "defaultBeats": 4,
+      "sourceFile": "apirrone__footsteps__in_place.npz",
+      "byteOffset": 16400,
+      "byteLength": 24600
+    },
+    {
+      "id": "squat",
+      "label": "活力深蹲",
+      "emoji": "SQ",
+      "category": "groove",
+      "color": "#0891b2",
+      "frames": 140,
+      "durationSec": 2.8,
+      "lockHead": false,
+      "speedLocked": false,
+      "minSpeed": 0.75,
+      "maxSpeed": 1.3,
+      "defaultBeats": 4,
+      "sourceFile": "AlainSIA__kniebeuge__phase_0.npz",
+      "byteOffset": 41000,
+      "byteLength": 22960
+    },
+    {
+      "id": "bow",
+      "label": "礼貌鞠躬",
+      "emoji": "BOW",
+      "category": "groove",
+      "color": "#0d9488",
+      "frames": 200,
+      "durationSec": 4.0,
+      "lockHead": false,
+      "speedLocked": false,
+      "minSpeed": 0.75,
+      "maxSpeed": 1.3,
+      "defaultBeats": 6,
+      "sourceFile": "fffiloni__polite-bow__const_0.npz",
+      "byteOffset": 63960,
+      "byteLength": 32800
+    },
+    {
+      "id": "flamingo_left",
+      "label": "金鸡独立·左",
+      "emoji": "FL",
+      "category": "groove",
+      "color": "#16a34a",
+      "frames": 320,
+      "durationSec": 6.4,
+      "lockHead": false,
+      "speedLocked": false,
+      "minSpeed": 0.75,
+      "maxSpeed": 1.3,
+      "defaultBeats": 8,
+      "sourceFile": "duckyduck369__flamingo-hd1910__left_stance.npz",
+      "byteOffset": 96760,
+      "byteLength": 52480
+    },
+    {
+      "id": "flamingo_right",
+      "label": "金鸡独立·右",
+      "emoji": "FR",
+      "category": "groove",
+      "color": "#059669",
+      "frames": 280,
+      "durationSec": 5.6,
+      "lockHead": false,
+      "speedLocked": false,
+      "minSpeed": 0.75,
+      "maxSpeed": 1.3,
+      "defaultBeats": 8,
+      "sourceFile": "duckyduck369__flamingo-hd1910__right_stance.npz",
+      "byteOffset": 149240,
+      "byteLength": 45920
+    },
+    {
+      "id": "walk_fwd",
+      "label": "小碎步前进",
+      "emoji": "FWD",
+      "category": "footwork",
+      "color": "#4f46e5",
+      "frames": 150,
+      "durationSec": 3.0,
+      "lockHead": false,
+      "speedLocked": false,
+      "minSpeed": 0.75,
+      "maxSpeed": 1.3,
+      "defaultBeats": 4,
+      "sourceFile": "hd1910__walk-grid__vx+0.30_vy+0.00_wz+0.00.npz",
+      "byteOffset": 195160,
+      "byteLength": 24600
+    },
+    {
+      "id": "walk_back",
+      "label": "倒退碎步",
+      "emoji": "BCK",
+      "category": "footwork",
+      "color": "#7c3aed",
+      "frames": 150,
+      "durationSec": 3.0,
+      "lockHead": false,
+      "speedLocked": false,
+      "minSpeed": 0.75,
+      "maxSpeed": 1.3,
+      "defaultBeats": 4,
+      "sourceFile": "apirrone__footsteps__back5cm.npz",
+      "byteOffset": 219760,
+      "byteLength": 24600
+    },
+    {
+      "id": "moonwalk",
+      "label": "太空步倒滑",
+      "emoji": "MW",
+      "category": "footwork",
+      "color": "#9333ea",
+      "frames": 180,
+      "durationSec": 3.6,
+      "lockHead": false,
+      "speedLocked": false,
+      "minSpeed": 0.75,
+      "maxSpeed": 1.3,
+      "defaultBeats": 6,
+      "sourceFile": "fffiloni__moonwalk-backward__vx-0.20_vy+0.00_wz+0.00.npz",
+      "byteOffset": 244360,
+      "byteLength": 29520
+    },
+    {
+      "id": "diag_left",
+      "label": "左斜滑步",
+      "emoji": "DL",
+      "category": "footwork",
+      "color": "#6d28d9",
+      "frames": 150,
+      "durationSec": 3.0,
+      "lockHead": false,
+      "speedLocked": false,
+      "minSpeed": 0.75,
+      "maxSpeed": 1.3,
+      "defaultBeats": 4,
+      "sourceFile": "hd1910__walk-grid__vx+0.15_vy+0.15_wz+0.00.npz",
+      "byteOffset": 273880,
+      "byteLength": 24600
+    },
+    {
+      "id": "diag_right",
+      "label": "右斜滑步",
+      "emoji": "DR",
+      "category": "footwork",
+      "color": "#a21caf",
+      "frames": 150,
+      "durationSec": 3.0,
+      "lockHead": false,
+      "speedLocked": false,
+      "minSpeed": 0.75,
+      "maxSpeed": 1.3,
+      "defaultBeats": 4,
+      "sourceFile": "hd1910__walk-grid__vx+0.15_vy-0.15_wz+0.00.npz",
+      "byteOffset": 298480,
+      "byteLength": 24600
+    },
+    {
+      "id": "turn_left",
+      "label": "左转圈圈",
+      "emoji": "TL",
+      "category": "footwork",
+      "color": "#db2777",
+      "frames": 160,
+      "durationSec": 3.2,
+      "lockHead": false,
+      "speedLocked": false,
+      "minSpeed": 0.75,
+      "maxSpeed": 1.3,
+      "defaultBeats": 4,
+      "sourceFile": "hd1910__walk-turn__vx+0.00_vy+0.00_wz+1.00.npz",
+      "byteOffset": 323080,
+      "byteLength": 26240
+    },
+    {
+      "id": "turn_right",
+      "label": "右转圈圈",
+      "emoji": "TR",
+      "category": "footwork",
+      "color": "#e11d48",
+      "frames": 160,
+      "durationSec": 3.2,
+      "lockHead": false,
+      "speedLocked": false,
+      "minSpeed": 0.75,
+      "maxSpeed": 1.3,
+      "defaultBeats": 4,
+      "sourceFile": "hd1910__walk-turn__vx+0.00_vy+0.00_wz-1.00.npz",
+      "byteOffset": 349320,
+      "byteLength": 26240
+    },
+    {
+      "id": "spin_flat",
+      "label": "炫酷陀螺转",
+      "emoji": "SPIN",
+      "category": "footwork",
+      "color": "#be123c",
+      "frames": 140,
+      "durationSec": 2.8,
+      "lockHead": false,
+      "speedLocked": false,
+      "minSpeed": 0.75,
+      "maxSpeed": 1.3,
+      "defaultBeats": 4,
+      "sourceFile": "youttiao__spin-flat-hd1910__phase_3.npz",
+      "byteOffset": 375560,
+      "byteLength": 22960
+    },
+    {
+      "id": "roulade",
+      "label": "招牌前滚翻",
+      "emoji": "ROLL",
+      "category": "trick",
+      "color": "#ea580c",
+      "frames": 150,
+      "durationSec": 3.0,
+      "lockHead": true,
+      "speedLocked": true,
+      "minSpeed": 1.0,
+      "maxSpeed": 1.0,
+      "defaultBeats": 6,
+      "sourceFile": "hd1910__roulade__const_0.npz",
+      "skill": "roulade",
+      "byteOffset": 398520,
+      "byteLength": 24600
+    },
+    {
+      "id": "kick_right",
+      "label": "霸气踢腿",
+      "emoji": "KR",
+      "category": "trick",
+      "color": "#d97706",
+      "frames": 175,
+      "durationSec": 3.5,
+      "lockHead": true,
+      "speedLocked": false,
+      "minSpeed": 0.85,
+      "maxSpeed": 1.15,
+      "defaultBeats": 6,
+      "sourceFile": "hd1910__ball-kick__const_0.npz",
+      "byteOffset": 423120,
+      "byteLength": 28700
+    },
+    {
+      "id": "kick_left",
+      "label": "俏皮左踢",
+      "emoji": "KL",
+      "category": "trick",
+      "color": "#ca8a04",
+      "frames": 200,
+      "durationSec": 4.0,
+      "lockHead": true,
+      "speedLocked": false,
+      "minSpeed": 0.85,
+      "maxSpeed": 1.15,
+      "defaultBeats": 6,
+      "sourceFile": "GinDuck__trick-pack__kick_left.npz",
+      "byteOffset": 451820,
+      "byteLength": 32800
+    },
+    {
+      "id": "sitstand",
+      "label": "坐下再起身",
+      "emoji": "SIT",
+      "category": "trick",
+      "color": "#b45309",
+      "frames": 420,
+      "durationSec": 8.4,
+      "lockHead": true,
+      "speedLocked": false,
+      "minSpeed": 0.85,
+      "maxSpeed": 1.2,
+      "defaultBeats": 12,
+      "sourceFile": "hd1910__sitstand__sit_then_stand_0.npz",
+      "byteOffset": 484620,
+      "byteLength": 68880
+    },
+    {
+      "id": "ground_pick",
+      "label": "低头捡宝",
+      "emoji": "PICK",
+      "category": "trick",
+      "color": "#c2410c",
+      "frames": 250,
+      "durationSec": 5.0,
+      "lockHead": true,
+      "speedLocked": false,
+      "minSpeed": 0.85,
+      "maxSpeed": 1.15,
+      "defaultBeats": 8,
+      "sourceFile": "hd1910__ground-pick__phase_0.npz",
+      "byteOffset": 553500,
+      "byteLength": 41000
+    },
+    {
+      "id": "hen_peck",
+      "label": "趣味啄米",
+      "emoji": "PECK",
+      "category": "trick",
+      "color": "#ea580c",
+      "frames": 220,
+      "durationSec": 4.4,
+      "lockHead": true,
+      "speedLocked": false,
+      "minSpeed": 0.8,
+      "maxSpeed": 1.2,
+      "defaultBeats": 6,
+      "sourceFile": "tfrere__hen-pecking__phase_0.npz",
+      "byteOffset": 594500,
+      "byteLength": 36080
+    }
+  ],
+  "rollLeadIn": {
+    "id": "roll_lead_in",
+    "frames": 50,
+    "byteOffset": 630580,
+    "byteLength": 8200,
+    "sourceFile": "hd1910__roulade__stepped_0.npz"
+  },
+  "emotionClips": [
+    {
+      "id": "emo_excited",
+      "label": "兴奋雀跃",
+      "emoji": "EXC",
+      "color": "#d97706",
+      "frames": 215,
+      "durationSec": 4.3,
+      "sourceFile": "emotion__excited__excited.npz",
+      "byteOffset": 638780,
+      "byteLength": 3440
+    },
+    {
+      "id": "emo_laugh",
+      "label": "开心大笑",
+      "emoji": "HA",
+      "color": "#ca8a04",
+      "frames": 195,
+      "durationSec": 3.9,
+      "sourceFile": "emotion__laugh__laugh.npz",
+      "byteOffset": 642220,
+      "byteLength": 3120
+    },
+    {
+      "id": "emo_curious",
+      "label": "好奇歪头",
+      "emoji": "CUR",
+      "color": "#059669",
+      "frames": 195,
+      "durationSec": 3.9,
+      "sourceFile": "emotion__curious__curious.npz",
+      "byteOffset": 645340,
+      "byteLength": 3120
+    },
+    {
+      "id": "emo_yes",
+      "label": "狂点脑袋",
+      "emoji": "YES",
+      "color": "#16a34a",
+      "frames": 120,
+      "durationSec": 2.4,
+      "sourceFile": "emotion__yes_fast__yes_fast.npz",
+      "byteOffset": 648460,
+      "byteLength": 1920
+    },
+    {
+      "id": "emo_no",
+      "label": "疯狂摇头",
+      "emoji": "NO",
+      "color": "#dc2626",
+      "frames": 135,
+      "durationSec": 2.7,
+      "sourceFile": "emotion__no__no.npz",
+      "byteOffset": 650380,
+      "byteLength": 2160
+    },
+    {
+      "id": "emo_angry",
+      "label": "傲娇生气",
+      "emoji": "ANG",
+      "color": "#e11d48",
+      "frames": 175,
+      "durationSec": 3.5,
+      "sourceFile": "emotion__angry__angry.npz",
+      "byteOffset": 652540,
+      "byteLength": 2800
+    },
+    {
+      "id": "emo_mock",
+      "label": "调皮搞怪",
+      "emoji": "FUN",
+      "color": "#9333ea",
+      "frames": 175,
+      "durationSec": 3.5,
+      "sourceFile": "emotion__mock__mock.npz",
+      "byteOffset": 655340,
+      "byteLength": 2800
+    },
+    {
+      "id": "emo_defiant",
+      "label": "倔强仰头",
+      "emoji": "DEF",
+      "color": "#2563eb",
+      "frames": 155,
+      "durationSec": 3.1,
+      "sourceFile": "emotion__defiant__defiant.npz",
+      "byteOffset": 658140,
+      "byteLength": 2480
+    },
+    {
+      "id": "emo_sad",
+      "label": "委屈低头",
+      "emoji": "SAD",
+      "color": "#475569",
+      "frames": 240,
+      "durationSec": 4.8,
+      "sourceFile": "emotion__sad__sad.npz",
+      "byteOffset": 660620,
+      "byteLength": 3840
+    }
+  ],
+  "kinematics": "dance/kinematics.json",
+  "colMeshesPack": {
+    "binary": "dance/col_meshes.bin",
+    "totalBytes": 4144824,
+    "sha256": "2268f1ffed7a039d20b34dbf7d4e8d4d337add6779bcaa257c3d706d41f601b8",
+    "entries": [
+      {
+        "file": "ankle_left.stl",
+        "byteOffset": 0,
+        "byteLength": 8284
+      },
+      {
+        "file": "ankle_right.stl",
+        "byteOffset": 8284,
+        "byteLength": 8184
+      },
+      {
+        "file": "banana_pcb_locker.stl",
+        "byteOffset": 16468,
+        "byteLength": 15884
+      },
+      {
+        "file": "bearing_roll.stl",
+        "byteOffset": 32352,
+        "byteLength": 22484
+      },
+      {
+        "file": "bottom_head_shell.stl",
+        "byteOffset": 54836,
+        "byteLength": 161384
+      },
+      {
+        "file": "elec_rpi_robot_hat_pcb.stl",
+        "byteOffset": 216220,
+        "byteLength": 16284
+      },
+      {
+        "file": "face_part.stl",
+        "byteOffset": 232504,
+        "byteLength": 28784
+      },
+      {
+        "file": "foot_left.stl",
+        "byteOffset": 261288,
+        "byteLength": 229484
+      },
+      {
+        "file": "foot_right.stl",
+        "byteOffset": 490772,
+        "byteLength": 230884
+      },
+      {
+        "file": "hip_l.stl",
+        "byteOffset": 721656,
+        "byteLength": 134884
+      },
+      {
+        "file": "jaw.stl",
+        "byteOffset": 856540,
+        "byteLength": 167084
+      },
+      {
+        "file": "jaw_soft.stl",
+        "byteOffset": 1023624,
+        "byteLength": 184984
+      },
+      {
+        "file": "left_shell.stl",
+        "byteOffset": 1208608,
+        "byteLength": 233684
+      },
+      {
+        "file": "leg.stl",
+        "byteOffset": 1442292,
+        "byteLength": 103184
+      },
+      {
+        "file": "lens.stl",
+        "byteOffset": 1545476,
+        "byteLength": 57584
+      },
+      {
+        "file": "m12_lens_holder.stl",
+        "byteOffset": 1603060,
+        "byteLength": 161484
+      },
+      {
+        "file": "motor_support.stl",
+        "byteOffset": 1764544,
+        "byteLength": 19984
+      },
+      {
+        "file": "neck.stl",
+        "byteOffset": 1784528,
+        "byteLength": 15084
+      },
+      {
+        "file": "neck_pitch.stl",
+        "byteOffset": 1799612,
+        "byteLength": 15884
+      },
+      {
+        "file": "noenoeil.stl",
+        "byteOffset": 1815496,
+        "byteLength": 22984
+      },
+      {
+        "file": "pcb__raspberry_pi_zero_2_w.stl",
+        "byteOffset": 1838480,
+        "byteLength": 15084
+      },
+      {
+        "file": "right_shell.stl",
+        "byteOffset": 1853564,
+        "byteLength": 226084
+      },
+      {
+        "file": "seeed_bearing__configuration__22x16x4.stl",
+        "byteOffset": 2079648,
+        "byteLength": 28684
+      },
+      {
+        "file": "seeed_bearing__configuration_default.stl",
+        "byteOffset": 2108332,
+        "byteLength": 28684
+      },
+      {
+        "file": "soft_mouth_top.stl",
+        "byteOffset": 2137016,
+        "byteLength": 188584
+      },
+      {
+        "file": "sole_left.stl",
+        "byteOffset": 2325600,
+        "byteLength": 496284
+      },
+      {
+        "file": "sole_right.stl",
+        "byteOffset": 2821884,
+        "byteLength": 502784
+      },
+      {
+        "file": "speaker.stl",
+        "byteOffset": 3324668,
+        "byteLength": 684
+      },
+      {
+        "file": "top_head_shell.stl",
+        "byteOffset": 3325352,
+        "byteLength": 380784
+      },
+      {
+        "file": "trunk_base.stl",
+        "byteOffset": 3706136,
+        "byteLength": 22484
+      },
+      {
+        "file": "upper_leg_left.stl",
+        "byteOffset": 3728620,
+        "byteLength": 163784
+      },
+      {
+        "file": "upper_leg_right.stl",
+        "byteOffset": 3892404,
+        "byteLength": 163784
+      },
+      {
+        "file": "upper_leg_rigidity_plate.stl",
+        "byteOffset": 4056188,
+        "byteLength": 15684
+      },
+      {
+        "file": "xl330.stl",
+        "byteOffset": 4071872,
+        "byteLength": 15084
+      },
+      {
+        "file": "yaw2roll.stl",
+        "byteOffset": 4086956,
+        "byteLength": 35284
+      },
+      {
+        "file": "yaw_roll_motion.stl",
+        "byteOffset": 4122240,
+        "byteLength": 22584
+      }
+    ]
+  },
+  "defaultModel": {
+    "path": "dance/smimic.onnx",
+    "name": "SuperMimic",
+    "format": "onnx",
+    "bytes": 1982909,
+    "sha256": "38b61ef555a332d37ae9bfafaf272276e5e0a17c2f4a141a00fdb8c69fb60761"
+  }
+}

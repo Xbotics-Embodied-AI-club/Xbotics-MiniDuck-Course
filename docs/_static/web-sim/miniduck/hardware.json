@@ -1,0 +1,132 @@
+{
+  "hardware_id": "2026-11-26-hd1910",
+  "servo": "feetech/hd1910",
+  "physics_dt": 0.005,
+  "control_hz": 50,
+  "decimation": 4,
+  "col_meshes": [
+    "ankle_left.stl",
+    "ankle_right.stl",
+    "banana_pcb_locker.stl",
+    "bearing_roll.stl",
+    "bottom_head_shell.stl",
+    "elec_rpi_robot_hat_pcb.stl",
+    "face_part.stl",
+    "foot_left.stl",
+    "foot_right.stl",
+    "hip_l.stl",
+    "jaw.stl",
+    "jaw_soft.stl",
+    "left_shell.stl",
+    "leg.stl",
+    "lens.stl",
+    "m12_lens_holder.stl",
+    "motor_support.stl",
+    "neck.stl",
+    "neck_pitch.stl",
+    "noenoeil.stl",
+    "pcb__raspberry_pi_zero_2_w.stl",
+    "right_shell.stl",
+    "seeed_bearing__configuration__22x16x4.stl",
+    "seeed_bearing__configuration_default.stl",
+    "soft_mouth_top.stl",
+    "sole_left.stl",
+    "sole_right.stl",
+    "speaker.stl",
+    "top_head_shell.stl",
+    "trunk_base.stl",
+    "upper_leg_left.stl",
+    "upper_leg_right.stl",
+    "upper_leg_rigidity_plate.stl",
+    "xl330.stl",
+    "yaw2roll.stl",
+    "yaw_roll_motion.stl"
+  ],
+  "bam": {
+    "kt": 0.6237611235393989,
+    "error_gain_ratio": 1.321738701681577,
+    "R": 4.910191564179625,
+    "armature": 0.0017819049974475338,
+    "q_offset": 0.032748109622048015,
+    "command_delay": 0.006005265953265889,
+    "friction_base": 0.015803365327573492,
+    "friction_stribeck": 0.009590058942953754,
+    "load_friction_motor": 0.06851344455161522,
+    "load_friction_external": 0.15822186020023804,
+    "load_friction_motor_stribeck": 0.12202539397513879,
+    "load_friction_external_stribeck": 0.07862542939514451,
+    "load_friction_motor_quad": 0.001967982142115035,
+    "load_friction_external_quad": 0.0008854091803780388,
+    "dtheta_stribeck": 0.946465692532126,
+    "alpha": 1.5220506664931566,
+    "friction_viscous": 0.0003101648214055195,
+    "max_velocity": 100.0,
+    "model": "m6",
+    "actuator": "sts3215",
+    "kp": 5.0,
+    "error_gain": 0.166,
+    "max_pwm": 0.97,
+    "vin": 6.0,
+    "vin_drop_gain": 0.1,
+    "vin_min": 5.4,
+    "force_limit": 0.7749072116346336
+  },
+  "joint_ranges": {
+    "left_hip_yaw": [
+      -0.4363323129985824,
+      0.5235987755982988
+    ],
+    "left_hip_roll": [
+      -0.3839724354386992,
+      0.38397243543880577
+    ],
+    "left_hip_pitch": [
+      -1.570796326794949,
+      1.5707963267948442
+    ],
+    "left_knee": [
+      -1.5707963267948983,
+      1.5707963267948948
+    ],
+    "left_ankle": [
+      -1.5707963267949063,
+      1.5707963267948868
+    ],
+    "neck_pitch": [
+      -1.5707963267948974,
+      1.0471975511965967
+    ],
+    "head_pitch": [
+      -1.5707963267948966,
+      1.5707963267948966
+    ],
+    "head_yaw": [
+      -2.9670597283903613,
+      2.9670597283903595
+    ],
+    "head_roll": [
+      -0.43633231299858327,
+      0.4363323129985815
+    ],
+    "right_hip_yaw": [
+      -0.523598775598297,
+      0.43633231299858416
+    ],
+    "right_hip_roll": [
+      -0.3839724354387507,
+      0.38397243543875426
+    ],
+    "right_hip_pitch": [
+      -1.57079632679494,
+      1.570796326794853
+    ],
+    "right_knee": [
+      -1.5707963267949339,
+      1.5707963267948593
+    ],
+    "right_ankle": [
+      -1.5707963267949028,
+      1.5707963267948903
+    ]
+  }
+}

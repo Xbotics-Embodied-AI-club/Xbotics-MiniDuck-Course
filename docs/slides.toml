@@ -1,0 +1,17 @@
+# 手册站上线的各讲课件版本声明（渲染产物位于 _static/slides/<讲次>/，排图片段位于 _slides/<讲次>.md）。
+[decks]
+M01-getting-started = "v4"
+M02-rl-problem = "v4"
+M03-ppo = "v2"
+M04-train = "v3"
+M05-reward = "v3"
+M06-sim-align = "v2"
+M07-domain-rand = "v3"
+M08-quant-deploy = "v3"
+M09-pyduck-sdk = "v3"
+M10-supermimic = "v4"
+S01-value-bellman = "v2"
+S02-td-dqn = "v3"
+S03-policy-gradient = "v3"
+S04-actor-critic = "v3"
+S05-trpo-ppo = "v4"
