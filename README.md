@@ -60,29 +60,29 @@
 <table width="100%">
   <tr>
     <td width="33.3%" align="center">
-      <img src="docs/images/skill-walk.gif" width="200" alt="全向行走"><br>
+      <img src="docs/images/skill-walk.gif" width="100%" alt="全向行走"><br>
       <b>全向行走</b>
     </td>
     <td width="33.3%" align="center">
-      <img src="docs/images/skill-standup.gif" width="200" alt="倒地起身"><br>
+      <img src="docs/images/skill-standup.gif" width="100%" alt="倒地起身"><br>
       <b>倒地起身</b>
     </td>
     <td width="33.3%" align="center">
-      <img src="docs/images/skill-sit.gif" width="200" alt="坐下起立"><br>
+      <img src="docs/images/skill-sit.gif" width="100%" alt="坐下起立"><br>
       <b>坐下起立</b>
     </td>
   </tr>
   <tr>
     <td width="33.3%" align="center">
-      <img src="docs/images/skill-pick.gif" width="200" alt="低头捡物"><br>
+      <img src="docs/images/skill-pick.gif" width="100%" alt="低头捡物"><br>
       <b>低头捡物</b>
     </td>
     <td width="33.3%" align="center">
-      <img src="docs/images/skill-kick.gif" width="200" alt="右脚踢球"><br>
+      <img src="docs/images/skill-kick.gif" width="100%" alt="右脚踢球"><br>
       <b>右脚踢球</b>
     </td>
     <td width="33.3%" align="center">
-      <img src="docs/images/skill-roll.gif" width="200" alt="招牌前滚翻"><br>
+      <img src="docs/images/skill-roll.gif" width="100%" alt="招牌前滚翻"><br>
       <b>招牌前滚翻</b>
     </td>
   </tr>
