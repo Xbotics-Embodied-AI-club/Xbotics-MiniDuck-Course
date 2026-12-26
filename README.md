@@ -164,7 +164,8 @@ uv run python -m deploy.export supermimic --checkpoint runs/mimic/last.ckpt \
 
 <div align="center">
 
-**硬件** `2026-11-26-hd1910`（25 cm · 0.79 kg · 15 舵机 · ESP32-S3） · **固件** [`1.0.0-alpha.1`](firmware/1.0.0-alpha.1/) · [烧写工具](https://github.com/Xbotics-Embodied-AI-club/Xbotics-MiniDuck-Course/releases/download/v1.0.0-alpha.1/flash_download_tool_3.9.11.zip) · [文件校验](versions.toml) · [更新日志](CHANGELOG.md)
+**硬件** `2026-11-26-hd1910`（25 cm · 0.79 kg · 15 舵机 · ESP32-S3）<br>
+**固件** [`1.0.0-alpha.1`](firmware/1.0.0-alpha.1/) · [烧写工具](https://github.com/Xbotics-Embodied-AI-club/Xbotics-MiniDuck-Course/releases/download/v1.0.0-alpha.1/flash_download_tool_3.9.11.zip) · [文件校验](versions.toml) · [更新日志](CHANGELOG.md)
 
 </div>
 
