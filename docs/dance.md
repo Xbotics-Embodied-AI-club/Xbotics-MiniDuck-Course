@@ -2,9 +2,9 @@
 
 一支舞由两个同名文件组成：动作 `<名>.mdm` 和配乐 `<名>.wav`。在浏览器中编排并导出，上传到小鸭子的文件页，它就能随音乐跳舞。没有小鸭子时，也可以在编舞台中编排和试跳。
 
-<p class="duck-buttons"><a class="duck-button is-main" href="_static/web-sim/dance.html" target="_blank" rel="noopener">打开编舞台</a><a class="duck-button" href="_static/web-sim/dance.html?preset=merry_christmas" target="_blank" rel="noopener">预设：圣诞快乐鸭</a></p>
+<p class="duck-buttons"><a class="duck-button is-main" href="_static/web-sim/dance.html" target="_blank" rel="noopener">打开编舞台</a><a class="duck-button" href="_static/web-sim/dance.html?preset=happy_new_year" target="_blank" rel="noopener">预设：新年快乐鸭</a><a class="duck-button" href="_static/web-sim/dance.html?preset=merry_christmas" target="_blank" rel="noopener">预设：圣诞快乐鸭</a></p>
 
-第一次使用，可以先打开「圣诞快乐鸭」：这支舞已经编排好，配有合唱，长 41.5 秒，点播放键看一遍，再修改或直接导出。学员仓的 [`motions/`](https://github.com/Xbotics-Embodied-AI-club/Xbotics-MiniDuck-Course/tree/main/firmware/1.0.0-alpha.1/motions) 中还有 5 支样例，下载之后直接按[传到小鸭子](#传到小鸭子)操作。
+第一次使用，可以先打开「新年快乐鸭」（《恭喜发财》41.0 秒）或「圣诞快乐鸭」（41.5 秒）：这两支舞都已经编排好并配好音乐，点播放键看一遍，再修改或直接导出。学员仓的 [`motions/`](https://github.com/Xbotics-Embodied-AI-club/Xbotics-MiniDuck-Course/tree/main/firmware/1.0.0-alpha.1/motions) 中还有 5 支样例，下载之后直接按[传到小鸭子](#传到小鸭子)操作。
 
 ## 编一支舞
 
