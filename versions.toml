@@ -1,7 +1,7 @@
 # 当前版本的唯一声明。教程站的版本信息从这里读。
 
 [course]
-version = "v1.0.0-alpha.1"
+version = "v1.0.0-alpha.2"
 
 [hardware]
 id = "2026-11-26-hd1910"

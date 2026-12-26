@@ -22,7 +22,7 @@
 
 - **时间轴编舞**：20 个动作卡片、9 种头颈表情/叫声叠轨与自捏姿势滑块，支持节拍吸附、撤销/重做与手机/平板触屏操作。
 - **物理试跳与导出**：内置 SuperMimic 通用跟踪策略进行实时物理试跳（支持切换「专用策略 / SuperMimic」高难动作模式），点击「导出到小鸭子」即可同时生成可直接上传真机的 `<名>.mdm` 与 `<名>.wav`，也支持导出 50 Hz `.npz` 参考轨迹。
-- **内置示例舞链接**：通过 `?preset=<id>` 直接打开指定示例舞并自动加载配乐，例如 `dance.html?preset=merry_christmas`。
+- **内置示例舞链接**：通过 `?preset=<id>` 直接打开指定示例舞并自动加载配乐，例如 `dance.html?preset=happy_new_year`（新年快乐鸭）或 `dance.html?preset=merry_christmas`（圣诞快乐鸭）。
 
 ## 本地运行与构建
 

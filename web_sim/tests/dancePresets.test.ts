@@ -86,4 +86,25 @@ describe("dance presets and URL parameter resolution", () => {
     expect(end).toBeCloseTo(41.5, 5); // 2075 frames
     expect(proj.overlayBlocks.filter((b) => b.kind === "quack")).toHaveLength(3);
   });
+
+  it("defines happy_new_year as a 41.0-second 130 BPM festive dance without gaps, paired with its music file", () => {
+    const r = resolvePresetFromSearch("?preset=happy_new_year");
+    expect(r.preset.id).toBe("happy_new_year");
+    expect(r.missing).toBe(false);
+    const meta = findDancePreset("happy_new_year");
+    expect(meta?.music).toEqual({ path: "presets/happy_new_year.mp3", name: "happy_new_year.mp3", bpm: 130 });
+    const proj = meta!.build(DUMMY_JOINT_RANGES);
+    expect(proj.bpm).toBe(130);
+    expect(proj.autoLipSync).toBe(true);
+    let end = 0;
+    for (const blk of proj.bodyBlocks) {
+      expect(blk.startSec).toBeCloseTo(end, 5);
+      expect(blk.startSec * 50).toBeCloseTo(Math.round(blk.startSec * 50), 5);
+      if (blk.kind === "pose") expect(proj.customPoses.map((p) => p.id)).toContain(blk.refId);
+      end = blk.startSec + blk.durationSec;
+    }
+    expect(end).toBeCloseTo(41.0, 5); // 2050 frames
+    expect(proj.bodyBlocks.some((b) => b.refId === "roulade")).toBe(true);
+    expect(proj.overlayBlocks.filter((b) => b.kind === "quack")).toHaveLength(3);
+  });
 });

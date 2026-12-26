@@ -2,6 +2,12 @@
 
 每次发布对应 [Releases](https://github.com/Xbotics-Embodied-AI-club/Xbotics-MiniDuck-Course/releases) 中的同名版本标签。
 
+## v1.0.0-alpha.2（2026-12-26）
+
+### 编舞台新增预设舞
+
+- **新年快乐鸭 · 恭喜发财版（`happy_new_year`）**：配乐采用刘德华《恭喜发财》尾段双副歌（41.0 秒、130 BPM），包含踏步、斜滑步、踢腿、深蹲、陀螺转、太空步、招牌前滚翻与三段式拜年鞠躬。打开 [在线编舞台（新年快乐鸭）](https://xbotics-embodied-ai-club.github.io/Xbotics-MiniDuck-Course/_static/web-sim/dance.html?preset=happy_new_year) 即可试跳或一键导出 `.mdm` 与 `.wav` 上传小鸭子。
+
 ## v1.0.0-alpha.1（2026-12-26）
 
 MiniDuck 1.0 首个公开预发布版本：统一训练代码、固件、网页仿真台、舞蹈编舞台与 15 讲课程资料。

@@ -47,3 +47,4 @@
 | 文件 | 曲目与演唱 | 来源与处理 |
 | --- | --- | --- |
 | `web_sim/public/presets/merry_christmas.mp3` | *We Wish You a Merry Christmas*（合唱版，First EPC Choir, Kokomo, Indiana，专辑 *Christmas 2016*） | Internet Archive [`06WeWishYouAMerryChristmas`](https://archive.org/details/06WeWishYouAMerryChristmas)；截取前 41.5 秒，转为 44.1 kHz 单声道 96 kbps MP3 并淡出 |
+| `web_sim/public/presets/happy_new_year.mp3` | 《恭喜发财》（刘德华） | Internet Archive [`andy-lau-70-classic-collection`](https://archive.org/details/andy-lau-70-classic-collection)；截取尾段双副歌 41.0 秒，转为 44.1 kHz 单声道 96 kbps MP3 并淡入淡出 |

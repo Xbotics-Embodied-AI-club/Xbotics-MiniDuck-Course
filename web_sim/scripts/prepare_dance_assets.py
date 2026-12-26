@@ -22,17 +22,20 @@ from pathlib import Path
 import numpy as np
 
 WEB_SIM_DIR = Path(__file__).resolve().parent.parent
-REPO_ROOT = WEB_SIM_DIR.parent
+NAS_ROOT = Path(os.environ.get("NAS_ROOT", "/mnt/nas_datasets"))
 DEFAULT_REF_DIR = Path(
     os.environ.get(
         "MINIDUCK_REF_MOTIONS_DIR",
-        str(REPO_ROOT / "data/ref-motions"),
+        str(NAS_ROOT / "datasets/private/Xbotics2/miniduck/MINIDUCK-exp-014/ref-motions-v6"),
     )
 )
 DEFAULT_SUPERMIMIC_MODEL = Path(
     os.environ.get(
         "MINIDUCK_SUPERMIMIC_MODEL",
-        str(REPO_ROOT / "policies/2026-11-26-hd1910/smimic/smimic.mdp"),
+        str(
+            NAS_ROOT
+            / "models/trained/Xbotics2/partners/miniduck/MINIDUCK-exp-014/attempt_3/release/smimic.onnx"
+        ),
     )
 )
 FIELDS = ("root_pos", "root_quat", "root_lin_vel", "root_ang_vel", "joint_pos", "joint_vel")
@@ -73,6 +76,8 @@ class EmotionClipSpec:
     color: str
     file: str
     max_frames: int | None = None
+    start_frame: int = 0
+    repeat: int = 1
 
 
 BODY_CLIPS: tuple[BodyClipSpec, ...] = (
@@ -94,8 +99,8 @@ BODY_CLIPS: tuple[BodyClipSpec, ...] = (
     BodyClipSpec("spin_flat", "炫酷陀螺转", "SPIN", "footwork", "#be123c", "youttiao__spin-flat-hd1910__phase_3.npz", 0, 140, default_beats=4),
     # 互动与大招（自动锁头防失衡；前滚翻左右对称、不拐弯不侧倾，起翻前 1 秒由编排器踏步把脚摆齐）
     BodyClipSpec("roulade", "招牌前滚翻", "ROLL", "trick", "#ea580c", "hd1910__roulade__const_0.npz", 0, 150, lock_head=True, speed_locked=True, min_speed=1.0, max_speed=1.0, default_beats=6, skill="roulade"),
-    BodyClipSpec("kick_right", "霸气踢腿", "KR", "trick", "#d97706", "hd1910__ball-kick__const_0.npz", 0, 175, lock_head=True, min_speed=0.85, max_speed=1.15, default_beats=6),
-    BodyClipSpec("kick_left", "俏皮左踢", "KL", "trick", "#ca8a04", "GinDuck__trick-pack__kick_left.npz", 0, 200, lock_head=True, min_speed=0.85, max_speed=1.15, default_beats=6),
+    BodyClipSpec("kick_right", "霸气踢腿", "KR", "trick", "#d97706", "mirror__GinDuck__trick-pack__kick_left.npz", 36, 96, lock_head=True, min_speed=0.85, max_speed=1.15, default_beats=4),
+    BodyClipSpec("kick_left", "俏皮左踢", "KL", "trick", "#ca8a04", "GinDuck__trick-pack__kick_left.npz", 36, 96, lock_head=True, min_speed=0.85, max_speed=1.15, default_beats=4),
     BodyClipSpec("sitstand", "坐下再起身", "SIT", "trick", "#b45309", "hd1910__sitstand__sit_then_stand_0.npz", 0, 420, lock_head=True, min_speed=0.85, max_speed=1.20, default_beats=12),
     BodyClipSpec("ground_pick", "低头捡宝", "PICK", "trick", "#c2410c", "hd1910__ground-pick__phase_0.npz", 0, 250, lock_head=True, min_speed=0.85, max_speed=1.15, default_beats=8),
     BodyClipSpec("hen_peck", "趣味啄米", "PECK", "trick", "#ea580c", "tfrere__hen-pecking__phase_0.npz", 0, 220, lock_head=True, min_speed=0.80, max_speed=1.20, default_beats=6),
@@ -105,8 +110,8 @@ EMOTION_CLIPS: tuple[EmotionClipSpec, ...] = (
     EmotionClipSpec("emo_excited", "兴奋雀跃", "EXC", "#d97706", "emotion__excited__excited.npz", 215),
     EmotionClipSpec("emo_laugh", "开心大笑", "HA", "#ca8a04", "emotion__laugh__laugh.npz", 195),
     EmotionClipSpec("emo_curious", "好奇歪头", "CUR", "#059669", "emotion__curious__curious.npz", 195),
-    EmotionClipSpec("emo_yes", "狂点脑袋", "YES", "#16a34a", "emotion__yes_fast__yes_fast.npz", 120),
-    EmotionClipSpec("emo_no", "疯狂摇头", "NO", "#dc2626", "emotion__no__no.npz", 135),
+    EmotionClipSpec("emo_yes", "狂点脑袋", "YES", "#16a34a", "emotion__yes_fast__yes_fast.npz", max_frames=40, start_frame=6, repeat=3),
+    EmotionClipSpec("emo_no", "疯狂摇头", "NO", "#dc2626", "emotion__no__no.npz", max_frames=60, start_frame=12, repeat=2),
     EmotionClipSpec("emo_angry", "傲娇生气", "ANG", "#e11d48", "emotion__angry__angry.npz", 175),
     EmotionClipSpec("emo_mock", "调皮搞怪", "FUN", "#9333ea", "emotion__mock__mock.npz", 175),
     EmotionClipSpec("emo_defiant", "倔强仰头", "DEF", "#2563eb", "emotion__defiant__defiant.npz", 155),
@@ -190,11 +195,22 @@ def _pack_body_clip(path: Path, spec: BodyClipSpec) -> tuple[np.ndarray, dict]:
 def _pack_emotion_clip(path: Path, spec: EmotionClipSpec) -> tuple[np.ndarray, dict]:
     with np.load(path) as z:
         jp = z["joint_pos"].astype(np.float32)
-    n = len(jp) if spec.max_frames is None else min(len(jp), spec.max_frames)
-    head = jp[:n, list(HEAD_JOINT_INDICES)].copy()
-    # Subtract initial frame so emotion stores pure additive delta on top of any standing/walking clip.
-    neutral = head[0:1, :]
-    delta = (head - neutral).astype("<f4")
+    neutral = jp[0:1, list(HEAD_JOINT_INDICES)].copy()
+    s = max(0, min(spec.start_frame, len(jp) - 2))
+    e = len(jp) if spec.max_frames is None else min(len(jp), s + spec.max_frames)
+    head = jp[s:e, list(HEAD_JOINT_INDICES)].copy()
+    # Subtract initial neutral frame so emotion stores pure additive delta on top of any standing/walking clip.
+    delta = (head - neutral).astype(np.float32)
+    if spec.repeat > 1:
+        # Cosine-taper first/last 4 frames of each cycle to 0 so repeated nods/shakes join seamlessly.
+        ramp = min(4, len(delta) // 4)
+        w = np.ones((len(delta), 1), dtype=np.float32)
+        if ramp > 0:
+            edge = 0.5 * (1.0 - np.cos(np.linspace(0.0, np.pi, ramp + 1, dtype=np.float32)[1:]))
+            w[:ramp, 0] = edge
+            w[-ramp:, 0] = edge[::-1]
+        delta = np.tile(delta * w, (spec.repeat, 1))
+    delta = delta.astype("<f4")
     if not np.all(np.isfinite(delta)):
         raise ValueError(f"Non-finite values in emotion {spec.clip_id}")
     meta = {
