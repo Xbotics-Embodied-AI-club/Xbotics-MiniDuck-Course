@@ -4,7 +4,7 @@
   "bodyStride": 41,
   "emotionStride": 4,
   "binary": "dance/clips.bin",
-  "totalBytes": 664460,
+  "totalBytes": 622400,
   "bodyClips": [
     {
       "id": "stand_still",
@@ -268,16 +268,16 @@
       "emoji": "KR",
       "category": "trick",
       "color": "#d97706",
-      "frames": 175,
-      "durationSec": 3.5,
+      "frames": 60,
+      "durationSec": 1.2,
       "lockHead": true,
       "speedLocked": false,
       "minSpeed": 0.85,
       "maxSpeed": 1.15,
-      "defaultBeats": 6,
-      "sourceFile": "hd1910__ball-kick__const_0.npz",
+      "defaultBeats": 4,
+      "sourceFile": "mirror__GinDuck__trick-pack__kick_left.npz",
       "byteOffset": 423120,
-      "byteLength": 28700
+      "byteLength": 9840
     },
     {
       "id": "kick_left",
@@ -285,16 +285,16 @@
       "emoji": "KL",
       "category": "trick",
       "color": "#ca8a04",
-      "frames": 200,
-      "durationSec": 4.0,
+      "frames": 60,
+      "durationSec": 1.2,
       "lockHead": true,
       "speedLocked": false,
       "minSpeed": 0.85,
       "maxSpeed": 1.15,
-      "defaultBeats": 6,
+      "defaultBeats": 4,
       "sourceFile": "GinDuck__trick-pack__kick_left.npz",
-      "byteOffset": 451820,
-      "byteLength": 32800
+      "byteOffset": 432960,
+      "byteLength": 9840
     },
     {
       "id": "sitstand",
@@ -310,7 +310,7 @@
       "maxSpeed": 1.2,
       "defaultBeats": 12,
       "sourceFile": "hd1910__sitstand__sit_then_stand_0.npz",
-      "byteOffset": 484620,
+      "byteOffset": 442800,
       "byteLength": 68880
     },
     {
@@ -327,7 +327,7 @@
       "maxSpeed": 1.15,
       "defaultBeats": 8,
       "sourceFile": "hd1910__ground-pick__phase_0.npz",
-      "byteOffset": 553500,
+      "byteOffset": 511680,
       "byteLength": 41000
     },
     {
@@ -344,14 +344,14 @@
       "maxSpeed": 1.2,
       "defaultBeats": 6,
       "sourceFile": "tfrere__hen-pecking__phase_0.npz",
-      "byteOffset": 594500,
+      "byteOffset": 552680,
       "byteLength": 36080
     }
   ],
   "rollLeadIn": {
     "id": "roll_lead_in",
     "frames": 50,
-    "byteOffset": 630580,
+    "byteOffset": 588760,
     "byteLength": 8200,
     "sourceFile": "hd1910__roulade__stepped_0.npz"
   },
@@ -364,7 +364,7 @@
       "frames": 215,
       "durationSec": 4.3,
       "sourceFile": "emotion__excited__excited.npz",
-      "byteOffset": 638780,
+      "byteOffset": 596960,
       "byteLength": 3440
     },
     {
@@ -375,7 +375,7 @@
       "frames": 195,
       "durationSec": 3.9,
       "sourceFile": "emotion__laugh__laugh.npz",
-      "byteOffset": 642220,
+      "byteOffset": 600400,
       "byteLength": 3120
     },
     {
@@ -386,7 +386,7 @@
       "frames": 195,
       "durationSec": 3.9,
       "sourceFile": "emotion__curious__curious.npz",
-      "byteOffset": 645340,
+      "byteOffset": 603520,
       "byteLength": 3120
     },
     {
@@ -397,7 +397,7 @@
       "frames": 120,
       "durationSec": 2.4,
       "sourceFile": "emotion__yes_fast__yes_fast.npz",
-      "byteOffset": 648460,
+      "byteOffset": 606640,
       "byteLength": 1920
     },
     {
@@ -405,11 +405,11 @@
       "label": "疯狂摇头",
       "emoji": "NO",
       "color": "#dc2626",
-      "frames": 135,
-      "durationSec": 2.7,
+      "frames": 120,
+      "durationSec": 2.4,
       "sourceFile": "emotion__no__no.npz",
-      "byteOffset": 650380,
-      "byteLength": 2160
+      "byteOffset": 608560,
+      "byteLength": 1920
     },
     {
       "id": "emo_angry",
@@ -419,7 +419,7 @@
       "frames": 175,
       "durationSec": 3.5,
       "sourceFile": "emotion__angry__angry.npz",
-      "byteOffset": 652540,
+      "byteOffset": 610480,
       "byteLength": 2800
     },
     {
@@ -430,7 +430,7 @@
       "frames": 175,
       "durationSec": 3.5,
       "sourceFile": "emotion__mock__mock.npz",
-      "byteOffset": 655340,
+      "byteOffset": 613280,
       "byteLength": 2800
     },
     {
@@ -441,7 +441,7 @@
       "frames": 155,
       "durationSec": 3.1,
       "sourceFile": "emotion__defiant__defiant.npz",
-      "byteOffset": 658140,
+      "byteOffset": 616080,
       "byteLength": 2480
     },
     {
@@ -452,198 +452,10 @@
       "frames": 240,
       "durationSec": 4.8,
       "sourceFile": "emotion__sad__sad.npz",
-      "byteOffset": 660620,
+      "byteOffset": 618560,
       "byteLength": 3840
     }
   ],
-  "kinematics": "dance/kinematics.json",
-  "colMeshesPack": {
-    "binary": "dance/col_meshes.bin",
-    "totalBytes": 4144824,
-    "sha256": "2268f1ffed7a039d20b34dbf7d4e8d4d337add6779bcaa257c3d706d41f601b8",
-    "entries": [
-      {
-        "file": "ankle_left.stl",
-        "byteOffset": 0,
-        "byteLength": 8284
-      },
-      {
-        "file": "ankle_right.stl",
-        "byteOffset": 8284,
-        "byteLength": 8184
-      },
-      {
-        "file": "banana_pcb_locker.stl",
-        "byteOffset": 16468,
-        "byteLength": 15884
-      },
-      {
-        "file": "bearing_roll.stl",
-        "byteOffset": 32352,
-        "byteLength": 22484
-      },
-      {
-        "file": "bottom_head_shell.stl",
-        "byteOffset": 54836,
-        "byteLength": 161384
-      },
-      {
-        "file": "elec_rpi_robot_hat_pcb.stl",
-        "byteOffset": 216220,
-        "byteLength": 16284
-      },
-      {
-        "file": "face_part.stl",
-        "byteOffset": 232504,
-        "byteLength": 28784
-      },
-      {
-        "file": "foot_left.stl",
-        "byteOffset": 261288,
-        "byteLength": 229484
-      },
-      {
-        "file": "foot_right.stl",
-        "byteOffset": 490772,
-        "byteLength": 230884
-      },
-      {
-        "file": "hip_l.stl",
-        "byteOffset": 721656,
-        "byteLength": 134884
-      },
-      {
-        "file": "jaw.stl",
-        "byteOffset": 856540,
-        "byteLength": 167084
-      },
-      {
-        "file": "jaw_soft.stl",
-        "byteOffset": 1023624,
-        "byteLength": 184984
-      },
-      {
-        "file": "left_shell.stl",
-        "byteOffset": 1208608,
-        "byteLength": 233684
-      },
-      {
-        "file": "leg.stl",
-        "byteOffset": 1442292,
-        "byteLength": 103184
-      },
-      {
-        "file": "lens.stl",
-        "byteOffset": 1545476,
-        "byteLength": 57584
-      },
-      {
-        "file": "m12_lens_holder.stl",
-        "byteOffset": 1603060,
-        "byteLength": 161484
-      },
-      {
-        "file": "motor_support.stl",
-        "byteOffset": 1764544,
-        "byteLength": 19984
-      },
-      {
-        "file": "neck.stl",
-        "byteOffset": 1784528,
-        "byteLength": 15084
-      },
-      {
-        "file": "neck_pitch.stl",
-        "byteOffset": 1799612,
-        "byteLength": 15884
-      },
-      {
-        "file": "noenoeil.stl",
-        "byteOffset": 1815496,
-        "byteLength": 22984
-      },
-      {
-        "file": "pcb__raspberry_pi_zero_2_w.stl",
-        "byteOffset": 1838480,
-        "byteLength": 15084
-      },
-      {
-        "file": "right_shell.stl",
-        "byteOffset": 1853564,
-        "byteLength": 226084
-      },
-      {
-        "file": "seeed_bearing__configuration__22x16x4.stl",
-        "byteOffset": 2079648,
-        "byteLength": 28684
-      },
-      {
-        "file": "seeed_bearing__configuration_default.stl",
-        "byteOffset": 2108332,
-        "byteLength": 28684
-      },
-      {
-        "file": "soft_mouth_top.stl",
-        "byteOffset": 2137016,
-        "byteLength": 188584
-      },
-      {
-        "file": "sole_left.stl",
-        "byteOffset": 2325600,
-        "byteLength": 496284
-      },
-      {
-        "file": "sole_right.stl",
-        "byteOffset": 2821884,
-        "byteLength": 502784
-      },
-      {
-        "file": "speaker.stl",
-        "byteOffset": 3324668,
-        "byteLength": 684
-      },
-      {
-        "file": "top_head_shell.stl",
-        "byteOffset": 3325352,
-        "byteLength": 380784
-      },
-      {
-        "file": "trunk_base.stl",
-        "byteOffset": 3706136,
-        "byteLength": 22484
-      },
-      {
-        "file": "upper_leg_left.stl",
-        "byteOffset": 3728620,
-        "byteLength": 163784
-      },
-      {
-        "file": "upper_leg_right.stl",
-        "byteOffset": 3892404,
-        "byteLength": 163784
-      },
-      {
-        "file": "upper_leg_rigidity_plate.stl",
-        "byteOffset": 4056188,
-        "byteLength": 15684
-      },
-      {
-        "file": "xl330.stl",
-        "byteOffset": 4071872,
-        "byteLength": 15084
-      },
-      {
-        "file": "yaw2roll.stl",
-        "byteOffset": 4086956,
-        "byteLength": 35284
-      },
-      {
-        "file": "yaw_roll_motion.stl",
-        "byteOffset": 4122240,
-        "byteLength": 22584
-      }
-    ]
-  },
   "defaultModel": {
     "path": "dance/smimic.onnx",
     "name": "SuperMimic",
