@@ -173,7 +173,7 @@ uv run python -m deploy.export supermimic --checkpoint runs/mimic/last.ckpt \
 
 ## 15 讲免费课程与代码
 
-完整课件与说明见[在线使用手册](https://xbotics-embodied-ai-club.github.io/Xbotics-MiniDuck-Course/course/index.html)，代码结构见 [ARCHITECTURE.md](ARCHITECTURE.md)。
+完整课件与说明见[在线使用手册](https://xbotics-embodied-ai-club.github.io/Xbotics-MiniDuck-Course/course/index.html)。
 
 | 讲次 | 主题 | 视频 | 动手代码 |
 | :---: | :--- | :---: | :--- |
@@ -193,18 +193,14 @@ uv run python -m deploy.export supermimic --checkpoint runs/mimic/last.ckpt \
 | **S04** | 选修 · Actor-Critic 与 GAE | 即将上线 | [`S04-actor-critic`](notebooks/S04-actor-critic) |
 | **S05** | 选修 · 从 TRPO 到 PPO | 即将上线 | [`S05-trpo-ppo`](notebooks/S05-trpo-ppo) |
 
-<details>
-<summary><b>仓库目录一览</b>（单向依赖：<code>deploy</code> → <code>training</code> → <code>miniduck_sim</code>）</summary>
+<br>
 
-| 目录 | 内容 |
-| :--- | :--- |
-| [`miniduck_sim/`](miniduck_sim/) | MuJoCo Warp 仿真环境 `DuckEnv`、7 个动作任务、随机化与机器人模型 |
-| [`training/`](training/) | TorchRL + Lightning 实现的 PPO / SuperMimic 训练与 256 台评测 |
-| [`deploy/`](deploy/) | int8 量化导出 `.mdp` / `.onnx` 与策略查看器 |
-| [`notebooks/`](notebooks/) | 课程动手 Notebook |
-| [`policies/`](policies/) | 出厂策略（`.mdp` / `.onnx` / 配置） |
-| [`firmware/`](firmware/) | 预编译固件（`1.0.0-alpha.1/`）与电脑端工具（`tools/`） |
-| [`web_sim/`](web_sim/) | 浏览器仿真台、手机遥控页与舞蹈编舞台 |
-| [`sdk/pyduck/`](sdk/pyduck/) | Python 上位机 SDK（[API.md](sdk/pyduck/API.md)） |
+## 仓库目录与架构
 
-</details>
+<p align="center">
+  <img src="docs/images/repo-structure.png" width="100%" alt="MiniDuck 仓库目录与架构">
+</p>
+
+<div align="center">
+  <sub><a href="miniduck_sim/"><code>miniduck_sim/</code></a> · <a href="training/"><code>training/</code></a> · <a href="deploy/"><code>deploy/</code></a> · <a href="notebooks/"><code>notebooks/</code></a> · <a href="sdk/pyduck/"><code>sdk/pyduck/</code></a> · <a href="web_sim/"><code>web_sim/</code></a> · <a href="policies/"><code>policies/</code></a> · <a href="firmware/"><code>firmware/</code></a> · <a href="ARCHITECTURE.md">完整架构说明</a></sub>
+</div>
