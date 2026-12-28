@@ -4,9 +4,9 @@
 
 ## 视频
 
-<div class="bili"><iframe src="https://player.bilibili.com/player.html?isOutside=true&amp;aid=117862358327259&amp;bvid=BV1Em2pzaEZj&amp;cid=44850417374&amp;p=1&amp;autoplay=0" loading="lazy" title="选修 S03：策略梯度与 REINFORCE" allowfullscreen></iframe></div>
+<div class="bili"><iframe src="https://player.bilibili.com/player.html?isOutside=true&amp;aid=117862442278793&amp;bvid=BV1C62pzTEA9&amp;cid=44850939568&amp;p=1&amp;autoplay=0" loading="lazy" title="选修 S03：策略梯度与 REINFORCE" allowfullscreen></iframe></div>
 
-[在 B 站观看](https://www.bilibili.com/video/BV1Em2pzaEZj)
+[在 B 站观看](https://www.bilibili.com/video/BV1C62pzTEA9)
 
 ## 课件
 

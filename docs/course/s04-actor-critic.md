@@ -4,9 +4,9 @@
 
 ## 视频
 
-<div class="bili"><iframe src="https://player.bilibili.com/player.html?isOutside=true&amp;aid=117862375096585&amp;bvid=BV1J22pzAE7P&amp;cid=44850479593&amp;p=1&amp;autoplay=0" loading="lazy" title="选修 S04：Actor-Critic 与广义优势估计" allowfullscreen></iframe></div>
+<div class="bili"><iframe src="https://player.bilibili.com/player.html?isOutside=true&amp;aid=117862442211260&amp;bvid=BV1W62pzTE3B&amp;cid=44850940785&amp;p=1&amp;autoplay=0" loading="lazy" title="选修 S04：Actor-Critic 与广义优势估计" allowfullscreen></iframe></div>
 
-[在 B 站观看](https://www.bilibili.com/video/BV1J22pzAE7P)
+[在 B 站观看](https://www.bilibili.com/video/BV1W62pzTE3B)
 
 ## 课件
 

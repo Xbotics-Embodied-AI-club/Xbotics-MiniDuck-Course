@@ -2,11 +2,11 @@
 
 本讲从随机初始化的网络开始，训练一个走路策略。先看环境接收什么、返回什么，再搭建策略网络、价值网络和损失，然后采集数据、估计优势、划分小批，交给 Lightning 的 `fit(model, data)` 启动训练。训练之后进行批量评测并录像，再把策略导出，在网页仿真台中试跑。
 
-## 视频（旧版）
+## 视频
 
-<div class="bili"><iframe src="https://player.bilibili.com/player.html?isOutside=true&amp;aid=117726529984916&amp;bvid=BV1tEkWziENk&amp;cid=44156649568&amp;p=1&amp;autoplay=0" loading="lazy" title="课程 04：跑通一次训练（旧版）" allowfullscreen></iframe></div>
+<div class="bili"><iframe src="https://player.bilibili.com/player.html?isOutside=true&amp;aid=117726529984916&amp;bvid=BV1tEkWziENk&amp;cid=44156649568&amp;p=1&amp;autoplay=0" loading="lazy" title="课程 04：跑通一次训练" allowfullscreen></iframe></div>
 
-[在 B 站观看](https://www.bilibili.com/video/BV1tEkWziENk) · 视频使用 1.0 之前的版本，代码以课件和 notebook 为准。
+[在 B 站观看](https://www.bilibili.com/video/BV1tEkWziENk)
 
 ## 课件
 

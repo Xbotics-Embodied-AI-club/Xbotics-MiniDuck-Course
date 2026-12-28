@@ -4,9 +4,9 @@
 
 ## 视频
 
-<div class="bili"><iframe src="https://player.bilibili.com/player.html?isOutside=true&amp;aid=117862358323395&amp;bvid=BV1Jm2pzaEzs&amp;cid=44850416478&amp;p=1&amp;autoplay=0" loading="lazy" title="选修 S02：时序差分与 DQN" allowfullscreen></iframe></div>
+<div class="bili"><iframe src="https://player.bilibili.com/player.html?isOutside=true&amp;aid=117862442206783&amp;bvid=BV1H62pzTEd1&amp;cid=44850938263&amp;p=1&amp;autoplay=0" loading="lazy" title="选修 S02：时序差分与 DQN" allowfullscreen></iframe></div>
 
-[在 B 站观看](https://www.bilibili.com/video/BV1Jm2pzaEzs)
+[在 B 站观看](https://www.bilibili.com/video/BV1H62pzTEd1)
 
 ## 课件
 

@@ -2,11 +2,11 @@
 
 走路、起身、坐站、捡取、踢球、翻滚，六个动作使用同一套 PPO，区别在于起始状态、指令和奖励。本讲先用一段走路记录逐项计算一步的奖励，再扩展到整个回合，区分摔倒终止与达到时长上限；然后介绍奖励设计的原则和六个动作的奖励表；最后修改一项权重，训练自己的步态。
 
-## 视频（旧版）
+## 视频
 
-<div class="bili"><iframe src="https://player.bilibili.com/player.html?isOutside=true&amp;aid=117731714146132&amp;bvid=BV1H2kazJE5T&amp;cid=44184374305&amp;p=1&amp;autoplay=0" loading="lazy" title="课程 05：改奖励，训自己的版本（旧版）" allowfullscreen></iframe></div>
+<div class="bili"><iframe src="https://player.bilibili.com/player.html?isOutside=true&amp;aid=117731714146132&amp;bvid=BV1H2kazJE5T&amp;cid=44184374305&amp;p=1&amp;autoplay=0" loading="lazy" title="课程 05：改奖励，训自己的版本" allowfullscreen></iframe></div>
 
-[在 B 站观看](https://www.bilibili.com/video/BV1H2kazJE5T) · 视频使用 1.0 之前的版本，代码和数字以课件与 notebook 为准。
+[在 B 站观看](https://www.bilibili.com/video/BV1H2kazJE5T)
 
 ## 课件
 

@@ -28,11 +28,11 @@
 :::{container} duck-stack duck-groups duck-lessons
 | 阶段 | 讲次 | 课件与视频 | 动手代码 |
 | --- | --- | --- | --- |
-| 基础 | [01 上手 MiniDuck](01-miniduck.md) [遥控它行走，认识舵机和传感器，安装课程环境]{.duck-about} | 课件、[视频（旧版）](https://www.bilibili.com/video/BV1rFxe6hEdr) | — |
+| 基础 | [01 上手 MiniDuck](01-miniduck.md) [遥控它行走，认识舵机和传感器，安装课程环境]{.duck-about} | 课件、[视频](https://www.bilibili.com/video/BV1rFxe6hEdr) | — |
 | | [02 强化学习的数学表达](02-rl-problem.md) [观测、动作、奖励与回报，在仿真中运行一步]{.duck-about} | 课件、[视频（旧版）](https://www.bilibili.com/video/BV1xExx6jEGW) | [`M02-rl-math`](https://github.com/Xbotics-Embodied-AI-club/Xbotics-MiniDuck-Course/tree/main/notebooks/M02-rl-math) |
-| | [03 一集讲清 PPO](03-ppo.md) [每一轮训练怎样更新参数：梯度、优势与裁剪]{.duck-about} | 课件、[视频（旧版）](https://www.bilibili.com/video/BV1Tzk1zaEnt) | — |
-| 训练 | [04 跑通一次训练](04-train.md) [从随机初始化的网络训练出走路的策略，评测并导出]{.duck-about} | 课件、[视频（旧版）](https://www.bilibili.com/video/BV1tEkWziENk) | [`M04-train`](https://github.com/Xbotics-Embodied-AI-club/Xbotics-MiniDuck-Course/tree/main/notebooks/M04-train) |
-| | [05 改奖励，训自己的版本](05-reward.md) [修改一项奖励的权重，训练出不同的步态]{.duck-about} | 课件、[视频（旧版）](https://www.bilibili.com/video/BV1H2kazJE5T) | [`M05-reward`](https://github.com/Xbotics-Embodied-AI-club/Xbotics-MiniDuck-Course/tree/main/notebooks/M05-reward) |
+| | [03 一集讲清 PPO](03-ppo.md) [每一轮训练怎样更新参数：梯度、优势与裁剪]{.duck-about} | 课件、[视频](https://www.bilibili.com/video/BV1Tzk1zaEnt) | — |
+| 训练 | [04 跑通一次训练](04-train.md) [从随机初始化的网络训练出走路的策略，评测并导出]{.duck-about} | 课件、[视频](https://www.bilibili.com/video/BV1tEkWziENk) | [`M04-train`](https://github.com/Xbotics-Embodied-AI-club/Xbotics-MiniDuck-Course/tree/main/notebooks/M04-train) |
+| | [05 改奖励，训自己的版本](05-reward.md) [修改一项奖励的权重，训练出不同的步态]{.duck-about} | 课件、[视频](https://www.bilibili.com/video/BV1H2kazJE5T) | [`M05-reward`](https://github.com/Xbotics-Embodied-AI-club/Xbotics-MiniDuck-Course/tree/main/notebooks/M05-reward) |
 | 从仿真到真机 | [06 仿真建模与真机对齐](06-sim-align.md) [质量、舵机力矩和控制时序怎样与真机一致]{.duck-about} | 课件、[视频](https://www.bilibili.com/video/BV1KV2WzyEDt) | — |
 | | [07 域随机化](07-domain-rand.md) [测不准的参数在训练中随机变化，适应各种差别]{.duck-about} | 课件、[视频](https://www.bilibili.com/video/BV1oqU7zDEvE) | — |
 | | [08 模型量化与真机部署](08-quant-deploy.md) [把策略量化成 8 位整数，上传到小鸭子试走]{.duck-about} | 课件、[视频](https://www.bilibili.com/video/BV1gK2WzJEWT) | — |
@@ -48,10 +48,10 @@ S01 到 S05 是一条连续的推导：从价值函数开始，逐步得到主�
 | 推导 | 讲次 | 课件与视频 | 动手代码 |
 | --- | --- | --- | --- |
 | PPO | [S01 价值函数与贝尔曼方程](s01-value-bellman.md) [什么是价值，怎样计算，用三格走廊手算]{.duck-about} | 课件、[视频](https://www.bilibili.com/video/BV1es4G6ZExV) | — |
-| | [S02 时序差分与 DQN](s02-td-dqn.md) [由采样的数据估计价值，再用价值选择动作]{.duck-about} | 课件、[视频](https://www.bilibili.com/video/BV1Jm2pzaEzs) | [`S02-td-dqn`](https://github.com/Xbotics-Embodied-AI-club/Xbotics-MiniDuck-Course/tree/main/notebooks/S02-td-dqn) |
-| | [S03 策略梯度与 REINFORCE](s03-policy-gradient.md) [直接改进策略，写出第一个版本]{.duck-about} | 课件、[视频](https://www.bilibili.com/video/BV1Em2pzaEZj) | [`S03-policy-gradient`](https://github.com/Xbotics-Embodied-AI-club/Xbotics-MiniDuck-Course/tree/main/notebooks/S03-policy-gradient) |
-| | [S04 Actor-Critic 与广义优势估计](s04-actor-critic.md) [用价值网络减小方差，得到 A2C]{.duck-about} | 课件、[视频](https://www.bilibili.com/video/BV1J22pzAE7P) | [`S04-actor-critic`](https://github.com/Xbotics-Embodied-AI-club/Xbotics-MiniDuck-Course/tree/main/notebooks/S04-actor-critic) |
-| | [S05 从 TRPO 到 PPO](s05-trpo-ppo.md) [限制每次更新的幅度，一批数据重复使用]{.duck-about} | 课件、[视频](https://www.bilibili.com/video/BV1n22pzAEAt) | [`S05-trpo-ppo`](https://github.com/Xbotics-Embodied-AI-club/Xbotics-MiniDuck-Course/tree/main/notebooks/S05-trpo-ppo) |
+| | [S02 时序差分与 DQN](s02-td-dqn.md) [由采样的数据估计价值，再用价值选择动作]{.duck-about} | 课件、[视频](https://www.bilibili.com/video/BV1H62pzTEd1) | [`S02-td-dqn`](https://github.com/Xbotics-Embodied-AI-club/Xbotics-MiniDuck-Course/tree/main/notebooks/S02-td-dqn) |
+| | [S03 策略梯度与 REINFORCE](s03-policy-gradient.md) [直接改进策略，写出第一个版本]{.duck-about} | 课件、[视频](https://www.bilibili.com/video/BV1C62pzTEA9) | [`S03-policy-gradient`](https://github.com/Xbotics-Embodied-AI-club/Xbotics-MiniDuck-Course/tree/main/notebooks/S03-policy-gradient) |
+| | [S04 Actor-Critic 与广义优势估计](s04-actor-critic.md) [用价值网络减小方差，得到 A2C]{.duck-about} | 课件、[视频](https://www.bilibili.com/video/BV1W62pzTE3B) | [`S04-actor-critic`](https://github.com/Xbotics-Embodied-AI-club/Xbotics-MiniDuck-Course/tree/main/notebooks/S04-actor-critic) |
+| | [S05 从 TRPO 到 PPO](s05-trpo-ppo.md) [限制每次更新的幅度，一批数据重复使用]{.duck-about} | 课件、[视频](https://www.bilibili.com/video/BV1H62pzTEZK) | [`S05-trpo-ppo`](https://github.com/Xbotics-Embodied-AI-club/Xbotics-MiniDuck-Course/tree/main/notebooks/S05-trpo-ppo) |
 :::
 
 ## 打开 notebook

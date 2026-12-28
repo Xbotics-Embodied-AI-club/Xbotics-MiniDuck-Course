@@ -4,9 +4,9 @@
 
 ## 视频
 
-<div class="bili"><iframe src="https://player.bilibili.com/player.html?isOutside=true&amp;aid=117862375103290&amp;bvid=BV1n22pzAEAt&amp;cid=44850480742&amp;p=1&amp;autoplay=0" loading="lazy" title="选修 S05：从 TRPO 到 PPO" allowfullscreen></iframe></div>
+<div class="bili"><iframe src="https://player.bilibili.com/player.html?isOutside=true&amp;aid=117862442207209&amp;bvid=BV1H62pzTEZK&amp;cid=44851003452&amp;p=1&amp;autoplay=0" loading="lazy" title="选修 S05：从 TRPO 到 PPO" allowfullscreen></iframe></div>
 
-[在 B 站观看](https://www.bilibili.com/video/BV1n22pzAEAt)
+[在 B 站观看](https://www.bilibili.com/video/BV1H62pzTEZK)
 
 ## 课件
 
