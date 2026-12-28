@@ -188,10 +188,10 @@ uv run python -m deploy.export supermimic --checkpoint runs/mimic/last.ckpt \
 | **M09** | 用 Python 指挥小鸭子 | [课件与播放](https://xbotics-embodied-ai-club.github.io/Xbotics-MiniDuck-Course/course/09-pyduck-sdk.html) | [B 站](https://www.bilibili.com/video/BV1gK2WzJEZR) | [`M09-pyduck-sdk`](notebooks/M09-pyduck-sdk) |
 | **M10** | SuperMimic 通用动作跟踪 | [课件与播放](https://xbotics-embodied-ai-club.github.io/Xbotics-MiniDuck-Course/course/10-supermimic.html) | [B 站](https://www.bilibili.com/video/BV13P2WzDETi) | [`M10-supermimic`](notebooks/M10-supermimic) |
 | **S01** | 选修 · 价值函数与贝尔曼方程 | [课件与播放](https://xbotics-embodied-ai-club.github.io/Xbotics-MiniDuck-Course/course/s01-value-bellman.html) | [B 站](https://www.bilibili.com/video/BV1es4G6ZExV) | — |
-| **S02** | 选修 · 时序差分与 DQN | [课件与播放](https://xbotics-embodied-ai-club.github.io/Xbotics-MiniDuck-Course/course/s02-td-dqn.html) | [B 站](https://www.bilibili.com/video/BV1Jm2pzaEzs) | [`S02-td-dqn`](notebooks/S02-td-dqn) |
-| **S03** | 选修 · 策略梯度与 REINFORCE | [课件与播放](https://xbotics-embodied-ai-club.github.io/Xbotics-MiniDuck-Course/course/s03-policy-gradient.html) | [B 站](https://www.bilibili.com/video/BV1Em2pzaEZj) | [`S03-policy-gradient`](notebooks/S03-policy-gradient) |
-| **S04** | 选修 · Actor-Critic 与 GAE | [课件与播放](https://xbotics-embodied-ai-club.github.io/Xbotics-MiniDuck-Course/course/s04-actor-critic.html) | [B 站](https://www.bilibili.com/video/BV1J22pzAE7P) | [`S04-actor-critic`](notebooks/S04-actor-critic) |
-| **S05** | 选修 · 从 TRPO 到 PPO | [课件与播放](https://xbotics-embodied-ai-club.github.io/Xbotics-MiniDuck-Course/course/s05-trpo-ppo.html) | [B 站](https://www.bilibili.com/video/BV1n22pzAEAt) | [`S05-trpo-ppo`](notebooks/S05-trpo-ppo) |
+| **S02** | 选修 · 时序差分与 DQN | [课件与播放](https://xbotics-embodied-ai-club.github.io/Xbotics-MiniDuck-Course/course/s02-td-dqn.html) | [B 站](https://www.bilibili.com/video/BV1H62pzTEd1) | [`S02-td-dqn`](notebooks/S02-td-dqn) |
+| **S03** | 选修 · 策略梯度与 REINFORCE | [课件与播放](https://xbotics-embodied-ai-club.github.io/Xbotics-MiniDuck-Course/course/s03-policy-gradient.html) | [B 站](https://www.bilibili.com/video/BV1C62pzTEA9) | [`S03-policy-gradient`](notebooks/S03-policy-gradient) |
+| **S04** | 选修 · Actor-Critic 与 GAE | [课件与播放](https://xbotics-embodied-ai-club.github.io/Xbotics-MiniDuck-Course/course/s04-actor-critic.html) | [B 站](https://www.bilibili.com/video/BV1W62pzTE3B) | [`S04-actor-critic`](notebooks/S04-actor-critic) |
+| **S05** | 选修 · 从 TRPO 到 PPO | [课件与播放](https://xbotics-embodied-ai-club.github.io/Xbotics-MiniDuck-Course/course/s05-trpo-ppo.html) | [B 站](https://www.bilibili.com/video/BV1H62pzTEZK) | [`S05-trpo-ppo`](notebooks/S05-trpo-ppo) |
 
 <br>
 
