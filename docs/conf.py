@@ -79,7 +79,7 @@ def cut_page_turns(app, pagename, templatename, context, doctree):
     """翻页照左侧目录的顺序，只有两处不接：首页由读者自己选路线；选修学完与固件更新之间没有先后。"""
     if pagename in {"index", "course/s05-trpo-ppo"}:
         context["next"] = None
-    if pagename == "firmware":
+    if pagename == "versions":
         context["prev"] = None
 
 

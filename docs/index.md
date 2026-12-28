@@ -18,9 +18,10 @@
 给 15 颗舵机编号，按七步装成整机，标定之后就能行走。
 
 1. [装配总览](assembly/index.md)
-2. [上电与连接](power-on.md)
-3. [上电标定](calibration.md)
-4. [基础使用](basic-use.md)
+2. [固件烧录与更新](firmware.md)
+3. [上电与连接](power-on.md)
+4. [上电标定](calibration.md)
+5. [基础使用](basic-use.md)
 :::
 :::{container} duck-card
 [拿到的是整机](power-on.md)
@@ -28,8 +29,9 @@
 只用一部手机：连接小鸭子的热点，就能遥控它行走、做动作和跳舞。
 
 1. [上电与连接](power-on.md)
-2. [基础使用](basic-use.md)
-3. [让小鸭子跳舞](dance.md)
+2. [固件烧录与更新](firmware.md)
+3. [基础使用](basic-use.md)
+4. [让小鸭子跳舞](dance.md)
 :::
 :::{container} duck-card
 [还没有小鸭子](simulator.md)
@@ -87,6 +89,7 @@ assembly/finish
 :hidden:
 :caption: 开机与使用
 
+firmware
 power-on
 calibration
 basic-use
@@ -133,6 +136,5 @@ course/s05-trpo-ppo
 :hidden:
 :caption: 更新与维护
 
-firmware
 versions
 ```
