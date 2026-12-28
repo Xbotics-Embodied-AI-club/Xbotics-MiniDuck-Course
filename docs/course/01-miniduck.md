@@ -4,7 +4,7 @@
 
 ## 视频
 
-<div class="bili"><iframe src="https://player.bilibili.com/player.html?isOutside=true&amp;aid=117527887745231&amp;bvid=BV1rFxe6hEdr&amp;cid=44863917508&amp;p=1&amp;autoplay=0" loading="lazy" title="课程 01：上手 MiniDuck" allowfullscreen></iframe></div>
+<div class="bili"><iframe src="https://player.bilibili.com/player.html?isOutside=true&amp;aid=117527887745231&amp;bvid=BV1rFxe6hEdr&amp;cid=44863982670&amp;p=1&amp;autoplay=0" loading="lazy" title="课程 01：上手 MiniDuck" allowfullscreen></iframe></div>
 
 [在 B 站观看](https://www.bilibili.com/video/BV1rFxe6hEdr)
 
@@ -43,5 +43,9 @@
    用浏览器打开 `http://127.0.0.1:4173/`，小鸭子自动站稳，说明环境安装完成。
 
 以后每一讲直接[打开 notebook](index.md#打开-notebook)。
+
+## 固件烧录与更新
+
+需要更新小鸭子主控板固件时，按[固件烧录与更新](../firmware.md)下载当前固件，并选择网页无线升级或 USB 烧录。
 
 环境装好之后，下一讲[强化学习的数学表达](02-rl-problem.md)在仿真中运行小鸭子的第一步。

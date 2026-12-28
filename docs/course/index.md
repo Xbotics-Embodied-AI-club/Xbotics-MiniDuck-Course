@@ -28,7 +28,7 @@
 :::{container} duck-stack duck-groups duck-lessons
 | 阶段 | 讲次 | 课件与视频 | 动手代码 |
 | --- | --- | --- | --- |
-| 基础 | [01 上手 MiniDuck](01-miniduck.md) [遥控它行走，认识舵机和传感器，安装课程环境]{.duck-about} | [课件](01-miniduck.md#课件)、[视频](https://www.bilibili.com/video/BV1rFxe6hEdr) | — |
+| 基础 | [01 上手 MiniDuck](01-miniduck.md) [遥控它行走，认识舵机和传感器，安装课程环境与烧录固件]{.duck-about} | [课件](01-miniduck.md#课件)、[视频](https://www.bilibili.com/video/BV1rFxe6hEdr) | — |
 | | [02 强化学习的数学表达](02-rl-problem.md) [观测、动作、奖励与回报，在仿真中运行一步]{.duck-about} | [课件](02-rl-problem.md#课件)、[视频（旧版）](https://www.bilibili.com/video/BV1xExx6jEGW) | [`M02-rl-math`](https://github.com/Xbotics-Embodied-AI-club/Xbotics-MiniDuck-Course/tree/main/notebooks/M02-rl-math) |
 | | [03 一集讲清 PPO](03-ppo.md) [每一轮训练怎样更新参数：梯度、优势与裁剪]{.duck-about} | [课件](03-ppo.md#课件)、[视频](https://www.bilibili.com/video/BV1Tzk1zaEnt) | — |
 | 训练 | [04 跑通一次训练](04-train.md) [从随机初始化的网络训练出走路的策略，评测并导出]{.duck-about} | [课件](04-train.md#课件)、[视频](https://www.bilibili.com/video/BV1tEkWziENk) | [`M04-train`](https://github.com/Xbotics-Embodied-AI-club/Xbotics-MiniDuck-Course/tree/main/notebooks/M04-train) |
