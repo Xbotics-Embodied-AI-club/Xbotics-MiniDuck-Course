@@ -2,9 +2,11 @@
 
 从本讲开始，用三讲逐步写出 PPO，每一讲增加一个部分。本讲是第一个版本 REINFORCE：推导期望回报对策略参数的梯度，再用采样得到的回报给每个动作加权，回报高的动作，概率就提高。
 
-:::{container} duck-note is-plain
-视频制作中，先看课件。
-:::
+## 视频
+
+<div class="bili"><iframe src="https://player.bilibili.com/player.html?isOutside=true&amp;aid=117862358327259&amp;bvid=BV1Em2pzaEZj&amp;cid=44850417374&amp;p=1&amp;autoplay=0" loading="lazy" title="选修 S03：策略梯度与 REINFORCE" allowfullscreen></iframe></div>
+
+[在 B 站观看](https://www.bilibili.com/video/BV1Em2pzaEZj)
 
 ## 课件
 

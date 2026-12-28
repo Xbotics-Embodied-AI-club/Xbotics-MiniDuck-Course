@@ -4,9 +4,9 @@
 
 ## 视频（旧版）
 
-<div class="bili"><iframe src="https://player.bilibili.com/player.html?bvid=BV1Tzk1zaEnt&amp;page=1&amp;autoplay=0" loading="lazy" title="课程 03：一集讲清 PPO（旧版）" allowfullscreen></iframe></div>
+<div class="bili"><iframe src="https://player.bilibili.com/player.html?isOutside=true&amp;aid=117722989992012&amp;bvid=BV1Tzk1zaEnt&amp;cid=44156519455&amp;p=1&amp;autoplay=0" loading="lazy" title="课程 03：一集讲清 PPO（旧版）" allowfullscreen></iframe></div>
 
-视频使用 1.0 之前的版本，记号和数字以课件为准。
+[在 B 站观看](https://www.bilibili.com/video/BV1Tzk1zaEnt) · 视频使用 1.0 之前的版本，记号和数字以课件为准。
 
 ## 课件
 

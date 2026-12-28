@@ -6,7 +6,7 @@
 
 <div class="bili"><iframe src="https://player.bilibili.com/player.html?isOutside=true&amp;aid=117541259186568&amp;bvid=BV1xExx6jEGW&amp;cid=43240456914&amp;p=1&amp;autoplay=0" loading="lazy" title="课程 02：强化学习的数学表达（旧版）" allowfullscreen></iframe></div>
 
-视频使用 1.0 之前的版本，代码以课件和 notebook 为准。
+[在 B 站观看](https://www.bilibili.com/video/BV1xExx6jEGW) · 视频使用 1.0 之前的版本，代码以课件和 notebook 为准。
 
 ## 课件
 

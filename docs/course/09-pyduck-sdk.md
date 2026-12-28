@@ -2,9 +2,11 @@
 
 遥控页上的操作都可以用 Python 完成，程序还能根据传感器读数决定下一步：测到障碍就停止，走完一段就播放叫声，更换策略之后再运行一次。本讲先用 `pyduck` 控制浏览器中的仿真机器人，再修改一行代码，连接真机。
 
-:::{container} duck-note is-plain
-视频制作中，先看课件。
-:::
+## 视频
+
+<div class="bili"><iframe src="https://player.bilibili.com/player.html?isOutside=true&amp;aid=117862156998558&amp;bvid=BV1gK2WzJEZR&amp;cid=44848907976&amp;p=1&amp;autoplay=0" loading="lazy" title="课程 09：用 Python 指挥小鸭子" allowfullscreen></iframe></div>
+
+[在 B 站观看](https://www.bilibili.com/video/BV1gK2WzJEZR)
 
 ## 课件
 

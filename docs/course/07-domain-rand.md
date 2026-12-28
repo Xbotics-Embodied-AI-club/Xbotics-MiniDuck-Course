@@ -2,9 +2,11 @@
 
 真机与仿真之间总有差别：更换地面，摩擦就会变化；各个舵机的力矩并不相同；传感器读数存在延迟。能够准确测量的量，在仿真中准确建模；无法准确测量的量，在训练中随机化，让策略适应一个范围内的所有机器人，也就能适应真机。本讲说明哪些量需要随机化、范围怎样确定，以及怎样公平地比较两份策略。
 
-:::{container} duck-note is-plain
-视频制作中，先看课件。
-:::
+## 视频
+
+<div class="bili"><iframe src="https://player.bilibili.com/player.html?isOutside=true&amp;aid=117813234697233&amp;bvid=BV1oqU7zDEvE&amp;cid=44848711638&amp;p=1&amp;autoplay=0" loading="lazy" title="课程 07：域随机化" allowfullscreen></iframe></div>
+
+[在 B 站观看](https://www.bilibili.com/video/BV1oqU7zDEvE)
 
 ## 课件
 

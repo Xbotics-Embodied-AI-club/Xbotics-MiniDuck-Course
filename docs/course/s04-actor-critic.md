@@ -2,9 +2,11 @@
 
 三个版本中的第二个，A2C：在 REINFORCE 上增加一个价值网络。价值网络估计当前状态的平均回报，动作的权重由回报改为它与平均水平的差，也就是优势。本讲再推导广义优势估计，把后面各步的误差折扣之后累加，在偏差与方差之间取得平衡。
 
-:::{container} duck-note is-plain
-视频制作中，先看课件。
-:::
+## 视频
+
+<div class="bili"><iframe src="https://player.bilibili.com/player.html?isOutside=true&amp;aid=117862375096585&amp;bvid=BV1J22pzAE7P&amp;cid=44850479593&amp;p=1&amp;autoplay=0" loading="lazy" title="选修 S04：Actor-Critic 与广义优势估计" allowfullscreen></iframe></div>
+
+[在 B 站观看](https://www.bilibili.com/video/BV1J22pzAE7P)
 
 ## 课件
 

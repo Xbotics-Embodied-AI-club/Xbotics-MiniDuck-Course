@@ -6,7 +6,7 @@
 
 <div class="bili"><iframe src="https://player.bilibili.com/player.html?isOutside=true&amp;aid=117527887745231&amp;bvid=BV1rFxe6hEdr&amp;cid=43169221293&amp;p=1&amp;autoplay=0" loading="lazy" title="课程 01：上手 MiniDuck（旧版）" allowfullscreen></iframe></div>
 
-视频使用 1.0 之前的版本，界面和命令以课件为准。
+[在 B 站观看](https://www.bilibili.com/video/BV1rFxe6hEdr) · 视频使用 1.0 之前的版本，界面和命令以课件为准。
 
 ## 课件
 

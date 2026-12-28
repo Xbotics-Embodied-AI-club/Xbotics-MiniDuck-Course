@@ -4,9 +4,9 @@
 
 ## 视频（旧版）
 
-<div class="bili"><iframe src="https://player.bilibili.com/player.html?bvid=BV1tEkWziENk&amp;page=1&amp;autoplay=0" loading="lazy" title="课程 04：跑通一次训练（旧版）" allowfullscreen></iframe></div>
+<div class="bili"><iframe src="https://player.bilibili.com/player.html?isOutside=true&amp;aid=117726529984916&amp;bvid=BV1tEkWziENk&amp;cid=44156649568&amp;p=1&amp;autoplay=0" loading="lazy" title="课程 04：跑通一次训练（旧版）" allowfullscreen></iframe></div>
 
-视频使用 1.0 之前的版本，代码以课件和 notebook 为准。
+[在 B 站观看](https://www.bilibili.com/video/BV1tEkWziENk) · 视频使用 1.0 之前的版本，代码以课件和 notebook 为准。
 
 ## 课件
 

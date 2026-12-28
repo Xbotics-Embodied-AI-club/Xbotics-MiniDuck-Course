@@ -2,11 +2,11 @@
 
 直接求解贝尔曼方程，要先知道状态转移的概率。本讲改用采样的数据估计价值：先比较蒙特卡洛与时序差分两种方法，再介绍用价值选择动作的 SARSA、Q 学习与 DQN，最后把三种算法都实现一遍。
 
-## 视频（旧版）
+## 视频
 
-<div class="bili"><iframe src="https://player.bilibili.com/player.html?isOutside=true&amp;aid=117552449591232&amp;bvid=BV1es4G6ZExV&amp;cid=43295506974&amp;p=1&amp;autoplay=0&amp;t=765" loading="lazy" title="选修 S02：时序差分与 DQN（旧版）" allowfullscreen></iframe></div>
+<div class="bili"><iframe src="https://player.bilibili.com/player.html?isOutside=true&amp;aid=117862358323395&amp;bvid=BV1Jm2pzaEzs&amp;cid=44850416478&amp;p=1&amp;autoplay=0" loading="lazy" title="选修 S02：时序差分与 DQN" allowfullscreen></iframe></div>
 
-这段视频同时讲解 S01 和 S02，本讲从 12:43 开始。视频使用 1.0 之前的版本，记号和代码以课件与 notebook 为准。
+[在 B 站观看](https://www.bilibili.com/video/BV1Jm2pzaEzs)
 
 ## 课件
 

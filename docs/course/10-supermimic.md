@@ -2,9 +2,11 @@
 
 前面的走路、起身、踢球，每个动作设计一套奖励，训练一个策略。SuperMimic 只训练一个策略，由参考动作规定它做什么：更换动作时只更换参考动作，策略不变。本讲说明它的训练方法，再走完训练的全部步骤，最后让它执行自己编排的舞蹈。
 
-:::{container} duck-note is-plain
-视频制作中，先看课件。
-:::
+## 视频
+
+<div class="bili"><iframe src="https://player.bilibili.com/player.html?isOutside=true&amp;aid=117862173777686&amp;bvid=BV13P2WzDETi&amp;cid=44848972699&amp;p=1&amp;autoplay=0" loading="lazy" title="课程 10：SuperMimic 通用动作跟踪" allowfullscreen></iframe></div>
+
+[在 B 站观看](https://www.bilibili.com/video/BV13P2WzDETi)
 
 ## 课件
 

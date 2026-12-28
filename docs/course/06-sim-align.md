@@ -2,11 +2,11 @@
 
 仿真中训练的策略要直接用于真机，仿真中的机器人就必须与真机一致。本讲从机身、舵机和控制时序三个方面说明对齐的方法：按硬件版本确定结构、舵机和供电，质量按实物分段称重，物理仿真每 5 毫秒推进一个子步；用 BAM 舵机模型，由角度误差、转速和电压计算力矩，仿真与固件使用相同的刚度；两边都以 20 毫秒为一个控制步，并对目标做低通滤波；最后用同一份走路策略，对比仿真与真机的步态。
 
-## 视频（旧版）
+## 视频
 
-<div class="bili"><iframe src="https://player.bilibili.com/player.html?bvid=BV1U1CczkE7Y&amp;page=1&amp;autoplay=0" loading="lazy" title="课程 06：仿真建模与真机对齐（旧版）" allowfullscreen></iframe></div>
+<div class="bili"><iframe src="https://player.bilibili.com/player.html?isOutside=true&amp;aid=117862140221678&amp;bvid=BV1KV2WzyEDt&amp;cid=44848841341&amp;p=1&amp;autoplay=0" loading="lazy" title="课程 06：仿真建模与真机对齐" allowfullscreen></iframe></div>
 
-视频使用 1.0 之前的版本，代码和数字以课件为准。
+[在 B 站观看](https://www.bilibili.com/video/BV1KV2WzyEDt)
 
 ## 课件
 

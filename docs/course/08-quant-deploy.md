@@ -2,9 +2,11 @@
 
 训练时，策略网络的每个权重是 32 位浮点数，走路策略约 790 KB。小鸭子的主控芯片 ESP32-S3 片内内存只有 512 KB，并且要在每个 20 毫秒的控制步内完成推理。把权重量化为 8 位整数之后，文件缩小到 214 KB，还能使用芯片的向量指令，一条指令同时完成 16 次乘加。本讲说明怎样用 8 位整数表示浮点数，再把自己训练的策略部署到小鸭子。
 
-:::{container} duck-note is-plain
-视频制作中，先看课件。
-:::
+## 视频
+
+<div class="bili"><iframe src="https://player.bilibili.com/player.html?isOutside=true&amp;aid=117862157000518&amp;bvid=BV1gK2WzJEWT&amp;cid=44848844495&amp;p=1&amp;autoplay=0" loading="lazy" title="课程 08：模型量化与真机部署" allowfullscreen></iframe></div>
+
+[在 B 站观看](https://www.bilibili.com/video/BV1gK2WzJEWT)
 
 ## 课件
 

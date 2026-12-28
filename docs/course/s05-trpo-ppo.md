@@ -2,9 +2,11 @@
 
 三个版本中的最后一个，PPO：限制新旧策略的差别，使一次更新不会让策略突然变差，同一批数据也就能重复使用。本讲先推导 TRPO 的约束优化，再说明 PPO 怎样用裁剪代替约束，最后实现 PPO 的损失，与训练代码中的 `ClipPPOLoss` 逐项对照。
 
-:::{container} duck-note is-plain
-视频制作中，先看课件。
-:::
+## 视频
+
+<div class="bili"><iframe src="https://player.bilibili.com/player.html?isOutside=true&amp;aid=117862375103290&amp;bvid=BV1n22pzAEAt&amp;cid=44850480742&amp;p=1&amp;autoplay=0" loading="lazy" title="选修 S05：从 TRPO 到 PPO" allowfullscreen></iframe></div>
+
+[在 B 站观看](https://www.bilibili.com/video/BV1n22pzAEAt)
 
 ## 课件
 
