@@ -47,7 +47,7 @@
 
 1. [课程表](course/index.md)
 2. [主线 10 讲，从 01 开始](course/01-miniduck.md)
-3. [选修 6 讲，算法的推导](course/s01-value-bellman.md)
+3. [选修 5 讲，算法的推导](course/s01-value-bellman.md)
 :::
 ::::
 

@@ -36,6 +36,20 @@
 
 ## 更新日志
 
+### v1.0.0-alpha.3
+
+全部 15 讲课程视频链接与在线直接播放齐备，见 [Release `v1.0.0-alpha.3`](https://github.com/Xbotics-Embodied-AI-club/Xbotics-MiniDuck-Course/releases/tag/v1.0.0-alpha.3)。
+
+- **全套 15 讲视频与课件**：[课程表](course/index.md)中全部 15 讲的「课件」和「视频」均可直接点击跳转；每一讲页面均内置 B 站播放器与 B 站观看链接，网页内即可边看视频边翻课件。
+- **主线 01 更新**：[01 上手 MiniDuck](course/01-miniduck.md) 更新为 42 页新版课件与视频，开场加入圣诞舞演示、学完能做出的成果展示与 15 讲学习指引。
+- **学员仓同步**：仓库 README 课程表补全全部 15 讲在线手册入口与 B 站视频链接。
+
+### v1.0.0-alpha.2
+
+编舞台新增新年预设舞，见 [Release `v1.0.0-alpha.2`](https://github.com/Xbotics-Embodied-AI-club/Xbotics-MiniDuck-Course/releases/tag/v1.0.0-alpha.2)。
+
+- **新年快乐鸭 · 恭喜发财版（`happy_new_year`）**：配乐采用《恭喜发财》双副歌（41.0 秒、130 BPM），包含踏步、斜滑步、踢腿、深蹲、陀螺转、太空步、招牌前滚翻与三段式拜年鞠躬。打开<a href="_static/web-sim/dance.html?preset=happy_new_year" target="_blank" rel="noopener">在线编舞台（新年快乐鸭）</a>即可试跳，或一键导出 `.mdm` 与 `.wav` 上传小鸭子，步骤见[让小鸭子跳舞](dance.md)。
+
 ### v1.0.0-alpha.1
 
 1.0 的第一个预发布版。训练代码、固件、仿真台、编舞台和手册同时更新，小鸭子跳舞时可以播放配乐。
