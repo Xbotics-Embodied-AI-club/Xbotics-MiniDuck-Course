@@ -8,7 +8,7 @@
   <a href="https://xbotics-embodied-ai-club.github.io/Xbotics-MiniDuck-Course/"><img src="https://img.shields.io/badge/使用手册-在线阅读-0b3b75?style=for-the-badge" alt="使用手册"></a>
   <a href="https://xbotics-embodied-ai-club.github.io/Xbotics-MiniDuck-Course/_static/web-sim/index.html"><img src="https://img.shields.io/badge/在线仿真台-打开即玩-1d4ed8?style=for-the-badge" alt="在线仿真台"></a>
   <a href="https://xbotics-embodied-ai-club.github.io/Xbotics-MiniDuck-Course/_static/web-sim/dance.html?preset=happy_new_year"><img src="https://img.shields.io/badge/在线编舞台-新年快乐鸭-dc2626?style=for-the-badge" alt="在线编舞台"></a>
-  <a href="https://github.com/Xbotics-Embodied-AI-club/Xbotics-MiniDuck-Course/releases/tag/v1.0.0-alpha.2"><img src="https://img.shields.io/badge/Release-v1.0.0--alpha.2-0f766e?style=for-the-badge" alt="Release"></a>
+  <a href="https://github.com/Xbotics-Embodied-AI-club/Xbotics-MiniDuck-Course/releases/tag/v1.0.0-alpha.3"><img src="https://img.shields.io/badge/Release-v1.0.0--alpha.3-0f766e?style=for-the-badge" alt="Release"></a>
 </p>
 
 </div>
@@ -173,25 +173,25 @@ uv run python -m deploy.export supermimic --checkpoint runs/mimic/last.ckpt \
 
 ## 15 讲免费课程与代码
 
-完整课件与说明见[在线使用手册](https://xbotics-embodied-ai-club.github.io/Xbotics-MiniDuck-Course/course/index.html)。
+完整课件、视频直接播放与说明见[在线使用手册](https://xbotics-embodied-ai-club.github.io/Xbotics-MiniDuck-Course/course/index.html)。
 
-| 讲次 | 主题 | 视频 | 动手代码 |
-| :---: | :--- | :---: | :--- |
-| **M01** | 上手 MiniDuck | [B 站](https://www.bilibili.com/video/BV1rFxe6hEdr) | — |
-| **M02** | 强化学习的数学表达 | [B 站](https://www.bilibili.com/video/BV1xExx6jEGW) | [`M02-rl-math`](notebooks/M02-rl-math) |
-| **M03** | 一集讲清 PPO | [B 站](https://www.bilibili.com/video/BV1Tzk1zaEnt) | — |
-| **M04** | 跑通一次训练 | [B 站](https://www.bilibili.com/video/BV1tEkWziENk) | [`M04-train`](notebooks/M04-train) |
-| **M05** | 改奖励，训自己的版本 | [B 站](https://www.bilibili.com/video/BV1H2kazJE5T) | [`M05-reward`](notebooks/M05-reward) |
-| **M06** | 仿真建模与真机对齐 | [B 站](https://www.bilibili.com/video/BV1U1CczkE7Y) | — |
-| **M07** | 域随机化 | 即将上线 | — |
-| **M08** | 模型量化与真机部署 | 即将上线 | — |
-| **M09** | 用 Python 指挥小鸭子 | 即将上线 | [`M09-pyduck-sdk`](notebooks/M09-pyduck-sdk) |
-| **M10** | SuperMimic 通用动作跟踪 | 即将上线 | [`M10-supermimic`](notebooks/M10-supermimic) |
-| **S01** | 选修 · 价值函数与贝尔曼方程 | [B 站](https://www.bilibili.com/video/BV1es4G6ZExV) | — |
-| **S02** | 选修 · 时序差分与 DQN | [B 站](https://www.bilibili.com/video/BV1es4G6ZExV) | [`S02-td-dqn`](notebooks/S02-td-dqn) |
-| **S03** | 选修 · 策略梯度与 REINFORCE | 即将上线 | [`S03-policy-gradient`](notebooks/S03-policy-gradient) |
-| **S04** | 选修 · Actor-Critic 与 GAE | 即将上线 | [`S04-actor-critic`](notebooks/S04-actor-critic) |
-| **S05** | 选修 · 从 TRPO 到 PPO | 即将上线 | [`S05-trpo-ppo`](notebooks/S05-trpo-ppo) |
+| 讲次 | 主题 | 在线课件与播放 | B 站视频 | 动手代码 |
+| :---: | :--- | :---: | :---: | :--- |
+| **M01** | 上手 MiniDuck | [课件与播放](https://xbotics-embodied-ai-club.github.io/Xbotics-MiniDuck-Course/course/01-miniduck.html) | [B 站](https://www.bilibili.com/video/BV1rFxe6hEdr) | — |
+| **M02** | 强化学习的数学表达 | [课件与播放](https://xbotics-embodied-ai-club.github.io/Xbotics-MiniDuck-Course/course/02-rl-problem.html) | [B 站](https://www.bilibili.com/video/BV1xExx6jEGW) | [`M02-rl-math`](notebooks/M02-rl-math) |
+| **M03** | 一集讲清 PPO | [课件与播放](https://xbotics-embodied-ai-club.github.io/Xbotics-MiniDuck-Course/course/03-ppo.html) | [B 站](https://www.bilibili.com/video/BV1Tzk1zaEnt) | — |
+| **M04** | 跑通一次训练 | [课件与播放](https://xbotics-embodied-ai-club.github.io/Xbotics-MiniDuck-Course/course/04-train.html) | [B 站](https://www.bilibili.com/video/BV1tEkWziENk) | [`M04-train`](notebooks/M04-train) |
+| **M05** | 改奖励，训自己的版本 | [课件与播放](https://xbotics-embodied-ai-club.github.io/Xbotics-MiniDuck-Course/course/05-reward.html) | [B 站](https://www.bilibili.com/video/BV1H2kazJE5T) | [`M05-reward`](notebooks/M05-reward) |
+| **M06** | 仿真建模与真机对齐 | [课件与播放](https://xbotics-embodied-ai-club.github.io/Xbotics-MiniDuck-Course/course/06-sim-align.html) | [B 站](https://www.bilibili.com/video/BV1KV2WzyEDt) | — |
+| **M07** | 域随机化 | [课件与播放](https://xbotics-embodied-ai-club.github.io/Xbotics-MiniDuck-Course/course/07-domain-rand.html) | [B 站](https://www.bilibili.com/video/BV1oqU7zDEvE) | — |
+| **M08** | 模型量化与真机部署 | [课件与播放](https://xbotics-embodied-ai-club.github.io/Xbotics-MiniDuck-Course/course/08-quant-deploy.html) | [B 站](https://www.bilibili.com/video/BV1gK2WzJEWT) | — |
+| **M09** | 用 Python 指挥小鸭子 | [课件与播放](https://xbotics-embodied-ai-club.github.io/Xbotics-MiniDuck-Course/course/09-pyduck-sdk.html) | [B 站](https://www.bilibili.com/video/BV1gK2WzJEZR) | [`M09-pyduck-sdk`](notebooks/M09-pyduck-sdk) |
+| **M10** | SuperMimic 通用动作跟踪 | [课件与播放](https://xbotics-embodied-ai-club.github.io/Xbotics-MiniDuck-Course/course/10-supermimic.html) | [B 站](https://www.bilibili.com/video/BV13P2WzDETi) | [`M10-supermimic`](notebooks/M10-supermimic) |
+| **S01** | 选修 · 价值函数与贝尔曼方程 | [课件与播放](https://xbotics-embodied-ai-club.github.io/Xbotics-MiniDuck-Course/course/s01-value-bellman.html) | [B 站](https://www.bilibili.com/video/BV1es4G6ZExV) | — |
+| **S02** | 选修 · 时序差分与 DQN | [课件与播放](https://xbotics-embodied-ai-club.github.io/Xbotics-MiniDuck-Course/course/s02-td-dqn.html) | [B 站](https://www.bilibili.com/video/BV1Jm2pzaEzs) | [`S02-td-dqn`](notebooks/S02-td-dqn) |
+| **S03** | 选修 · 策略梯度与 REINFORCE | [课件与播放](https://xbotics-embodied-ai-club.github.io/Xbotics-MiniDuck-Course/course/s03-policy-gradient.html) | [B 站](https://www.bilibili.com/video/BV1Em2pzaEZj) | [`S03-policy-gradient`](notebooks/S03-policy-gradient) |
+| **S04** | 选修 · Actor-Critic 与 GAE | [课件与播放](https://xbotics-embodied-ai-club.github.io/Xbotics-MiniDuck-Course/course/s04-actor-critic.html) | [B 站](https://www.bilibili.com/video/BV1J22pzAE7P) | [`S04-actor-critic`](notebooks/S04-actor-critic) |
+| **S05** | 选修 · 从 TRPO 到 PPO | [课件与播放](https://xbotics-embodied-ai-club.github.io/Xbotics-MiniDuck-Course/course/s05-trpo-ppo.html) | [B 站](https://www.bilibili.com/video/BV1n22pzAEAt) | [`S05-trpo-ppo`](notebooks/S05-trpo-ppo) |
 
 <br>
 

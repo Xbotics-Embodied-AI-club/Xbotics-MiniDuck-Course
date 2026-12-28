@@ -2,6 +2,13 @@
 
 每次发布对应 [Releases](https://github.com/Xbotics-Embodied-AI-club/Xbotics-MiniDuck-Course/releases) 中的同名版本标签。
 
+## v1.0.0-alpha.3（2026-12-28）
+
+### 15 讲视频链接与在线播放齐备
+
+- **全部 15 讲 B 站视频链接上线**：补齐主线 M06–M10 与选修 S01–S05 全部 1.0 新版视频链接，仓库 README 课程表新增各讲在线手册入口与 B 站直达链接。
+- **在线手册嵌入直接播放**：[在线使用手册](https://xbotics-embodied-ai-club.github.io/Xbotics-MiniDuck-Course/course/index.html) 15 个课程页全部内置 B 站播放器与 B 站观看链接，网页内即可边看视频边翻课件。
+
 ## v1.0.0-alpha.2（2026-12-26）
 
 ### 编舞台新增预设舞
