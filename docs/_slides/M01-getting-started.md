@@ -40,5 +40,9 @@
 <img src="../_static/slides/M01-getting-started/39.webp" width="1600" height="900" loading="lazy" alt="第 39 页：6.3 下载课程仓库并安装依赖">
 <img src="../_static/slides/M01-getting-started/40.webp" width="1600" height="900" loading="lazy" alt="第 40 页：6.4 检查安装结果">
 <img src="../_static/slides/M01-getting-started/41.webp" width="1600" height="900" loading="lazy" alt="第 41 页：6.5 课程仓库的目录">
-<img src="../_static/slides/M01-getting-started/42.webp" width="1600" height="900" loading="lazy" alt="第 42 页：小结">
+<img src="../_static/slides/M01-getting-started/42.webp" width="1600" height="900" loading="lazy" alt="第 42 页：第七章 固件烧录与升级">
+<img src="../_static/slides/M01-getting-started/43.webp" width="1600" height="900" loading="lazy" alt="第 43 页：7.1 下载固件与网页无线升级">
+<img src="../_static/slides/M01-getting-started/44.webp" width="1600" height="900" loading="lazy" alt="第 44 页：7.2 USB 烧录：接线、模式与六个地址">
+<img src="../_static/slides/M01-getting-started/45.webp" width="1600" height="900" loading="lazy" alt="第 45 页：7.3 开始烧录、排障与核对">
+<img src="../_static/slides/M01-getting-started/46.webp" width="1600" height="900" loading="lazy" alt="第 46 页：小结">
 </div>

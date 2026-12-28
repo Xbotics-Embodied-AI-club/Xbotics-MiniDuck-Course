@@ -41,7 +41,7 @@
 全部 15 讲课程视频链接与在线直接播放齐备，见 [Release `v1.0.0-alpha.3`](https://github.com/Xbotics-Embodied-AI-club/Xbotics-MiniDuck-Course/releases/tag/v1.0.0-alpha.3)。
 
 - **全套 15 讲视频与课件**：[课程表](course/index.md)中全部 15 讲的「课件」和「视频」均可直接点击跳转；每一讲页面均内置 B 站播放器与 B 站观看链接，网页内即可边看视频边翻课件。
-- **主线 01 更新**：[01 上手 MiniDuck](course/01-miniduck.md) 更新为 42 页新版课件与视频，开场加入圣诞舞演示、学完能做出的成果展示与 15 讲学习指引。
+- **主线 01 更新**：[01 上手 MiniDuck](course/01-miniduck.md) 更新为 46 页新版课件与视频，开场加入圣诞舞演示、学完能做出的成果展示与 15 讲学习指引，新增网页无线升级与 USB 烧录固件章节。
 - **学员仓同步**：仓库 README 课程表补全全部 15 讲在线手册入口与 B 站视频链接。
 
 ### v1.0.0-alpha.2
